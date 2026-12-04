@@ -17,7 +17,7 @@ const { title, description } = Astro.props;
   .integration-copy :global(p), .integration-copy :global(ul) { margin: 1rem 0; }
   .integration-copy :global(ul) { padding-left: 1.5rem; list-style: disc; }
   .integration-copy :global(li) { margin: .5rem 0; }
-  .integration-copy :global(a) { color: var(--color-ink); text-decoration: underline; text-underline-offset: .2em; }
-  .integration-copy :global(a:hover) { color: var(--color-accent); }
+  /* Links take the site-wide text-link tag (global.css), which inverts on
+     hover; a colour set here would outrank it and hide the text. */
   .integration-copy :global(code) { overflow-wrap: anywhere; }
 </style>

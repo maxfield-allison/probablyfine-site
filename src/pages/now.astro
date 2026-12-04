@@ -1,63 +1,109 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import { talosNodes } from '../data/facts';
+import { nowDate, nowUpdated } from '../data/now';
 
 // A /now page (nownownow.com convention): what I'm focused on right now.
 // Keep it current and honest. Update the date when it changes. No internal
 // hostnames/IPs or client detail.
-const updated = 'August 2026';
+const updated = new Intl.DateTimeFormat('en-US', {
+  month: 'long', year: 'numeric', timeZone: 'UTC',
+}).format(nowDate);
 
 const focus = [
   {
-    heading: 'Running the lab',
-    body: `Keeping the ${talosNodes.value}-node Talos Kubernetes cluster healthy under GitOps, and slowly retiring the last of the homegrown glue in favor of boring, standard tooling. Recent work: controlled image updates through Renovate so every version bump is a reviewable, revertible change.`,
+    id: "running-the-lab",
+    label: "Running the lab",
+    heading: "Keeping the lab useful",
+    body: "I keep coming back to recovery. Restoring the configuration gets me partway there. I still need to open the application and see whether it works.",
+    href: "/labs",
+    action: "See the lab",
   },
   {
-    heading: 'Writing it down',
-    body: "Turning the interesting failures and design calls into posts here. The queue includes a hardware deep-dive follow-up and a couple of outage post-mortems I've been meaning to write properly.",
+    id: "shipping-software",
+    label: "Shipping software",
+    heading: "Released tools to keep looking after",
+    body: "Plate|Fold and Vacancyd are out. I’m paying attention to what it takes to install and use them outside my own setup.",
+    href: "/software",
+    action: "Browse the software",
   },
   {
-    heading: 'Open source',
-    body: 'Maintaining dnsweaver: keeping DNS records following the infrastructure instead of drifting. Small, focused, well-tested Go. It has an outside contributor now. Someone went looking for a way to keep Technitium records in step with Traefik, found mine instead of writing their own, hit a bug my lab could never have produced, and sent the fix before we ever spoke.',
+    id: "writing-it-down",
+    label: "Writing it down",
+    heading: "Making room for the longer account",
+    body: "I’ve been writing down some decisions from the lab. I’d like to write about the ginkgo and Japanese maples, too.",
+    href: "/blog",
+    action: "Read published pieces",
   },
   {
-    heading: 'Upstream',
-    body: 'Two contributions merged into OPNsense, six years apart. A maximum packet length option for traffic shaper rules back in 2020, and BGP maximum-paths for ECMP this March, which shipped in FRR plugin 1.52 with its documentation alongside it. The second one started life as an issue a bot closed after six months of nobody picking it up.',
+    id: "open-source",
+    label: "Open source",
+    heading: "Maintaining dnsweaver",
+    body: "dnsweaver started with my own internal and external DNS, and other people's environments keep making it more useful to think about. I'm maintaining the product and its releases, directing agent implementation and reviews, and paying attention to the boundaries around ownership. Someone using Proxmox contributed source improvements that I now use in my own lab.",
+    href: "/software#dnsweaver",
+    action: "Read about dnsweaver",
   },
   {
-    heading: 'Sharpening the craft',
-    body: 'Getting better at directing AI agents without letting the quality bar slip. The judgment stays mine; the typing is just faster.',
+    id: "upstream",
+    label: "Upstream",
+    heading: "Contributing to someone else's project",
+    body: "I’ve contributed to Laya and continue to work on upstream projects. Agents implement changes under my direction; I choose the work, review submissions and handle the discussion. Laya belongs to its maintainer. I like the practical requirement to understand another project's structure and conventions before asking someone else to review what I'm sending.",
+    href: "https://github.com/NandhaKishorM/laya",
+    action: "Explore Laya",
+  },
+  {
+    id: "sharpening-the-craft",
+    label: "Sharpening the craft",
+    heading: "Less reconstruction, more useful context",
+    body: "I used to burn model time asking what had already happened. I’m moving the repeatable part into code so the agent can start with the evidence it needs.",
+    href: "/ai",
+    action: "How I use AI",
   },
 ];
 ---
 
-<Layout title="Now · ProbablyFine" description="What Maxfield is focused on right now.">
-  <section class="max-w-[var(--container-shell)] mx-auto px-6 pt-16 pb-8">
-    <p class="font-mono text-sm text-[var(--color-accent)]">$ cat ./now</p>
-    <h1 class="text-3xl font-bold mt-3">Now</h1>
-    <p class="text-[var(--color-ink-dim)] mt-3 leading-relaxed">
-      What I'm focused on at the moment. This is a{' '}
-      <a href="https://nownownow.com/about" rel="noopener" data-umami-event="outbound-nowpage" class="hover:text-[var(--color-ink)]">now page</a>,
-      so it goes stale on purpose between updates.
-    </p>
-    <p class="font-mono text-xs text-[var(--color-ink-dim)] mt-4">last updated {updated}</p>
-  </section>
+<Layout
+  title="What I'm working on now · ProbablyFine"
+  description={`Maxfield Allison’s ${updated} update on the lab, software maintenance, writing and work with agents.`}
+  ogImage="/og/now.png"
+  ogAlt={`ProbablyFine. ${updated}`}
+>
+  <div class="wide pt-16 pb-24">
+    <div class="split-hero">
+      <header class="max-w-[var(--measure-read)]">
+        <p class="prompt">$ cat now</p>
+        <h1 class="display display-2">What I'm working on now</h1>
+        <p class="lead">In December I’ve been keeping releases going, working on the lab and getting better at giving agents the context they need.</p>
+        <p class="font-mono text-xs text-[var(--color-ink-dim)] mt-5 mb-0">last updated <time datetime={nowUpdated}>{updated}</time></p>
+      </header>
 
-  <section class="max-w-[var(--container-shell)] mx-auto px-6 pb-8">
-    {
-      focus.map((f) => (
-        <div class="py-5 border-t border-[var(--color-line)]">
-          <h2 class="font-mono text-sm text-[var(--color-accent)]"># {f.heading}</h2>
-          <p class="text-[var(--color-ink-dim)] mt-2 leading-relaxed">{f.body}</p>
-        </div>
-      ))
-    }
-  </section>
+      {/* The focus areas as a process list: each one running, each a jump
+          to its section below. */}
+      <nav class="term unit now-ps" aria-label="Focus areas">
+        <div class="term-bar"><span><b>$</b> ps --now</span><span>{focus.length} running</span></div>
+        <ol class="term-body">
+          {focus.map((f) => (
+            <li><a class="now-ps-link" href={`#${f.id}`}><span class="now-dot" aria-hidden="true"></span>{f.label}</a></li>
+          ))}
+        </ol>
+      </nav>
+    </div>
 
-  <section class="max-w-[var(--container-shell)] mx-auto px-6 pb-16">
-    <p class="text-[var(--color-ink-dim)] text-sm">
+    <div class="now-grid">
+      {focus.map((f) => (
+        <section id={f.id} class="term unit now-item" aria-labelledby={`${f.id}-h`}>
+          <div class="term-bar"><h2 id={`${f.id}-h`}><b>#</b> {f.heading}</h2></div>
+          <p class="term-body">{f.body}</p>
+          <p class="term-body"><a href={f.href}>{f.action}</a></p>
+        </section>
+      ))}
+    </div>
+
+    <p class="text-[var(--color-ink-dim)] text-sm mt-12 mb-0">
       More about the professional side over on{' '}
-      <a href="https://maxfieldallison.com?utm_source=probablyfine&utm_medium=site" rel="noopener" data-umami-event="outbound-maxfieldallison" class="hover:text-[var(--color-ink)]">maxfieldallison.com</a>.
+      <a href="https://maxfieldallison.com?utm_source=probablyfine&utm_medium=site" rel="noopener" data-umami-event="outbound-maxfieldallison">maxfieldallison.com</a>.
     </p>
-  </section>
+    <p class="text-[var(--color-ink-dim)] text-sm mt-4 mb-0">
+      <a href="https://nownownow.com/about" rel="noopener" data-umami-event="outbound-nowpage">About Now pages</a>
+    </p>
+  </div>
 </Layout>

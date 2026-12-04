@@ -1,111 +1,176 @@
 ---
 import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
 import Layout from '../layouts/Layout.astro';
-import PostCard from '../components/PostCard.astro';
-import { listed } from '../lib/posts';
+import { listed, readingTime } from '../lib/posts';
+import { nowDate, nowUpdated } from '../data/now';
+import { talosNodes, argoApplications, cephRawTiB, proxmoxNodes } from '../data/facts';
+import { games } from '../data/arcade';
+import rack from '../content/posts/img/2025-basement-rack.jpg';
 
 const posts = (await getCollection('posts', listed)).sort(
   (a, b) => b.data.date.getTime() - a.data.date.getTime(),
 );
-const recent = posts.slice(0, 3);
+const [latest] = posts;
+const articleDate = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeZone: 'UTC' });
+const checkedDate = new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC' });
+const updatedDate = new Intl.DateTimeFormat('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
 
-// The path tiles. Kept as paths because that is the site's established
-// grammar, and given the same label-bar panel chrome the sessions and the labs
-// inventory use, so the home page is built from the same vocabulary as the
-// pages it points at rather than a set of one-off cards.
-const tiles = [
-  { href: '/blog', path: './blog', blurb: 'Architecture write-ups, war stories, and lessons from running real infra.' },
-  { href: '/labs', path: './labs', blurb: 'Experiments, one-offs, and the hardware that powers the lab.' },
-  { href: '/software', path: './software', blurb: 'Open-source tools for documents, spare compute and DNS automation.' },
+// Each path gives readers a reason to open it.
+const iso = (d: Date) => d.toISOString().slice(0, 10);
+const paths: { href: string; path: string; blurb: string; fact: string; photo?: ImageMetadata; photoAlt?: string; marks?: string[] }[] = [
   {
-    href: 'https://maxfieldallison.com?utm_source=probablyfine&utm_medium=site',
-    path: './whoami',
-    blurb: 'The professional hub: resume, projects, and case studies.',
-    external: true,
-    umami: 'outbound-maxfieldallison',
+    href: '/blog',
+    path: './blog',
+    blurb: "Notes and longer pieces about software, systems and the decisions that come up while I'm working on them.",
+    fact: 'Articles, source links and process notes',
   },
+  {
+    href: '/labs',
+    path: './lab',
+    blurb: "The machines behind a lot of the experiments here. A dated look at the compute, storage and network, with a record of how it changed.",
+    fact: `${proxmoxNodes.value.length} Proxmox nodes · Checked ${checkedDate.format(new Date(proxmoxNodes.verified))}`,
+    photo: rack,
+    photoAlt: 'The homelab rack in a basement corner',
+  },
+  {
+    href: '/software',
+    path: './software',
+    blurb: "Tools for three problems I kept meeting: DNS that needed updating, diagrams that needed room and GPU capacity that still belonged to its owner.",
+    fact: 'dnsweaver · Plate|Fold · Vacancyd',
+    marks: ['/images/software/dnsweaver.png', '/images/software/platefold.svg', '/images/software/vacancyd.svg'],
+  },
+  {
+    href: '/arcade',
+    path: './play',
+    blurb: "Older games running in your browser, plus two shareware discs you can explore through an old desktop. Start one when you're ready.",
+    fact: `${games.length} game entries · 2 MacCube discs`,
+  },
+];
+
+// The lab in three numbers, from src/data/facts.ts, each with the date it was
+// last checked. They are a record, not a live reading, and the label says so.
+const readouts = [
+  { value: String(talosNodes.value), label: 'Talos Kubernetes nodes', checked: talosNodes.verified },
+  { value: String(argoApplications.value), label: 'Argo CD applications', checked: argoApplications.verified },
+  { value: `About ${cephRawTiB.value}`, unit: 'TiB', label: 'Ceph raw capacity', checked: cephRawTiB.verified },
 ];
 ---
 
-<Layout>
-  <section class="max-w-[var(--container-shell)] mx-auto px-6 pt-16 sm:pt-20 pb-12">
-    <p class="font-mono text-sm text-[var(--color-accent)] m-0">
-      $ uptime<span class="cursor" aria-hidden="true"></span>
-    </p>
-    <h1 class="text-4xl sm:text-5xl font-bold mt-4 mb-0 leading-tight">It's probably fine.</h1>
-    <p class="text-[var(--color-ink-dim)] text-lg mt-6 mb-0 max-w-[var(--measure-read)] leading-relaxed">
-      Independent software and a homelab engineering blog. I run a Kubernetes cluster in my
-      basement, break it in interesting ways, and write down what I learned. Architecture
-      deep-dives, incident post-mortems, and honest notes on AI-assisted engineering.
-    </p>
-    <div class="flex flex-wrap items-center gap-4 mt-8 font-mono text-sm">
-      <a
-        href="/blog"
-        class="no-underline hover:no-underline px-4 py-2 rounded border border-[var(--color-accent)] text-[var(--color-accent)] hover:bg-[var(--color-accent)] hover:text-[var(--color-base)] transition-colors"
-        >Read the blog</a
-      >
-      <a
-        href="https://status.probablyfine.dev"
-        rel="noopener"
-        data-umami-event="outbound-status"
-        class="no-underline hover:no-underline px-4 py-2 rounded border border-[var(--color-line)] text-[var(--color-ink-dim)] hover:text-[var(--color-ink)] transition-colors"
-        >Live status</a
-      >
-      <a
-        href="https://gitlab.probablyfine.dev/maxfield-allison"
-        rel="me noopener"
-        data-umami-event="outbound-gitlab"
-        class="no-underline hover:no-underline px-4 py-2 rounded border border-[var(--color-line)] text-[var(--color-ink-dim)] hover:text-[var(--color-ink)] transition-colors"
-        >GitLab activity</a
-      >
-      <a
-        href="/support"
-        class="no-underline hover:no-underline px-4 py-2 rounded border border-[var(--color-line)] text-[var(--color-ink-dim)] hover:text-[var(--color-ink)] transition-colors"
-        >Support the work</a
-      >
+<Layout title="ProbablyFine · Software, writing and things worth trying" description="Maxfield Allison’s writing about running a home lab and making software, along with old games and a record of the animals he’s lived with." ogImage="/og/home.png" ogAlt="Writing, software, games and animals. I wanted to see what would happen.">
+  <section class="wide arrival home-arrival">
+    <div>
+      <p class="prompt" data-print>$ <span data-type>open probablyfine</span><span class="cursor" aria-hidden="true"></span></p>
+      <h1 class="display">I wanted to see what would happen.</h1>
+      <p class="lead">I’m Maxfield Allison. I write about running a lab and making software. There’s also a collection of old games and a whole page about <a href="/pets">the animals</a>.</p>
+      <div class="btn-row">
+        <a href="/blog" class="btn btn-primary">Read the writing</a>
+        <a href="/software" class="btn">Try the software</a>
+      </div>
+    </div>
+
+    <div class="term unit" data-print>
+      <div class="term-bar"><h2 class="recent-heading">Latest post and now</h2></div>
+      <div class="term-body">
+        {latest && (
+          <a class="term-row" data-line href={`/blog/${latest.id}`} data-track="post-open" data-track-where="home">
+            <time datetime={iso(latest.data.date)}>{articleDate.format(latest.data.date)}</time>
+            <strong>{latest.data.title}</strong>
+            <span class="mins">{readingTime(latest.body)} min</span>
+          </a>
+        )}
+        <a class="term-row" href="/now">
+          <time datetime={nowUpdated}>{updatedDate.format(nowDate)}</time>
+          <strong>What I’m working on now</strong>
+        </a>
+      </div>
     </div>
   </section>
 
-  {/* The paths, set as a ruled strip in the same vocabulary /labs uses for its
-      stats: hairlines between cells, top and bottom rules closing the block. No
-      design frame exists for this page, so this deliberately borrows the
-      system's real treatment rather than inventing chrome for it.
-
-      Dividers come from nth-child, not the loop index, because which cell
-      starts a row changes with the column count at each breakpoint. */}
-  <section class="max-w-[var(--container-shell)] mx-auto px-6 pb-4">
-    <h2 class="font-mono text-sm text-[var(--color-accent)] m-0 mb-4"># where to start</h2>
-    <div data-response-group class="grid grid-cols-2 sm:grid-cols-4 border-t border-b border-[var(--color-line)]">
-      {
-        tiles.map((t) => (
-          <a
-            data-response href={t.href}
-            rel={t.external ? 'noopener' : undefined}
-            data-umami-event={t.umami}
-            class="no-underline hover:no-underline block p-5 font-mono text-sm border-[var(--color-line)] border-l [&:nth-child(2n+1)]:border-l-0 [&:nth-child(n+3)]:border-t sm:[&:nth-child(2n+1)]:border-l sm:[&:nth-child(4n+1)]:border-l-0 sm:[&:nth-child(n+3)]:border-t-0 hover:bg-[var(--color-surface)]/60 transition-colors"
-          >
-            <div class="text-[var(--color-accent)]">{t.path}</div>
-            <p class="text-[var(--color-ink-dim)] mt-2 mb-0 text-xs leading-normal">{t.blurb}</p>
-          </a>
-        ))
-      }
+  <section class="wide band">
+    <h2 class="hash"># where to start</h2>
+    <div class="paths" data-print>
+      {paths.map((t) => (
+        <a class:list={['path', { 'path-photo-card': t.photo }]} data-line href={t.href}>
+          {t.photo && <Image class="path-photo" src={t.photo} width={1280} alt={t.photoAlt ?? ''} loading="lazy" />}
+          <span class="path-name">{t.path}</span>
+          <p class="path-blurb">{t.blurb}</p>
+          {t.marks && <span class="path-marks">{t.marks.map((m) => <img src={m} alt="" width="40" height="40" loading="lazy" decoding="async" />)}</span>}
+          {t.fact && <p class="path-fact">{t.fact}</p>}
+        </a>
+      ))}
     </div>
   </section>
 
-  {
-    recent.length > 0 && (
-      <section class="max-w-[var(--container-shell)] mx-auto px-6 py-10">
-        <div class="flex items-center gap-4 font-mono text-xs text-[var(--color-ink-dim)]">
-          <span class="text-[var(--color-accent)]"># recent</span>
-          <span class="flex-1 border-t border-[var(--color-line)]" aria-hidden="true" />
-          <a href="/blog" class="no-underline hover:no-underline text-[var(--color-ink-dim)] hover:text-[var(--color-ink)]">
-            all posts &rarr;
-          </a>
-        </div>
-        {recent.map((post) => (
-          <PostCard post={post} where="home" />
+  <section class="wide band" style="padding-bottom: 32px">
+    <h2 class="hash">A few measurements, with dates</h2>
+    <div class="unit">
+      <div class="readouts" data-print>
+        {readouts.map((r) => (
+          <div class="readout" data-line>
+            <div class="readout-value">{r.value}{r.unit && <small> {r.unit}</small>}</div>
+            <div class="readout-label">{r.label}</div>
+            <time class="captured" datetime={r.checked}>{checkedDate.format(new Date(r.checked))}</time>
+          </div>
         ))}
-      </section>
-    )
-  }
+      </div>
+    </div>
+    <p class="captured">Each measurement has the date I checked it. <a href="/labs">See the lab inventory</a>.</p>
+  </section>
 </Layout>
+
+<style>
+  .home-arrival {
+    gap: 24px;
+    padding-top: clamp(32px, 6vw, 76px);
+  }
+
+  .home-arrival .display {
+    font-size: clamp(2.35rem, 6vw, 4.65rem);
+    max-inline-size: 15ch;
+  }
+
+  .home-arrival .lead {
+    max-inline-size: 44ch;
+  }
+
+  .home-arrival .lead a {
+    background: transparent;
+    border: 0;
+    color: var(--color-ink);
+    padding: 0;
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
+
+  .home-arrival .term-row {
+    grid-template-columns: 6.5rem minmax(0, 1fr) auto;
+    padding-block: 12px;
+  }
+
+  .recent-heading {
+    color: var(--color-ink);
+    font: inherit;
+  }
+
+  @media (min-width: 64rem) {
+    .home-arrival {
+      align-items: center;
+      gap: clamp(28px, 4vw, 56px);
+    }
+  }
+
+  @media (max-width: 30rem) {
+    .home-arrival .btn-row {
+      margin-top: 1rem;
+    }
+
+    .home-arrival .term-row {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .home-arrival .term-body {
+      padding-bottom: 0.5rem;
+    }
+  }
+</style>

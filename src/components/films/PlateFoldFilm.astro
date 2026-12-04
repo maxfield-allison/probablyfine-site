@@ -1,0 +1,217 @@
+---
+// Plate|Fold, as a short product film: what the product does, not its website.
+// Claims come only from the product copy on /software: a figure can stay in the text column, move to a landscape plate, use a larger sheet or get a page cut to its proportions.
+// One 18-second timeline in CSS with no script, so it runs under a
+// same-origin script policy. The shared frame lives in film.css.
+// Reduced motion shows one still frame with the steps written out below it;
+// "Pause all motion" freezes it. Keyframe percentages are seconds / 18.
+import './film.css';
+interface Props { class?: string }
+const { class: className } = Astro.props;
+---
+
+<figure class:list={['fm', 'pff', className]} aria-label="Plate|Fold in eighteen seconds">
+  <div class="fm-stage" aria-hidden="true">
+    <div class="fm-brand"><img src="/images/software/platefold.svg" alt="" width="32" height="32" />Plate|Fold</div>
+    <div class="fm-panel pff-opts">
+      <p class="fm-label">Where the figure goes</p>
+      <ul>
+        <li class="pff-opt0"><span class="fm-light"></span>Text column</li>
+        <li class="pff-opt1"><span class="fm-light"></span>Landscape plate</li>
+        <li class="pff-opt2"><span class="fm-light"></span>Larger sheet</li>
+        <li class="pff-opt3"><span class="fm-light"></span>Page sized to the figure</li>
+      </ul>
+    </div>
+    <div class="pff-desk">
+      <div class="pff-page">
+        <div class="pff-lines"><i></i><i></i><i class="pff-short"></i></div>
+        <div class="pff-fig">
+          <div class="pff-diagram">
+            <span>Client</span><b></b><span>Gateway</span><b></b><span>Service</span><b></b><span>Queue</span><b></b><span>Store</span>
+          </div>
+          <p class="pff-figcap">Figure 3. The request path, end to end.</p>
+        </div>
+        <div class="pff-lines"><i></i><i></i><i></i><i class="pff-shorter"></i></div>
+      </div>
+      <p class="pff-warn"><span class="fm-light"></span>Labels too small to read</p>
+    </div>
+    <div class="fm-caps">
+      <p class="fm-cap pff-cap0">A wide diagram, squeezed into a text column.</p>
+      <p class="fm-cap pff-cap1">Its labels shrink past the point of reading.</p>
+      <p class="fm-cap pff-cap2">Plate|Fold can give it a landscape plate,</p>
+      <p class="fm-cap pff-cap3">a larger sheet,</p>
+      <p class="fm-cap pff-cap4">or a page cut to its proportions.</p>
+      <p class="fm-cap fm-cap-last pff-cap5">Give wide diagrams room to stay readable.</p>
+    </div>
+    <div class="fm-time"><i></i></div>
+  </div>
+  <figcaption class="fm-text">A wide diagram squeezed into a text column has labels too small to read. Plate|Fold can keep a figure in the text column, move it to a landscape plate, use a larger sheet, or cut a page to the figure's proportions.</figcaption>
+</figure>
+
+<style>
+  .pff .fm-stage { --bg: #f4efe4; --panel: #fbf8f1; --paper: #fffdf8; --rule: #e3dac9; --line: #e2d9c8; --ink: #1d1b18; --mute: #6e665b; --accent: #c0721f; --accent-text: #a5601a; --held: #b33a27; --dim: #d6ccba; }
+
+  .pff .pff-opts { left: 5cqw; top: 12cqw; width: 25cqw; }
+  .pff .pff-opts ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.6cqw; }
+  .pff .pff-lines .pff-short { width: 72%; }
+  .pff .pff-lines .pff-shorter { width: 56%; }
+  .pff .pff-opts li { --sig: var(--dim); display: flex; align-items: center; gap: 1.3cqw; font-size: 1.85cqw; color: var(--mute); }
+  /* The desk: the page sits centred in the space right of the options. */
+  .pff .pff-desk { position: absolute; left: 34cqw; right: 3cqw; top: 9cqw; height: 40cqw; display: grid; place-items: center; }
+  .pff .pff-page { container-type: inline-size; display: flex; flex-direction: column; justify-content: center; gap: 4cqw; box-sizing: border-box; padding: 6cqw 6cqw; background: var(--paper); border-radius: 0.3cqw; box-shadow: 0 0.4cqw 1.2cqw rgb(60 40 10 / .10), 0 2.4cqw 5cqw -2cqw rgb(60 40 10 / .28); overflow: hidden; }
+  .pff .pff-lines { display: grid; gap: 3.2cqw; }
+  .pff .pff-lines i { display: block; height: 2.6cqw; border-radius: 1cqw; background: var(--rule); }
+  .pff .pff-fig { outline: 0.6cqw solid transparent; outline-offset: 2cqw; border-radius: 1cqw; }
+  /* The diagram keeps its proportions; its labels are sized to its own width,
+     so they grow only when the page gives the figure more room. */
+  .pff .pff-diagram { container-type: inline-size; display: flex; align-items: center; aspect-ratio: 3.4 / 1; }
+  .pff .pff-diagram span { flex: none; display: grid; place-items: center; width: 16.5cqw; height: 10cqw; border: 0.45cqw solid var(--ink); border-radius: 1.2cqw; font-size: 3cqw; font-weight: 600; color: var(--ink); background: var(--paper); }
+  .pff .pff-diagram span:nth-child(5) { border-color: var(--accent); color: var(--accent-text); }
+  .pff .pff-figcap { margin: 2.4cqw 0 0; font-size: 2.4cqw; color: var(--mute); font-style: italic; }
+  .pff .pff-diagram b { flex: 1; height: 0.4cqw; background: var(--ink); }
+  .pff .pff-warn { --sig: var(--held); position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); display: flex; align-items: center; gap: 1cqw; margin: 0; font-size: 1.7cqw; font-weight: 600; color: var(--held); white-space: nowrap; opacity: 0; }
+
+  .pff-cap0 { animation-name: pff-cap0; animation-timing-function: cubic-bezier(.45, 0, .2, 1); }
+  .pff-cap1 { animation-name: pff-cap1; animation-timing-function: cubic-bezier(.45, 0, .2, 1); }
+  .pff-cap2 { animation-name: pff-cap2; animation-timing-function: cubic-bezier(.45, 0, .2, 1); }
+  .pff-cap3 { animation-name: pff-cap3; animation-timing-function: cubic-bezier(.45, 0, .2, 1); }
+  .pff-cap4 { animation-name: pff-cap4; animation-timing-function: cubic-bezier(.45, 0, .2, 1); }
+  .pff-cap5 { animation-name: pff-cap5; animation-timing-function: cubic-bezier(.45, 0, .2, 1); }
+  .pff-page { animation-name: pff-page; animation-timing-function: cubic-bezier(.65, 0, .25, 1); }
+  .pff-lines { animation-name: pff-lines; animation-timing-function: cubic-bezier(.45, 0, .2, 1); }
+  .pff-warn { animation-name: pff-warn; animation-timing-function: cubic-bezier(.45, 0, .2, 1); }
+  .pff-fig { animation-name: pff-fig; animation-timing-function: linear; }
+  .pff-opt0 { animation-name: pff-opt0; animation-timing-function: linear; }
+  .pff-opt1 { animation-name: pff-opt1; animation-timing-function: linear; }
+  .pff-opt2 { animation-name: pff-opt2; animation-timing-function: linear; }
+  .pff-opt3 { animation-name: pff-opt3; animation-timing-function: linear; }
+  .fm-time i { animation-name: pff-time; animation-timing-function: linear; }
+
+  @keyframes pff-cap0 {
+    0.000% { opacity: 1 }
+    16.389% { opacity: 1 }
+    19.167% { opacity: 0 }
+    98.611% { opacity: 0 }
+    100.000% { opacity: 1 }
+  }
+  @keyframes pff-cap1 {
+    0.000% { opacity: 0 }
+    16.389% { opacity: 0 }
+    19.167% { opacity: 1 }
+    31.944% { opacity: 1 }
+    34.722% { opacity: 0 }
+    100.000% { opacity: 0 }
+  }
+  @keyframes pff-cap2 {
+    0.000% { opacity: 0 }
+    31.944% { opacity: 0 }
+    34.722% { opacity: 1 }
+    49.722% { opacity: 1 }
+    52.500% { opacity: 0 }
+    100.000% { opacity: 0 }
+  }
+  @keyframes pff-cap3 {
+    0.000% { opacity: 0 }
+    49.722% { opacity: 0 }
+    52.500% { opacity: 1 }
+    67.500% { opacity: 1 }
+    70.278% { opacity: 0 }
+    100.000% { opacity: 0 }
+  }
+  @keyframes pff-cap4 {
+    0.000% { opacity: 0 }
+    67.500% { opacity: 0 }
+    70.278% { opacity: 1 }
+    85.278% { opacity: 1 }
+    88.056% { opacity: 0 }
+    100.000% { opacity: 0 }
+  }
+  @keyframes pff-cap5 {
+    0.000% { opacity: 0 }
+    85.278% { opacity: 0 }
+    88.056% { opacity: 1 }
+    98.611% { opacity: 1 }
+    100.000% { opacity: 0 }
+  }
+  @keyframes pff-page {
+    0.000% { width: 22cqw; height: 31cqw; opacity: 1 }
+    33.333% { width: 22cqw; height: 31cqw; opacity: 1 }
+    38.889% { width: 40cqw; height: 28.3cqw; opacity: 1 }
+    51.111% { width: 40cqw; height: 28.3cqw; opacity: 1 }
+    56.667% { width: 50cqw; height: 35.4cqw; opacity: 1 }
+    68.889% { width: 50cqw; height: 35.4cqw; opacity: 1 }
+    74.444% { width: 55cqw; height: 18.5cqw; opacity: 1 }
+    95.556% { width: 55cqw; height: 18.5cqw; opacity: 1 }
+    97.778% { width: 55cqw; height: 18.5cqw; opacity: 0 }
+    98.056% { width: 22cqw; height: 31cqw; opacity: 0 }
+    100.000% { width: 22cqw; height: 31cqw; opacity: 1 }
+  }
+  @keyframes pff-lines {
+    0.000% { opacity: 1 }
+    33.333% { opacity: 1 }
+    35.556% { opacity: 0 }
+    97.778% { opacity: 0 }
+    98.056% { opacity: 1 }
+    100.000% { opacity: 1 }
+  }
+  @keyframes pff-warn {
+    0.000% { opacity: 0 }
+    16.944% { opacity: 0 }
+    19.722% { opacity: 1 }
+    31.389% { opacity: 1 }
+    34.167% { opacity: 0 }
+    100.000% { opacity: 0 }
+  }
+  @keyframes pff-fig {
+    0.000% { outline-color: transparent }
+    17.222% { outline-color: transparent }
+    18.889% { outline-color: var(--held) }
+    32.222% { outline-color: var(--held) }
+    33.889% { outline-color: transparent }
+    100.000% { outline-color: transparent }
+  }
+  @keyframes pff-opt0 {
+    0.000% { --sig: var(--accent); color: var(--ink) }
+    33.278% { --sig: var(--accent); color: var(--ink) }
+    33.333% { --sig: var(--dim); color: var(--mute) }
+    97.778% { --sig: var(--dim); color: var(--mute) }
+    98.056% { --sig: var(--accent); color: var(--ink) }
+    100.000% { --sig: var(--accent); color: var(--ink) }
+  }
+  @keyframes pff-opt1 {
+    0.000% { --sig: var(--dim); color: var(--mute) }
+    33.278% { --sig: var(--dim); color: var(--mute) }
+    33.333% { --sig: var(--accent); color: var(--ink) }
+    51.056% { --sig: var(--accent); color: var(--ink) }
+    51.111% { --sig: var(--dim); color: var(--mute) }
+    100.000% { --sig: var(--dim); color: var(--mute) }
+  }
+  @keyframes pff-opt2 {
+    0.000% { --sig: var(--dim); color: var(--mute) }
+    51.056% { --sig: var(--dim); color: var(--mute) }
+    51.111% { --sig: var(--accent); color: var(--ink) }
+    68.833% { --sig: var(--accent); color: var(--ink) }
+    68.889% { --sig: var(--dim); color: var(--mute) }
+    100.000% { --sig: var(--dim); color: var(--mute) }
+  }
+  @keyframes pff-opt3 {
+    0.000% { --sig: var(--dim); color: var(--mute) }
+    68.833% { --sig: var(--dim); color: var(--mute) }
+    68.889% { --sig: var(--accent); color: var(--ink) }
+    97.722% { --sig: var(--accent); color: var(--ink) }
+    97.778% { --sig: var(--dim); color: var(--mute) }
+    100.000% { --sig: var(--dim); color: var(--mute) }
+  }
+  @keyframes pff-time {
+    0.000% { transform: scaleX(0) }
+    100.000% { transform: scaleX(1) }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pff .pff-page { width: 55cqw; height: 18.5cqw; }
+    .pff .pff-lines { opacity: 0; }
+    .pff .pff-opt3 { --sig: var(--accent); color: var(--ink); }
+    .pff .pff-cap5 { opacity: 1; }
+    .pff .fm-time { display: none; }
+  }
+</style>

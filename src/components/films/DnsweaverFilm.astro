@@ -1,0 +1,291 @@
+---
+// dnsweaver, as a short product film: what the product does, not its website.
+// Claims come only from the product copy on /software: records reconciled from containers, virtual machines and infrastructure sources, internal and external names kept aligned as services start, move and disappear. Names and addresses are documentation examples.
+// One 18-second timeline in CSS with no script, so it runs under a
+// same-origin script policy. The shared frame lives in film.css.
+// Reduced motion shows one still frame with the steps written out below it;
+// "Pause all motion" freezes it. Keyframe percentages are seconds / 18.
+import './film.css';
+interface Props { class?: string }
+const { class: className } = Astro.props;
+---
+
+<figure class:list={['fm', 'dwf', className]} aria-label="dnsweaver in eighteen seconds">
+  <div class="fm-stage" aria-hidden="true">
+    <div class="fm-brand"><img src="/images/software/dnsweaver.png" alt="" width="32" height="32" />dnsweaver</div>
+    <div class="fm-panel dwf-src">
+      <p class="fm-label">Sources</p>
+      <div class="dwf-group"><span class="dwf-gname">Containers</span></div>
+      <div class="dwf-group"><span class="dwf-gname">Virtual machines</span></div>
+      <div class="dwf-group"><span class="dwf-gname">Infrastructure</span></div>
+      <span class="dwf-svc dwf-svc-a">grafana</span>
+      <span class="dwf-svc dwf-svc-b">wiki</span>
+    </div>
+    <div class="dwf-rail dwf-rail-in"></div>
+    <div class="dwf-rail dwf-rail-out"></div>
+    <div class="dwf-hub"><img src="/images/software/dnsweaver.png" alt="" width="40" height="40" /></div>
+    <span class="dwf-pulse"></span>
+    <div class="fm-panel dwf-recs">
+      <p class="fm-label">DNS records</p>
+      <div class="dwf-head"><span>Name</span><span>Points to</span></div>
+      <div class="dwf-rows">
+        <p class="dwf-empty">No records yet</p>
+        <div class="dwf-row dwf-r1"><span>grafana.internal</span><span class="dwf-target"><span class="dwf-old">192.0.2.12</span><span class="dwf-new">192.0.2.31</span></span></div>
+        <div class="dwf-row dwf-r2"><span>grafana.example.com</span><span>198.51.100.7</span></div>
+        <div class="dwf-row dwf-r3"><span>wiki.internal</span><span>192.0.2.40</span></div>
+        <div class="dwf-row dwf-r4"><span>wiki.example.com</span><span>198.51.100.7</span></div>
+      </div>
+    </div>
+    <div class="fm-caps">
+      <p class="fm-cap dwf-cap0">Your services, and the DNS records that point at them.</p>
+      <p class="fm-cap dwf-cap1">A container starts. Its records appear.</p>
+      <p class="fm-cap dwf-cap2">It moves to a virtual machine. The records follow.</p>
+      <p class="fm-cap dwf-cap3">Another service comes up.</p>
+      <p class="fm-cap dwf-cap4">One disappears. So do its records.</p>
+      <p class="fm-cap fm-cap-last dwf-cap5">DNS records that keep up with your services.</p>
+    </div>
+    <div class="fm-time"><i></i></div>
+  </div>
+  <figcaption class="fm-text">dnsweaver watches services in containers, virtual machines and infrastructure sources. When a service starts, its internal and external DNS records appear; when it moves, the records follow; when it disappears, its records go.</figcaption>
+</figure>
+
+<style>
+  .dwf .fm-stage { --bg: radial-gradient(120% 90% at 30% 0%, #0f2230, #0a1118 62%); --panel: #0f1922; --line: #1f3140; --ink: #e8f3f8; --mute: #7f97a6; --accent: #4fd1f0; --accent-text: #4fd1f0; --on-accent: #04202a; --flash: rgb(79 209 240 / .18); --gone: rgb(255 107 91 / .22); --held: #ff6b5b; --dim: #2c4252; }
+
+  @property --glow { syntax: '<number>'; inherits: false; initial-value: 0; }
+  .dwf .dwf-src { left: 5cqw; top: 12cqw; width: 25cqw; height: 34cqw; box-sizing: border-box; }
+  .dwf .dwf-group { height: 7.9cqw; margin-top: 1.6cqw; padding: 1.2cqw 1.4cqw; box-sizing: border-box; border: 0.12cqw solid var(--line); border-radius: 0.8cqw; }
+  .dwf .dwf-group:first-of-type { margin-top: 0; }
+  .dwf .dwf-gname { display: block; font-size: 1.35cqw; color: var(--mute); }
+  /* Service chips sit in the Containers row and move down a row when the
+     service moves; --to-vm is one row (group height plus gap). */
+  .dwf .dwf-svc { position: absolute; left: 3.8cqw; display: inline-flex; align-items: center; height: 3.1cqw; padding: 0 1.3cqw; border-radius: 99px; background: var(--accent); color: var(--on-accent); font: 600 1.55cqw var(--font-mono, ui-monospace, monospace); opacity: 0; }
+  .dwf .dwf-svc-a { top: 9.4cqw; --to-vm: 9.5cqw; }
+  .dwf .dwf-svc-b { top: 28.4cqw; }
+  .dwf .dwf-rail { position: absolute; top: 26.5cqw; height: 0.12cqw; background: repeating-linear-gradient(90deg, var(--line) 0 0.8cqw, transparent 0.8cqw 1.6cqw); }
+  .dwf .dwf-rail-in { left: 30cqw; width: 13.5cqw; }
+  .dwf .dwf-rail-out { left: 51.5cqw; width: 5.5cqw; }
+  .dwf .dwf-hub { position: absolute; left: 43.5cqw; top: 22.5cqw; width: 8cqw; height: 8cqw; display: grid; place-items: center; border: 0.12cqw solid var(--line); border-radius: 50%; background: var(--panel); box-shadow: 0 0 calc(var(--glow) * 4cqw) calc(var(--glow) * 0.8cqw) color-mix(in srgb, var(--accent) 55%, transparent); }
+  .dwf .dwf-hub img { width: 4.4cqw; height: 4.4cqw; object-fit: contain; }
+  .dwf .dwf-pulse { position: absolute; left: 0; top: 0; width: 1.4cqw; height: 1.4cqw; margin: -0.7cqw 0 0 -0.7cqw; border-radius: 50%; background: var(--accent); box-shadow: 0 0 1.6cqw 0.4cqw color-mix(in srgb, var(--accent) 60%, transparent); opacity: 0; z-index: 3; }
+  .dwf .dwf-recs { left: 57cqw; right: 5cqw; top: 12cqw; height: 34cqw; box-sizing: border-box; }
+  .dwf .dwf-head, .dwf .dwf-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2cqw; align-items: center; }
+  .dwf .dwf-head { padding: 0 1cqw 1cqw; border-bottom: 0.12cqw solid var(--line); font-size: 1.3cqw; color: var(--mute); }
+  .dwf .dwf-rows { position: relative; }
+  .dwf .dwf-row { position: absolute; left: 0; right: 0; height: 4.4cqw; padding: 0 1cqw; border-radius: 0.6cqw; font: 500 1.4cqw var(--font-mono, ui-monospace, monospace); opacity: 0; --up: -10cqw; }
+  .dwf .dwf-row > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .dwf .dwf-row > span:last-child { color: var(--mute); }
+  .dwf .dwf-r1 { top: 1cqw; } .dwf .dwf-r2 { top: 6cqw; } .dwf .dwf-r3 { top: 11cqw; } .dwf .dwf-r4 { top: 16cqw; }
+  .dwf .dwf-target { position: relative; display: inline-grid; padding: 0.3cqw 0.6cqw; border-radius: 0.5cqw; }
+  .dwf .dwf-target > span { grid-area: 1 / 1; }
+  .dwf .dwf-empty { position: absolute; top: 1.6cqw; left: 1cqw; margin: 0; font-size: 1.5cqw; color: var(--mute); }
+
+  .dwf-cap0 { animation-name: dwf-cap0; animation-timing-function: cubic-bezier(.45, 0, .2, 1); }
+  .dwf-cap1 { animation-name: dwf-cap1; animation-timing-function: cubic-bezier(.45, 0, .2, 1); }
+  .dwf-cap2 { animation-name: dwf-cap2; animation-timing-function: cubic-bezier(.45, 0, .2, 1); }
+  .dwf-cap3 { animation-name: dwf-cap3; animation-timing-function: cubic-bezier(.45, 0, .2, 1); }
+  .dwf-cap4 { animation-name: dwf-cap4; animation-timing-function: cubic-bezier(.45, 0, .2, 1); }
+  .dwf-cap5 { animation-name: dwf-cap5; animation-timing-function: cubic-bezier(.45, 0, .2, 1); }
+  .dwf-svc-a { animation-name: dwf-svc-a; animation-timing-function: cubic-bezier(.45, 0, .2, 1); }
+  .dwf-svc-b { animation-name: dwf-svc-b; animation-timing-function: cubic-bezier(.45, 0, .2, 1); }
+  .dwf-pulse { animation-name: dwf-pulse; animation-timing-function: cubic-bezier(.45, 0, .2, 1); }
+  .dwf-hub { animation-name: dwf-hub; animation-timing-function: ease-out; }
+  .dwf-r1 { animation-name: dwf-r1; animation-timing-function: ease-out; }
+  .dwf-r2 { animation-name: dwf-r2; animation-timing-function: ease-out; }
+  .dwf-r1 .dwf-new { animation-name: dwf-r1-new; animation-timing-function: linear; }
+  .dwf-r1 .dwf-old { animation-name: dwf-r1-old; animation-timing-function: linear; }
+  .dwf-r1 .dwf-target { animation-name: dwf-r1-flash; animation-timing-function: ease-out; }
+  .dwf-r3 { animation-name: dwf-r3; animation-timing-function: cubic-bezier(.45, 0, .2, 1); }
+  .dwf-r4 { animation-name: dwf-r4; animation-timing-function: cubic-bezier(.45, 0, .2, 1); }
+  .dwf-empty { animation-name: dwf-empty; animation-timing-function: cubic-bezier(.45, 0, .2, 1); }
+  .fm-time i { animation-name: dwf-time; animation-timing-function: linear; }
+
+  @keyframes dwf-cap0 {
+    0.000% { opacity: 1 }
+    15.278% { opacity: 1 }
+    18.056% { opacity: 0 }
+    98.611% { opacity: 0 }
+    100.000% { opacity: 1 }
+  }
+  @keyframes dwf-cap1 {
+    0.000% { opacity: 0 }
+    15.278% { opacity: 0 }
+    18.056% { opacity: 1 }
+    35.278% { opacity: 1 }
+    38.056% { opacity: 0 }
+    100.000% { opacity: 0 }
+  }
+  @keyframes dwf-cap2 {
+    0.000% { opacity: 0 }
+    35.278% { opacity: 0 }
+    38.056% { opacity: 1 }
+    54.167% { opacity: 1 }
+    56.944% { opacity: 0 }
+    100.000% { opacity: 0 }
+  }
+  @keyframes dwf-cap3 {
+    0.000% { opacity: 0 }
+    54.167% { opacity: 0 }
+    56.944% { opacity: 1 }
+    71.944% { opacity: 1 }
+    74.722% { opacity: 0 }
+    100.000% { opacity: 0 }
+  }
+  @keyframes dwf-cap4 {
+    0.000% { opacity: 0 }
+    71.944% { opacity: 0 }
+    74.722% { opacity: 1 }
+    87.500% { opacity: 1 }
+    90.278% { opacity: 0 }
+    100.000% { opacity: 0 }
+  }
+  @keyframes dwf-cap5 {
+    0.000% { opacity: 0 }
+    87.500% { opacity: 0 }
+    90.278% { opacity: 1 }
+    98.611% { opacity: 1 }
+    100.000% { opacity: 0 }
+  }
+  @keyframes dwf-svc-a {
+    0.000% { opacity: 0; transform: translateY(0) }
+    16.667% { opacity: 0; transform: translateY(0) }
+    18.889% { opacity: 1; transform: translateY(0) }
+    37.778% { opacity: 1; transform: translateY(0) }
+    42.222% { opacity: 1; transform: translateY(var(--to-vm)) }
+    74.444% { opacity: 1; transform: translateY(var(--to-vm)) }
+    76.667% { opacity: 0; transform: translateY(var(--to-vm)) }
+    100.000% { opacity: 0; transform: translateY(var(--to-vm)) }
+  }
+  @keyframes dwf-svc-b {
+    0.000% { opacity: 0 }
+    56.111% { opacity: 0 }
+    58.333% { opacity: 1 }
+    96.667% { opacity: 1 }
+    98.889% { opacity: 0 }
+    100.000% { opacity: 0 }
+  }
+  @keyframes dwf-pulse {
+    0.000% { opacity: 0; transform: translate(30cqw, 21.6cqw) }
+    19.444% { opacity: 0; transform: translate(30cqw, 26.5cqw) }
+    20.278% { opacity: 1; transform: translate(30cqw, 26.5cqw) }
+    23.056% { opacity: 1; transform: translate(47.5cqw, 26.5cqw) }
+    25.833% { opacity: 1; transform: translate(57cqw, 26.5cqw) }
+    26.667% { opacity: 0; transform: translate(57cqw, 26.5cqw) }
+    42.778% { opacity: 0; transform: translate(30cqw, 26.5cqw) }
+    43.611% { opacity: 1; transform: translate(30cqw, 26.5cqw) }
+    46.389% { opacity: 1; transform: translate(47.5cqw, 26.5cqw) }
+    49.167% { opacity: 1; transform: translate(57cqw, 26.5cqw) }
+    50.000% { opacity: 0; transform: translate(57cqw, 26.5cqw) }
+    58.889% { opacity: 0; transform: translate(30cqw, 26.5cqw) }
+    59.722% { opacity: 1; transform: translate(30cqw, 26.5cqw) }
+    62.500% { opacity: 1; transform: translate(47.5cqw, 26.5cqw) }
+    65.278% { opacity: 1; transform: translate(57cqw, 26.5cqw) }
+    66.111% { opacity: 0; transform: translate(57cqw, 26.5cqw) }
+    76.667% { opacity: 0; transform: translate(30cqw, 26.5cqw) }
+    77.500% { opacity: 1; transform: translate(30cqw, 26.5cqw) }
+    80.278% { opacity: 1; transform: translate(47.5cqw, 26.5cqw) }
+    83.056% { opacity: 1; transform: translate(57cqw, 26.5cqw) }
+    83.889% { opacity: 0; transform: translate(57cqw, 26.5cqw) }
+    100.000% { opacity: 0; transform: translate(30cqw, 21.6cqw) }
+  }
+  @keyframes dwf-hub {
+    0.000% { --glow: 0 }
+    21.667% { --glow: 0 }
+    23.056% { --glow: 1 }
+    25.556% { --glow: 0 }
+    45.000% { --glow: 0 }
+    46.389% { --glow: 1 }
+    48.889% { --glow: 0 }
+    61.111% { --glow: 0 }
+    62.500% { --glow: 1 }
+    65.000% { --glow: 0 }
+    78.889% { --glow: 0 }
+    80.278% { --glow: 1 }
+    82.778% { --glow: 0 }
+    100.000% { --glow: 0 }
+  }
+  @keyframes dwf-r1 {
+    0.000% { opacity: 0; background: transparent }
+    25.556% { opacity: 0; background: transparent }
+    26.667% { opacity: 1; background: var(--flash) }
+    32.222% { opacity: 1; background: transparent }
+    82.778% { opacity: 1; background: transparent }
+    83.889% { opacity: 1; background: var(--gone) }
+    86.667% { opacity: 0; background: var(--gone) }
+    100.000% { opacity: 0; background: transparent }
+  }
+  @keyframes dwf-r2 {
+    0.000% { opacity: 0; background: transparent }
+    25.556% { opacity: 0; background: transparent }
+    26.667% { opacity: 1; background: var(--flash) }
+    32.222% { opacity: 1; background: transparent }
+    82.778% { opacity: 1; background: transparent }
+    83.889% { opacity: 1; background: var(--gone) }
+    86.667% { opacity: 0; background: var(--gone) }
+    100.000% { opacity: 0; background: transparent }
+  }
+  @keyframes dwf-r1-new {
+    0.000% { opacity: 0 }
+    48.889% { opacity: 0 }
+    50.000% { opacity: 1 }
+    100.000% { opacity: 1 }
+  }
+  @keyframes dwf-r1-old {
+    0.000% { opacity: 1 }
+    48.889% { opacity: 1 }
+    50.000% { opacity: 0 }
+    94.444% { opacity: 0 }
+    95.000% { opacity: 1 }
+    100.000% { opacity: 1 }
+  }
+  @keyframes dwf-r1-flash {
+    0.000% { background: transparent }
+    48.889% { background: transparent }
+    50.000% { background: var(--flash) }
+    55.556% { background: transparent }
+    100.000% { background: transparent }
+  }
+  @keyframes dwf-r3 {
+    0.000% { opacity: 0; transform: translateY(0); background: transparent }
+    64.444% { opacity: 0; transform: translateY(0); background: transparent }
+    65.556% { opacity: 1; transform: translateY(0); background: var(--flash) }
+    71.111% { opacity: 1; transform: translateY(0); background: transparent }
+    86.667% { opacity: 1; transform: translateY(0); background: transparent }
+    90.556% { opacity: 1; transform: translateY(var(--up)); background: transparent }
+    96.667% { opacity: 1; transform: translateY(var(--up)); background: transparent }
+    98.889% { opacity: 0; transform: translateY(var(--up)); background: transparent }
+    99.167% { opacity: 0; transform: translateY(0); background: transparent }
+    100.000% { opacity: 0; transform: translateY(0); background: transparent }
+  }
+  @keyframes dwf-r4 {
+    0.000% { opacity: 0; transform: translateY(0); background: transparent }
+    64.444% { opacity: 0; transform: translateY(0); background: transparent }
+    65.556% { opacity: 1; transform: translateY(0); background: var(--flash) }
+    71.111% { opacity: 1; transform: translateY(0); background: transparent }
+    86.667% { opacity: 1; transform: translateY(0); background: transparent }
+    90.556% { opacity: 1; transform: translateY(var(--up)); background: transparent }
+    96.667% { opacity: 1; transform: translateY(var(--up)); background: transparent }
+    98.889% { opacity: 0; transform: translateY(var(--up)); background: transparent }
+    99.167% { opacity: 0; transform: translateY(0); background: transparent }
+    100.000% { opacity: 0; transform: translateY(0); background: transparent }
+  }
+  @keyframes dwf-empty {
+    0.000% { opacity: 1 }
+    24.444% { opacity: 1 }
+    26.667% { opacity: 0 }
+    98.889% { opacity: 0 }
+    100.000% { opacity: 1 }
+  }
+  @keyframes dwf-time {
+    0.000% { transform: scaleX(0) }
+    100.000% { transform: scaleX(1) }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dwf .dwf-svc-a { opacity: 1; transform: translateY(var(--to-vm)); }
+    .dwf .dwf-svc-b, .dwf .dwf-r1, .dwf .dwf-r2, .dwf .dwf-r3, .dwf .dwf-r4 { opacity: 1; }
+    .dwf .dwf-r1 .dwf-old, .dwf .dwf-empty { opacity: 0; }
+    .dwf .dwf-cap2 { opacity: 1; }
+    .dwf .fm-time { display: none; }
+  }
+</style>

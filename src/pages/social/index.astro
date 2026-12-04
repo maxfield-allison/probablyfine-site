@@ -5,12 +5,16 @@ import SocialPost from '../../components/SocialPost.astro';
 import { publishedSocial } from '../../lib/social';
 const posts = (await getCollection('social', publishedSocial)).sort((a,b) => b.data.date.getTime()-a.data.date.getTime());
 ---
-<Layout title="Social · ProbablyFine" description="Short posts, screenshots and things that made me laugh.">
-  <section class="max-w-[var(--container-shell)] mx-auto px-6 py-12">
-    <p class="font-mono text-sm text-[var(--color-accent)]">$ ls ./social</p>
-    <h1 class="text-3xl font-bold">Social</h1>
-    <p class="text-[var(--color-ink-dim)]">Short posts, screenshots and things that made me laugh.</p>
-    <p><a href="/social/rss.xml">RSS</a></p>
-    {posts.length ? posts.map(post => <SocialPost post={post} />) : <p>No posts yet.</p>}
-  </section>
+<Layout title="Shorter things I've shared · ProbablyFine" description="Dated shorter posts and replies by Maxfield Allison, collected with their original context on ProbablyFine.">
+  <div class="wide pt-16 pb-24">
+    <header class="max-w-[var(--measure-read)]">
+      <p class="prompt">$ ls ./social</p>
+      <h1 class="display display-2">Shorter things I've shared</h1>
+      <p class="lead">Some thoughts start as a reply or a short post rather than an article. This is the collected record of those pieces, with their original dates and context kept alongside them.</p>
+      <div class="btn-row"><a href="/social/rss.xml" class="btn btn-small">RSS feed</a></div>
+    </header>
+    <div class="social-feed">
+      {posts.length ? posts.map(post => <SocialPost post={post} />) : <p>No posts yet.</p>}
+    </div>
+  </div>
 </Layout>

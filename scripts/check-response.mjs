@@ -53,10 +53,14 @@ page.on('pageerror', (e) => {
   } else errors.push(e.stack || e.message);
 });
 const results = [];
+// The pause-all-motion control is the one control every page carries, so it is
+// the ready signal. Saved places are optional markup: a site that carries none
+// of it skips those steps, and a site that has it runs all of them.
 const ready = () =>
   page.waitForFunction(
-    () => document.querySelector('[data-open-trail]')?.disabled === false,
+    () => document.querySelector('[data-response-still]')?.disabled === false,
   );
+const keepsPlaces = () => page.locator('[data-save-place]').count().then((n) => n > 0);
 const settled = () => page.waitForFunction(() => !document.documentElement.hasAttribute('data-astro-transition'));
 const goto = async (path) => {
   await page.goto(origin + path, { waitUntil: 'domcontentloaded' });
@@ -78,17 +82,14 @@ try {
       });
       assert.equal(await page.locator('[data-response-root]').count(), 1);
       if (portfolio) {
-        const summary = page.locator('.work-disclosure summary').nth(1);
-        await summary.focus();
+        // The hall opens a case-study exhibit in a dialog; its primary
+        // action is the real Astro navigation under test.
+        const face = page.locator('.unit-face[href="/projects/dnsweaver"]');
+        await face.focus();
         await page.keyboard.press('Enter');
-        await page.waitForFunction(
-          () =>
-            document.querySelectorAll('.work-disclosure')[1].dataset.opened ===
-            'true',
-        );
-        await page
-          .locator('.work-summary-content a[href="/projects/dnsweaver"]')
-          .click();
+        const exhibit = page.locator('#exhibit-dnsweaver');
+        await exhibit.waitFor({ state: 'visible' });
+        await exhibit.locator('a[href="/projects/dnsweaver"]').click();
       } else {
         await page
           .locator('nav[aria-label="Primary"] a[href="/blog"]')
@@ -133,26 +134,41 @@ try {
           document.querySelector('[data-current-section]').textContent === text,
         sectionText,
       );
-      await page.locator('[data-save-place]').click();
-      await page.waitForFunction(() =>
-        document
-          .querySelector('[data-reading-status]')
-          .textContent.includes('Place saved'),
-      );
-      const saved = await page.evaluate(() =>
-        JSON.parse(
-          localStorage.getItem('pf-reading-place:v1:' + location.pathname),
-        ),
-      );
-      assert.equal(saved.path, article);
-      assert.equal('#' + encodeURIComponent(saved.heading), hash);
-      await goto('/');
-      await page.locator('[data-open-trail]').click();
-      assert.equal(await page.locator('[data-saved-places] a').count(), 1);
-      await page.locator('[data-saved-places] a').click();
-      await page.waitForURL('**' + article + hash);
-      await ready();
-      assert.ok(page.url().includes(article + hash));
+      if (await keepsPlaces()) {
+        await page.locator('[data-save-place]').click();
+        await page.waitForFunction(() =>
+          document
+            .querySelector('[data-reading-status]')
+            .textContent.includes('Place saved'),
+        );
+        const saved = await page.evaluate(() =>
+          JSON.parse(
+            localStorage.getItem('pf-reading-place:v1:' + location.pathname),
+          ),
+        );
+        assert.equal(saved.path, article);
+        assert.equal('#' + encodeURIComponent(saved.heading), hash);
+        await goto('/');
+        await page.locator('[data-open-trail]').click();
+        assert.equal(await page.locator('[data-saved-places] a').count(), 1);
+        await page.locator('[data-saved-places] a').click();
+        await page.waitForURL('**' + article + hash);
+        await ready();
+        assert.ok(page.url().includes(article + hash));
+      } else {
+        // No saved places: the section link must not have written storage, and
+        // no resume link may exist.
+        assert.equal(
+          await page.evaluate(
+            () =>
+              Object.keys(localStorage).filter((k) =>
+                k.startsWith('pf-reading-place:'),
+              ).length,
+          ),
+          0,
+        );
+        assert.equal(await page.locator('.reading-resume').count(), 0);
+      }
       await settled();
       await page.screenshot({ path: evidence + '/reading.png' });
     },
@@ -167,8 +183,14 @@ try {
           .click();
         await page.waitForURL(origin + '/');
         await ready();
-        await page.locator('[data-open-trail]').click();
-        await page.locator('[data-saved-places] a').click();
+        if (await keepsPlaces()) {
+          await page.locator('[data-open-trail]').click();
+          await page.locator('[data-saved-places] a').click();
+        } else {
+          // Without a saved-places list there is no in-page route back to the
+          // article; a fresh load still checks that a remount adds nothing.
+          await page.goto(origin + article, { waitUntil: 'domcontentloaded' });
+        }
         await page.waitForURL('**' + article + '*');
         await ready();
         assert.equal(await page.locator('[data-reading-tools]').count(), 1);
@@ -181,23 +203,28 @@ try {
   );
   if (portfolio)
     await check(
-      'DNS example preserves the manual record through interruption',
+      'Case-study film plays, carries its steps in words and obeys Pause all motion',
       async () => {
         await goto(article);
-        await page.locator('record-flow summary').click();
-        const button = page.locator('[data-service-toggle]');
-        await button.click();
-        await button.click();
-        assert.equal(
-          await page.locator('[data-owned-record]').textContent(),
-          'No managed record',
+        const film = page.locator('.study-film figure.fm');
+        await film.scrollIntoViewIfNeeded();
+        assert.ok((await film.getAttribute('aria-label')).length > 0);
+        assert.ok((await film.locator('figcaption').textContent()).trim().length > 40);
+        const running = () =>
+          page.evaluate(() =>
+            document
+              .querySelector('.study-film .fm-stage')
+              .getAnimations({ subtree: true })
+              .filter((a) => a.playState === 'running').length,
+          );
+        assert.ok((await running()) > 0);
+        await page.locator('[data-response-still]').check();
+        await page.waitForFunction(() =>
+          document.documentElement.classList.contains('response-still'),
         );
-        assert.ok(
-          (await page.locator('.flow-records').textContent()).includes(
-            'Manual record · unchanged',
-          ),
-        );
-        await page.screenshot({ path: evidence + '/dns.png' });
+        assert.equal(await running(), 0);
+        await page.locator('[data-response-still]').uncheck();
+        await film.screenshot({ path: evidence + '/film.png' });
       },
     );
   if (!portfolio) {
@@ -226,7 +253,11 @@ try {
       'Chronochasm full reload → atlas → source → saved path → site return',
       async () => {
         await goto('/');
-        await page.locator('nav a[href="/chronochasm"]').first().click();
+        // Chronochasm lives in the Play group: the header link opens the
+        // group, and the group's own row carries the Chronochasm link.
+        await page.locator('nav a[href="/arcade"]:visible').first().click();
+        await page.waitForURL('**/arcade');
+        await page.locator('nav a[href="/chronochasm"]:visible').first().click();
         await page.waitForFunction(
           () => document.querySelector('#open-atlas')?.disabled === false,
         );
@@ -280,7 +311,7 @@ try {
           .locator('[data-open-contents]')
           .evaluate((el) => el === document.activeElement),
       );
-      await page.locator('[data-save-place]').click();
+      if (await keepsPlaces()) await page.locator('[data-save-place]').click();
       assert.equal(
         await page.evaluate(
           () =>
@@ -303,9 +334,11 @@ try {
     await page.evaluate(() =>
       localStorage.setItem('response-test-other', 'keep'),
     );
-    await page.locator('[data-open-trail]').click();
-    await page.locator('[data-clear-places]').click();
-    assert.equal(await page.locator('[data-saved-places] a').count(), 0);
+    if (await keepsPlaces()) {
+      await page.locator('[data-open-trail]').click();
+      await page.locator('[data-clear-places]').click();
+      assert.equal(await page.locator('[data-saved-places] a').count(), 0);
+    }
     assert.equal(
       await page.evaluate(() => localStorage.getItem('response-test-other')),
       'keep',
@@ -323,8 +356,10 @@ try {
       assert.ok(await p.locator('[data-reading-tools]').isHidden());
       if (portfolio) {
         await p.goto(origin + '/');
-        await p.locator('.work-disclosure summary').first().click();
-        assert.ok(await p.locator('.work-summary-content').first().isVisible());
+        // Without script the hall is plain links: each opens its case study.
+        await p.locator('.unit-face[href="/projects/dnsweaver"]').click();
+        await p.waitForURL('**/projects/dnsweaver');
+        assert.ok(await p.locator('[data-reading-content]').isVisible());
       } else {
         await p.goto(origin + '/chronochasm');
         assert.ok(await p.locator('.no-script a').isVisible());

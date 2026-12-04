@@ -3,21 +3,13 @@ import { createPlaces, PLACE_PREFIX } from './reading-places.js';
 const opened = new Set();
 let dispose = () => {};
 let still = false;
-function mount() {
-  dispose();
-  const root = document.querySelector('[data-response-root]');
-  if (!root) return;
-  const controller = new AbortController(),
-    { signal } = controller;
-  const on = (target, event, callback, options = {}) =>
-    target?.addEventListener(event, callback, { ...options, signal });
-  const $ = (selector) => root.querySelector(selector);
-  const response = createResponse(document.body, { paused: () => still });
-  let storage;
+// localStorage can throw on access; fall back to a store that fails on use, so
+// createPlaces keeps a temporary in-memory place and says so.
+function browserStorage() {
   try {
-    storage = localStorage;
+    return localStorage;
   } catch {
-    storage = {
+    return {
       get length() {
         throw Error('Unavailable');
       },
@@ -29,12 +21,32 @@ function mount() {
       },
     };
   }
-  const report = (text) => {
-    $('[data-place-status]').textContent = text;
-    document.querySelector('[data-reading-status]').textContent = text;
-  };
-  const places = createPlaces(storage, report);
+}
+function mount() {
+  dispose();
+  const root = document.querySelector('[data-response-root]');
+  if (!root) return;
+  const controller = new AbortController(),
+    { signal } = controller;
+  const on = (target, event, callback, options = {}) =>
+    target?.addEventListener(event, callback, { ...options, signal });
+  const $ = (selector) => root.querySelector(selector);
+  const response = createResponse(document.body, { paused: () => still });
   const tools = $('[data-reading-tools]');
+  // Saved places are optional markup. A page that carries none of the controls
+  // gets no places storage, no marks from it and no resume link.
+  const saveButton = tools.querySelector('[data-save-place]');
+  const trailButton = $('[data-open-trail]');
+  const trailDialog = $('[data-trail-dialog]');
+  const savedList = $('[data-saved-places]');
+  const keepsPlaces = Boolean(saveButton || trailButton || trailDialog);
+  const report = (text) => {
+    const placeStatus = $('[data-place-status]');
+    const readingStatus = tools.querySelector('[data-reading-status]');
+    if (placeStatus) placeStatus.textContent = text;
+    if (readingStatus) readingStatus.textContent = text;
+  };
+  const places = keepsPlaces ? createPlaces(browserStorage(), report) : null;
   const content = document.querySelector('[data-reading-content]');
   const current = tools.querySelector('[data-current-section]');
   const path =
@@ -46,20 +58,27 @@ function mount() {
   const header = document.querySelector(
     'header:has(nav[aria-label="Primary"])',
   );
-  if (header) {
-    resizeObserver = new ResizeObserver(() =>
-      document.documentElement.style.setProperty(
-        '--response-nav-height',
-        `${header.getBoundingClientRect().height}px`,
-      ),
+  const syncReadingOffsets = () => {
+    // A normal header scrolls away. Only a fixed or sticky header can cover
+    // the viewport top and needs space above the reading controls.
+    const headerPosition = header && getComputedStyle(header).position;
+    const top = headerPosition === 'fixed' || headerPosition === 'sticky'
+      ? Math.max(0, header.getBoundingClientRect().bottom)
+      : 0;
+    const height = tools.hidden ? 0 : tools.getBoundingClientRect().height;
+    document.documentElement.style.setProperty('--reading-tools-top', `${top}px`);
+    document.documentElement.style.setProperty(
+      '--reading-heading-offset', `${top + height + 24}px`,
     );
-    resizeObserver.observe(header);
-  }
+  };
+  resizeObserver = new ResizeObserver(syncReadingOffsets);
+  if (header) resizeObserver.observe(header);
+  resizeObserver.observe(tools);
   let frame = 0;
   const layers = [];
   const cleanups = [];
   const updateMarks = () => {
-    const kept = new Set(places.read().map((place) => place.path));
+    const kept = new Set((places?.read() ?? []).map((place) => place.path));
     for (const card of document.querySelectorAll('[data-response]')) {
       const link = card.matches('a[href]')
         ? card
@@ -73,7 +92,8 @@ function mount() {
     }
   };
   function drawPlaces() {
-    const list = $('[data-saved-places]');
+    const list = savedList;
+    if (!list || !places) return;
     list.replaceChildren();
     const saved = places.read();
     for (const place of saved) {
@@ -83,7 +103,7 @@ function mount() {
         place.path +
         (place.heading ? '#' + encodeURIComponent(place.heading) : '');
       link.textContent = place.title;
-      on(link, 'click', () => $('[data-trail-dialog]').close());
+      on(link, 'click', () => trailDialog?.close());
       item.append(link);
       list.append(item);
     }
@@ -93,14 +113,14 @@ function mount() {
       list.append(item);
     }
   }
-  on($('[data-open-trail]'), 'click', () => {
+  on(trailButton, 'click', () => {
     drawPlaces();
-    $('[data-trail-dialog]').showModal();
+    trailDialog?.showModal();
   });
   for (const button of root.querySelectorAll('[data-close-dialog]'))
     on(button, 'click', () => button.closest('dialog').close());
   on($('[data-clear-places]'), 'click', () => {
-    if (places.clear()) report('Your saved places have been cleared.');
+    if (places?.clear()) report('Your saved places have been cleared.');
     drawPlaces();
     updateMarks();
   });
@@ -141,12 +161,15 @@ function mount() {
     tools.querySelector('[data-open-contents]').disabled = !headings.length;
     const updateHeading = () => {
       frame = 0;
-      const cutoff =
-        (header?.getBoundingClientRect().height || 64) +
-        tools.getBoundingClientRect().height +
-        80;
+      syncReadingOffsets();
+      // Anchors and button focus can leave a heading just below the controls.
+      // Keep that heading current within the reading band below the toolbar.
+      const scrollPadding = Number.parseFloat(
+        getComputedStyle(document.documentElement).scrollPaddingTop,
+      ) || 0;
+      const cutoff = tools.getBoundingClientRect().bottom + 80 + scrollPadding;
       const active = headings
-        .filter((el) => el.getBoundingClientRect().top < cutoff)
+        .filter((el) => el.getBoundingClientRect().top <= cutoff + 1)
         .at(-1);
       heading = active?.id || '';
       current.textContent =
@@ -177,9 +200,9 @@ function mount() {
     on(tools.querySelector('[data-open-contents]'), 'click', () =>
       $('[data-contents-dialog]').showModal(),
     );
-    on(tools.querySelector('[data-save-place]'), 'click', () => {
+    on(saveButton, 'click', () => {
       updateHeading();
-      const saved = places.save({
+      const saved = places?.save({
         version: 1,
         path,
         title: title.slice(0, 180),
@@ -195,7 +218,7 @@ function mount() {
       );
       updateMarks();
     });
-    const saved = places.read().find((place) => place.path === path);
+    const saved = places?.read().find((place) => place.path === path);
     if (saved) {
       const resume = document.createElement('a');
       resume.className = 'reading-resume';
@@ -260,9 +283,9 @@ function mount() {
       }
     });
   on(window, 'storage', (e) => {
-    if (e.key === null || e.key.startsWith(PLACE_PREFIX)) {
+    if (places && (e.key === null || e.key.startsWith(PLACE_PREFIX))) {
       updateMarks();
-      if ($('[data-trail-dialog]').open) drawPlaces();
+      if (trailDialog?.open) drawPlaces();
     }
   });
   updateMarks();

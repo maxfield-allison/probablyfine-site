@@ -7,6 +7,7 @@ Attention identifies something useful. Opening it reveals real context. A visito
 - Add `data-response` to a meaningful link or item, and `data-response-group` to its list for a focus/hover rule. This follows intent, not continuous pointer position.
 - Use native `details` with `data-response-disclosure` and a `.work-summary-content` child for optional context. Content remains readable without JavaScript.
 - Put `data-reading-content` on the article body. Its visible `h2`/`h3` headings need stable IDs. The reading tools build section links and save an explicit place.
+- Saved places are optional markup. A layout may omit the saved-places button, **Keep my place** and the saved-places dialog (`[data-open-trail]`, `[data-save-place]`, `[data-trail-dialog]` and their children). The script then creates no places storage and no resume link, and `check-response.mjs` skips those steps.
 - `SiteResponse.astro` belongs once in the ordinary layout. Bare experiences own their own lifecycle. Styles remain per-site.
 
 The three files in `public/js/` (`response-effect.js`, `reading-places.js`, `site-response.js`) are shared through the existing manifest. probablyfine-site is their source; use `scripts/shared/sync-shared.mjs` to copy/check the portfolio. There is no extra runtime dependency.

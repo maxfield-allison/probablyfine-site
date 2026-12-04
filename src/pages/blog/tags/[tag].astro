@@ -21,12 +21,13 @@ export async function getStaticPaths() {
 const { tag, posts } = Astro.props;
 ---
 
-<Layout title={`#${tag} · ProbablyFine`} description={`Posts tagged ${tag}.`}>
+<Layout title={`Writing tagged “${tag}” · ProbablyFine`} description={`Articles by Maxfield Allison tagged “${tag}” on ProbablyFine.`}>
   <section class="max-w-[var(--container-shell)] mx-auto px-6 pt-16 pb-8">
     <p class="font-mono text-sm text-[var(--color-accent)]">$ grep -rl "#{tag}" ./blog</p>
     <h1 class="text-3xl font-bold mt-3">
-      <span class="text-[var(--color-ink-dim)]">#</span>{tag}
+      Writing tagged “{tag}”
     </h1>
+    <p class="text-[var(--color-ink-dim)] mt-3">Published pieces grouped under “{tag}”. Choose an article below or browse the other subjects.</p>
     <p class="text-[var(--color-ink-dim)] mt-3 font-mono text-sm">
       {posts.length} {posts.length === 1 ? 'post' : 'posts'}
       {' · '}

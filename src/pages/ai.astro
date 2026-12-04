@@ -76,15 +76,15 @@ const log = [
 ];
 ---
 
-<Layout title="AI policy · ProbablyFine" description="What the AI tag on every post means, where the lines are, and what happens when I get it wrong. Versioned, with a changelog.">
+<Layout title="Where AI enters the work · ProbablyFine" description="How Maxfield Allison uses AI in engineering and discloses the process behind writing, with per-piece labels, process notes and permanent policy history." ogImage="/og/ai.png" ogAlt="ProbablyFine. Where AI enters the work">
   <section class="max-w-[var(--container-shell)] mx-auto px-6 pt-16 pb-8">
     <p class="font-mono text-sm text-[var(--color-accent)]">$ cat ./ai-policy</p>
-    <h1 class="text-3xl font-bold mt-3">AI policy</h1>
+    <h1 class="text-3xl font-bold mt-3">Where AI enters the work</h1>
     <p class="text-[var(--color-ink-dim)] mt-3 leading-relaxed">
-      This is the living version of the rules argued for in{' '}
-      <a href="/blog/how-i-use-ai" class="hover:text-[var(--color-ink)]">How I use AI</a>.
-      The post is where they came from and stays as written. This page is what's currently true.
-      When a rule changes, the change lands in the log at the bottom and the old entry stays visible.
+      I use AI heavily in engineering, including agent implementation of independent software. I make the architectural and release decisions and remain responsible for the result. For writing, the process note attached to each piece explains how it was made under the labels below.
+    </p>
+    <p class="text-[var(--color-ink-dim)] mt-3 leading-relaxed">
+      The original article explains <a href="/blog/how-i-use-ai">how I arrived at these rules</a>.
     </p>
     <p class="font-mono text-xs text-[var(--color-ink-dim)] mt-4">{version} · updated {updated}</p>
   </section>
@@ -101,7 +101,7 @@ const log = [
     </div>
 
     <div class="py-5 border-t border-[var(--color-line)]">
-      <h2 class="font-mono text-sm text-[var(--color-accent)]"># the tag</h2>
+      <h2 class="font-mono text-sm text-[var(--color-accent)]"># Reading the writing labels</h2>
       <p class="text-[var(--color-ink-dim)] mt-2 leading-relaxed">
         Every post carries one of four labels:
       </p>
@@ -123,7 +123,7 @@ const log = [
     </div>
 
     <div class="py-5 border-t border-[var(--color-line)]">
-      <h2 class="font-mono text-sm text-[var(--color-accent)]"># the lines</h2>
+      <h2 class="font-mono text-sm text-[var(--color-accent)]"># Engineering and responsibility</h2>
       <p class="text-[var(--color-ink-dim)] mt-2 leading-relaxed">
         Writing gets the tag and the note. The standard doesn't change between categories, only the
         method does.
@@ -133,6 +133,7 @@ const log = [
         I'm responsible for all of it. I red-team what I ship, especially the parts a model wrote,
         because those are the parts most likely to look right and be wrong.
       </p>
+      <h3 class="font-mono text-sm mt-4">Generated media</h3>
       <p class="text-[var(--color-ink-dim)] mt-3 leading-relaxed">
         Art, music, and voice: no generated assets in anything I ship. Narrative prose is held to
         the same standard as the rest of my writing. Given the option on anything, I'll use
@@ -141,7 +142,7 @@ const log = [
     </div>
 
     <div class="py-5 border-t border-[var(--color-line)]">
-      <h2 class="font-mono text-sm text-[var(--color-accent)]"># when I get it wrong</h2>
+      <h2 class="font-mono text-sm text-[var(--color-accent)]"># Changes and corrections</h2>
       <p class="text-[var(--color-ink-dim)] mt-2 leading-relaxed">
         A mislabeled post gets corrected in place, and the correction goes in the log below and
         stays there. Shipped code that breaks is mine. "The model wrote that part" isn't a defense
@@ -158,7 +159,7 @@ const log = [
     </div>
 
     <div class="py-5 border-t border-[var(--color-line)]">
-      <h2 class="font-mono text-sm text-[var(--color-accent)]"># log</h2>
+      <h2 class="font-mono text-sm text-[var(--color-accent)]"># Policy changes</h2>
       {
         log.map((e) => (
           <div class="mt-4">

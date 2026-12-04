@@ -50,21 +50,20 @@ const log = [
 ];
 ---
 
-<Layout title="Accessibility · ProbablyFine" description="What I've actually checked, and what I haven't tested. Measured against the built sites, not claimed.">
+<Layout title="Using the site, with room to improve · ProbablyFine" description="Accessibility checks, historical limits and a reporting route for ProbablyFine, with the scope of the September 23, 2026 audit kept distinct from current conformance." ogImage="/og/accessibility.png" ogAlt="ProbablyFine. Accessibility checks and known limits">
   <section class="max-w-[var(--container-shell)] mx-auto px-6 pt-16 pb-8">
     <p class="font-mono text-sm text-[var(--color-accent)]">$ cat ./accessibility</p>
-    <h1 class="text-3xl font-bold mt-3">Accessibility</h1>
+    <h1 class="text-3xl font-bold mt-3">Using the site, with room to improve</h1>
     <p class="text-[var(--color-ink-dim)] mt-3 leading-relaxed">
-      I build both of my sites against WCAG 2.2 AA. Most of what I can measure meets it, and the
-      places that don't are listed below under known gaps. I'm still not going to write "fully conformant" at the top of this page, because I haven't
-      sat down with a screen reader yet, and that's the part no amount of measuring covers.
+      Accessibility needs evidence from the site people are actually using. This page keeps the recorded checks, their limits and known gaps visible. An earlier audit isn't a claim that a later design conforms, or that every assistive-technology journey has been tested.
     </p>
     <p class="font-mono text-xs text-[var(--color-ink-dim)] mt-4">{version} · updated {updated}</p>
   </section>
 
   <section class="max-w-[var(--container-shell)] mx-auto px-6 pb-8">
     <div class="py-5 border-t border-[var(--color-line)]">
-      <h2 class="font-mono text-sm text-[var(--color-accent)]"># what I checked</h2>
+      <h2 class="font-mono text-sm text-[var(--color-accent)]"># What was checked</h2>
+      <p class="mt-3 leading-relaxed">The last recorded audit is dated September 23, 2026 and covered the sixty-three sitemap pages that existed then. That historical scope doesn't establish the current redesign's accessibility. Screen-reader acceptance was still absent from that record.</p>
       <p class="text-[var(--color-ink-dim)] mt-2 leading-relaxed">
         Every page in both sites' sitemaps, 63 of them. Each one declares its language, has a single
         h1, uses a real <span class="font-mono text-sm">&lt;main&gt;</span> landmark, and offers a
@@ -107,7 +106,7 @@ const log = [
     </div>
 
     <div class="py-5 border-t border-[var(--color-line)]">
-      <h2 class="font-mono text-sm text-[var(--color-accent)]"># known gaps</h2>
+      <h2 class="font-mono text-sm text-[var(--color-accent)]"># Known limits</h2>
       <p class="text-[var(--color-ink-dim)] mt-2 leading-relaxed">
         On a phone, the tag and label links under post titles are smaller than the 24 pixel
         target WCAG 2.2 asks for. That shows up on the home page, the blog index and the tag
@@ -125,7 +124,7 @@ const log = [
     </div>
 
     <div class="py-5 border-t border-[var(--color-line)]">
-      <h2 class="font-mono text-sm text-[var(--color-accent)]"># if something blocks you</h2>
+      <h2 class="font-mono text-sm text-[var(--color-accent)]"># Report a problem</h2>
       <p class="text-[var(--color-ink-dim)] mt-2 leading-relaxed">
         Email me at{' '}
         <a href="mailto:hello@maxfieldallison.com" data-umami-event="email-click" class="hover:text-[var(--color-ink)]">hello@maxfieldallison.com</a>
@@ -139,7 +138,7 @@ const log = [
     </div>
 
     <div class="py-5 border-t border-[var(--color-line)]">
-      <h2 class="font-mono text-sm text-[var(--color-accent)]"># log</h2>
+      <h2 class="font-mono text-sm text-[var(--color-accent)]"># Checks and changes</h2>
       {
         log.map((e) => (
           <div class="mt-4">

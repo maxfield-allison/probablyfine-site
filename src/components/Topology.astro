@@ -7,6 +7,8 @@
 // Colors resolve from the site theme CSS variables (:root), so it stays on-brand
 // on either site if reused.
 
+import { proxmoxNodes } from "../data/facts";
+
 interface Band {
   label: string;
   sub: string;
@@ -18,8 +20,8 @@ const bands: Band[] = [
   { label: 'Cloudflare', sub: 'DNS + proxied edge' },
   { label: 'OPNsense', sub: 'HA firewall pair, CARP failover' },
   { label: 'Brocade ICX6610', sub: '10GbE core, jumbo frames' },
-  { label: 'Proxmox + Ceph', sub: 'five nodes, ~230 TiB raw', chips: ['pve-00', 'pve-01', 'pve-02', 'pve-03', 'pve-04'] },
-  { label: 'Talos Kubernetes', sub: 'nine nodes, ArgoCD GitOps', chips: ['control x3', 'worker x6', 'GPU x3'] },
+  { label: 'Proxmox + Ceph', sub: 'six nodes, shared storage', chips: proxmoxNodes.value.map((node) => node.name) },
+  { label: 'Talos Kubernetes', sub: 'ten nodes, ArgoCD GitOps', chips: ['control x3', 'worker x7', 'GPU x4'] },
   { label: 'Raspberry Pi fleet', sub: 'out-of-band + home automation' },
 ];
 
@@ -49,7 +51,7 @@ const H = cursor - gap + 16;
     viewBox={`0 0 ${W} ${H}`}
     width="100%"
     role="img"
-    aria-label="Layered topology of the homelab: internet to Cloudflare to an OPNsense HA firewall pair, a 10GbE Brocade core, a five-node Proxmox and Ceph cluster, a nine-node Talos Kubernetes cluster with GPUs, and a Raspberry Pi fleet."
+    aria-label="Layered topology of the homelab: internet to Cloudflare to an OPNsense HA firewall pair, a 10GbE Brocade core, a six-node Proxmox and Ceph cluster, a ten-node Talos Kubernetes cluster with GPUs, and a Raspberry Pi fleet."
     class="min-w-[520px] font-mono"
   >
     {
@@ -85,7 +87,8 @@ const H = cursor - gap + 16;
             </text>
             {band.chips &&
               band.chips.map((chip, ci) => {
-                const chipW = 76;
+                const chipCount = band.chips?.length ?? 1;
+                const chipW = Math.min(76, (bandW - 40 - (chipCount - 1) * 8) / chipCount);
                 const chipGap = 8;
                 const chipX = bandX + 20 + ci * (chipW + chipGap);
                 const chipY = y + baseH - 4;

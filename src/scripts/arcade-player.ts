@@ -54,7 +54,7 @@ function setupPlayer() {
     if (pauseButton) { pauseButton.disabled = true; pauseButton.textContent = 'Pause'; }
     if (saveButton) saveButton.disabled = true;
     help.hidden = true;
-    status.textContent = 'Stopped. Press play to start again.';
+    status.textContent = `Stopped. Select ${player.dataset.launchLabel ?? 'Start game'} to start again.`;
     if (document.fullscreenElement === player) void document.exitFullscreen();
   };
   launch.addEventListener('click', () => {
@@ -93,7 +93,7 @@ function setupPlayer() {
     } catch { status.textContent = 'Full screen is unavailable in this browser. The player still works here.'; }
   }, { signal: listeners.signal });
   document.addEventListener('fullscreenchange', () => {
-    fullButton.textContent = document.fullscreenElement === player ? 'Leave full screen' : 'Full screen';
+    fullButton.textContent = document.fullscreenElement === player ? 'Exit fullscreen' : 'Enter fullscreen';
   }, { signal: listeners.signal });
   // Opening the fallback must not leave the original emulator running too.
   player.querySelector('[data-direct]')?.addEventListener('click', stop, { signal: listeners.signal });

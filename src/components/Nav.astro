@@ -1,87 +1,96 @@
 ---
-const { pathname } = Astro.url;
-const isActive = (href: string) =>
-  href === '/' ? pathname === '/' : pathname.startsWith(href);
+import SiteSwitch from './SiteSwitch.astro';
 
-// Keep the shared wordmark and visual identity. This site groups its growing
-// collection of reading and interactive destinations in a smaller primary row.
+const { pathname } = Astro.url;
+
+// Four destinations, each the home of a group of pages. Inside a group, a
+// second row lists its pages, so every page has one obvious way in and the
+// header needs no overflow menu.
 interface NavLink {
   href: string;
   label: string;
   external?: boolean;
+  host?: string;
   umami?: string;
+  /** Extra path prefixes that count as this link's page. */
+  also?: string[];
+  /** Path prefixes that belong to a sibling, so this link is not current there. */
+  not?: string[];
+}
+interface NavGroup extends NavLink {
+  pages: NavLink[];
 }
 
-const links: NavLink[] = [
-  { href: '/', label: 'Home' },
-  { href: '/blog', label: 'Blog' },
-  { href: '/software', label: 'Software' },
-  { href: '/social', label: 'Social' },
-  { href: '/labs', label: 'Labs' },
-  { href: '/arcade', label: 'Arcade' },
-  { href: '/chronochasm', label: 'Chronochasm', umami: 'chronochasm-link' },
-  { href: '/now', label: 'Now' },
-  { href: '/ai', label: 'AI' },
-  { href: '/pets', label: 'Pets' },
-  // Secondary on purpose: the primary row is for destinations, and /blog
-  // carries its own link for readers who are already looking for a post.
-  { href: '/search', label: 'Search' },
-  { href: 'https://status.probablyfine.dev', label: 'Status', external: true, umami: 'outbound-status' },
-  { href: 'https://maxfieldallison.com?utm_source=probablyfine&utm_medium=site', label: 'About me', external: true, umami: 'outbound-maxfieldallison' },
+const groups: NavGroup[] = [
+  {
+    href: '/blog', label: 'Blog', also: ['/social', '/search'],
+    pages: [
+      { href: '/blog', label: 'Writing', not: ['/blog/tags'] },
+      { href: '/blog/tags', label: 'Tags' },
+      { href: '/social', label: 'Social notes' },
+      { href: '/search', label: 'Search' },
+    ],
+  },
+  {
+    href: '/software', label: 'Software', also: ['/integrations'],
+    pages: [
+      { href: '/software', label: 'Products' },
+      { href: '/integrations', label: 'Integrations' },
+    ],
+  },
+  {
+    href: '/labs', label: 'Lab', also: ['/now'],
+    pages: [
+      { href: '/labs', label: 'The lab' },
+      { href: '/now', label: 'Now' },
+      { href: 'https://status.probablyfine.dev', label: 'Live status', external: true, host: 'status.probablyfine.dev', umami: 'outbound-status' },
+    ],
+  },
+  {
+    href: '/arcade', label: 'Play', also: ['/chronochasm'],
+    pages: [
+      { href: '/arcade', label: 'Arcade' },
+      { href: '/chronochasm', label: 'Chronochasm', umami: 'chronochasm-link' },
+    ],
+  },
 ];
 
-const primary = links.filter((l) => ['/blog', '/software', '/labs', '/arcade', '/chronochasm'].includes(l.href));
-const secondary = links.filter((l) => l.href !== '/' && !primary.includes(l));
+const under = (prefix: string) => pathname === prefix || pathname.startsWith(prefix + '/') || pathname.startsWith(prefix + '.');
+const isCurrent = (l: NavLink) =>
+  !l.external && [l.href, ...(l.also ?? [])].some(under) && !(l.not ?? []).some(under);
+const here = groups.find(isCurrent);
 
-const linkClass = (l: NavLink) => [
+const linkClass = (current: boolean) => [
   'no-underline hover:no-underline transition-colors',
-  !l.external && isActive(l.href)
-    ? 'text-[var(--color-ink)]'
-    : 'text-[var(--color-ink-dim)] hover:text-[var(--color-ink)]',
+  current ? 'text-[var(--color-ink)]' : 'text-[var(--color-ink-dim)] hover:text-[var(--color-ink)]',
 ];
-const relFor = (l: NavLink) => (l.external ? 'noopener' : undefined);
+// Chronochasm keeps its navigation-intent signal wherever its link appears.
+const track = (l: NavLink) =>
+  l.external
+    ? { 'data-umami-event': l.umami, rel: 'noopener' }
+    : l.umami
+      ? { 'data-track': l.umami, 'data-track-where': 'site-nav', 'data-track-destination': l.href }
+      : {};
 ---
 
+<SiteSwitch />
 <header
   class="sticky top-0 z-40 bg-[var(--color-base)] border-b border-[var(--color-line)] print:static"
 >
-  <nav aria-label="Primary" class="max-w-[var(--container-shell)] mx-auto px-6 h-16 flex items-center justify-between">
+  <nav aria-label="Primary" class="max-w-[var(--container-wide)] mx-auto px-6 h-16 flex items-center justify-between">
     <a href="/" class="font-mono text-sm text-[var(--color-ink)] no-underline hover:no-underline">
       probably<span class="text-[var(--color-accent)]">fine</span>
     </a>
 
-    {/* Desktop: inline row */}
-    <div class="hidden sm:flex items-center gap-6 font-mono text-sm">
-      {
-        primary.map((l) => (
-          <a
-            href={l.href}
-            rel={relFor(l)}
-            data-umami-event={l.external ? l.umami : undefined}
-            data-track={l.external ? undefined : l.umami}
-            data-track-where={l.href === '/chronochasm' ? 'site-nav' : undefined}
-            data-track-destination={l.href === '/chronochasm' ? l.href : undefined}
-            aria-current={!l.external && isActive(l.href) ? 'page' : undefined}
-            class:list={linkClass(l)}
-          >
-            {l.label}
-          </a>
-        ))
-      }
-      <details class="relative">
-        <summary class="nav-disclosure cursor-pointer" data-umami-event="nav-menu">More <span aria-hidden="true">⌄</span></summary>
-        <div class="nav-menu absolute right-0 top-full mt-2 z-50 rounded border border-[var(--color-line)] bg-[var(--color-surface)] p-2 flex flex-col shadow-lg">
-          {secondary.map((l) => (
-            <a href={l.href} rel={relFor(l)} data-umami-event={l.umami}
-              aria-current={!l.external && isActive(l.href) ? 'page' : undefined}
-              class:list={['menu-link rounded hover:bg-[var(--color-base)]', ...linkClass(l)]}>{l.label}</a>
-          ))}
-        </div>
-      </details>
+    {/* Desktop: the four destinations */}
+    <div class="nav-row hidden sm:flex items-center gap-7 font-mono text-sm">
+      {groups.map((g) => (
+        <a href={g.href} aria-current={isCurrent(g) ? (pathname === g.href ? 'page' : 'true') : undefined} class:list={linkClass(isCurrent(g))}>{g.href === '/blog' ? 'Writing' : g.label}</a>
+      ))}
     </div>
 
-    {/* Mobile: no-JS disclosure menu. ClientRouter re-renders the header on
-        navigation, so the menu resets to closed after each click. */}
+    {/* Phone: no-JS disclosure menu with every page, grouped. ClientRouter
+        re-renders the header on navigation, so it resets to closed. */}
     <details class="sm:hidden relative open:[&_.chev]:rotate-180">
       <summary
         data-umami-event="nav-menu"
@@ -94,25 +103,29 @@ const relFor = (l: NavLink) => (l.external ? 'noopener' : undefined);
         </svg>
       </summary>
       <div class="absolute right-0 top-full mt-2 z-50 nav-menu rounded border border-[var(--color-line)] bg-[var(--color-surface)] p-2 flex flex-col font-mono text-sm shadow-lg">
-        {
-          links.map((l) => (
-            <a
-              href={l.href}
-              rel={relFor(l)}
-              data-umami-event={l.external ? l.umami : undefined}
-            data-track={l.external ? undefined : l.umami}
-            data-track-where={l.href === '/chronochasm' ? 'site-nav' : undefined}
-            data-track-destination={l.href === '/chronochasm' ? l.href : undefined}
-              aria-current={!l.external && isActive(l.href) ? 'page' : undefined}
-              class:list={['menu-link rounded hover:bg-[var(--color-base)]', ...linkClass(l)]}
-            >
-              {l.label}
-            </a>
-          ))
-        }
+        <a href="/" aria-current={pathname === '/' ? 'page' : undefined} class:list={['menu-link rounded hover:bg-[var(--color-base)]', ...linkClass(pathname === '/')]}>Home</a>
+        {groups.map((g) => (
+          <>
+            <p class="menu-group">{g.label}</p>
+            {g.pages.map((l) => (
+              <a href={l.href} {...track(l)} aria-current={isCurrent(l) ? 'page' : undefined} class:list={['menu-link rounded hover:bg-[var(--color-base)]', ...linkClass(isCurrent(l))]}>{l.label}</a>
+            ))}
+          </>
+        ))}
       </div>
     </details>
   </nav>
+  {/* Inside a group: its pages, on one row under the destinations. */}
+  {here && (
+    <nav aria-label={`${here.label} pages`} class="subnav hidden sm:block border-t border-[var(--color-line)]">
+      <div class="max-w-[var(--container-wide)] mx-auto px-6 flex flex-wrap items-center gap-2 font-mono text-xs">
+        <span class="subnav-path" aria-hidden="true">./{here.label.toLowerCase()}</span>
+        {here.pages.map((l) => (
+          <a href={l.href} {...track(l)} aria-current={isCurrent(l) ? 'page' : undefined} class="subnav-link">{l.label}{l.host && <span class="btn-host">{l.host}</span>}</a>
+        ))}
+      </div>
+    </nav>
+  )}
 </header>
 
 <script>
@@ -132,12 +145,16 @@ const relFor = (l: NavLink) => (l.external ? 'noopener' : undefined);
 </script>
 
 <style>
-  nav > div > a, .nav-disclosure { min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; }
+  .nav-row a, .nav-disclosure { min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; }
   .nav-disclosure { gap: 6px; list-style: none; }
   .nav-disclosure::-webkit-details-marker { display: none; }
   .nav-menu { width: 224px; max-height: calc(100dvh - 80px); overflow-y: auto; }
   .menu-link { min-height: 44px; padding: 10px 12px; display: flex; align-items: center; }
-  nav a[aria-current="page"] { text-decoration: underline; text-underline-offset: 5px; }
-  @media (min-width: 640px) and (max-width: 899px) { nav > div { display: none; } nav > details { display: block; } }
-  @media (min-width: 900px) { nav > div { gap: 20px; font-size: 14px; } }
+  .menu-group { margin: 8px 0 0; padding: 8px 12px 2px; border-top: 1px solid var(--color-line); font-size: 12px; color: var(--color-accent); }
+  nav a[aria-current] { text-decoration: underline; text-underline-offset: 5px; }
+  .subnav > div { min-height: 44px; }
+  .subnav-path { margin-right: 6px; color: var(--color-accent); }
+  .subnav-link { display: inline-flex; align-items: center; gap: 8px; min-height: 28px; padding: 3px 10px; border: 1px solid var(--color-line); border-radius: 3px; color: var(--color-ink-dim); text-decoration: none !important; transition: border-color .15s, color .15s; }
+  .subnav-link:hover { border-color: var(--color-accent); color: var(--color-accent); }
+  .subnav-link[aria-current] { border-color: var(--color-accent); background: var(--color-accent); color: var(--color-on-accent); }
 </style>

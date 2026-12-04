@@ -1,0 +1,30 @@
+---
+// The switch between this site and maxfieldallison.com. It is one control: the
+// whole switch is a link to the other site, with the current side marked.
+//
+// Placement contract, shared with personal-site: a strip at the very top
+// of the page, the switch centred in it, 40px tall, two halves of equal fixed
+// width. Because both sites centre the same-sized control at the top of the
+// viewport, a reader clicks the same spot to go across and to come back.
+// Edit both sites together.
+const other = 'https://maxfieldallison.com/?utm_source=probablyfine&utm_medium=site&utm_campaign=site-switch';
+---
+
+<div class="site-switch-strip">
+  <a class="site-switch" href={other} rel="noopener" data-umami-event="outbound-maxfieldallison" aria-label="On ProbablyFine. Switch to Max’s work and experience.">
+    <span class="site-switch-side"><span class="site-switch-name">Max's work &amp; experience</span><span class="site-switch-host">maxfieldallison.com</span></span>
+    <span class="site-switch-side is-here"><span class="site-switch-name">Writing and lab</span><span class="site-switch-host">probablyfine.dev</span></span>
+  </a>
+  {/* Theme: a native select under a small label, so it opens the platform's
+      own picker and works with a keyboard. Hidden until /js/theme.js runs. */}
+  <label class="theme-select">
+    <span class="theme-select-icon" aria-hidden="true"></span>
+    <span class="theme-select-text" data-theme-label aria-hidden="true">Dark</span>
+    <select data-theme-select aria-label="Choose a color theme">
+      <option value="light">Light</option>
+      <option value="whimsical">Whimsical</option>
+      <option value="dark" selected>Dark</option>
+      <option value="oled">OLED</option>
+    </select>
+  </label>
+</div>

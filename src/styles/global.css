@@ -57,6 +57,9 @@
      at its own (wider, airier) value — the shared components are identical
      markup and differ only by what this resolves to. */
   --container-shell: 880px;
+  /* The wider frame the header, footer and the redesigned pages share
+     (2026-12). Pages not yet redesigned keep the 880px column inside it. */
+  --container-wide: 1180px;
   /* Reading measure for long-form post bodies. Deliberately generous: the
      density split with the sibling belongs on listing surfaces, not on the
      surface whose whole job is a 2,000-word technical read. */
@@ -72,9 +75,11 @@
     color-scheme: dark;
     scroll-behavior: smooth;
     /* The header is sticky, so an anchor jump would otherwise land its target
-       underneath it. 4rem is the header's own height (h-16) - keep the two in
-       step if that changes. Covers the skip link and every in-page anchor. */
-    scroll-padding-top: 4rem;
+       underneath it. 7rem covers the header (4rem) and the row of group pages
+       under it - keep them in step. Covers the skip link and in-page anchors.
+       --header-offset is the same figure for rules that sit below the header. */
+    --header-offset: 7rem;
+    scroll-padding-top: var(--header-offset);
   }
 
   body {
@@ -164,6 +169,62 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ---------------------------------------------------------------------------
+   Site switch: this site and maxfieldallison.com
+
+   One control, centred in a strip at the very top of the page, with two
+   halves of equal fixed width. maxfieldallison.com carries the same control at
+   the same size and place, so the click that crosses over and the click that
+   comes back land on the same spot. Keep the 176px halves and 40px height in
+   step with that site.
+   --------------------------------------------------------------------------- */
+/* The strip is solid, so the backdrop never shows between it and the header. */
+.site-switch-strip { background: var(--color-base); padding-bottom: 8px; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; padding-top: 8px; view-transition-name: site-switch; }
+.site-switch {
+  grid-column: 2;
+  display: grid;
+  grid-template-columns: 176px 176px;
+  height: 40px;
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+  background: var(--color-surface);
+  text-decoration: none;
+}
+.site-switch-side { display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 3px; border-radius: 999px; line-height: 1.2; color: var(--color-ink-dim); transition: color .2s, transform .3s cubic-bezier(.2, .8, .2, 1); }
+/* The filled side is where you are; it leans toward the other on hover. */
+.site-switch-side.is-here { background: var(--color-accent); color: var(--color-on-accent); }
+.site-switch:hover .site-switch-side.is-here, .site-switch:focus-visible .site-switch-side.is-here { transform: translateX(-10px); }
+.site-switch:hover .site-switch-side:not(.is-here), .site-switch:focus-visible .site-switch-side:not(.is-here) { color: var(--color-ink); }
+.site-switch-name { font: 650 12px var(--font-sans); }
+.site-switch-host { font: 400 11px var(--font-mono); }
+@media (max-width: 26rem) {
+  .site-switch { grid-template-columns: 140px 140px; }
+  .site-switch-host { display: none; }
+}
+/* Narrowest phones: the halves give up a little width so the theme selector
+   still fits beside the switch. Same sizes on both sites. */
+@media (max-width: 23.5rem) { .site-switch { grid-template-columns: 118px 118px; } }
+
+/* Theme selector: sits just right of the switch, which stays centred. A label
+   shows the current theme; the real control is the native select laid over
+   it, so the platform's own picker opens. Same place and size on both sites. */
+.theme-select { grid-column: 3; justify-self: start; position: relative; display: none; align-items: center; gap: 8px; height: 40px; margin-left: 10px; padding: 0 14px; border: 1px solid var(--color-line); border-radius: 999px; background: var(--color-surface); color: var(--color-ink-dim); font: 400 12px var(--font-mono); cursor: pointer; transition: color .15s, border-color .15s; }
+.theme-ready .theme-select { display: inline-flex; }
+.theme-select:hover { color: var(--color-ink); border-color: var(--color-accent); }
+.theme-select:has(select:focus-visible) { outline: 2px solid var(--color-accent); outline-offset: 2px; color: var(--color-ink); }
+.theme-select-icon { flex: none; width: 14px; height: 14px; border: 1.5px solid currentColor; border-radius: 50%; background: linear-gradient(90deg, currentColor 50%, transparent 50%); }
+.theme-select-text::after { content: ''; display: inline-block; width: 6px; height: 6px; margin: 0 0 3px 8px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg); }
+.theme-select select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 16px; }
+/* The open list is drawn by the platform; give it this theme's own colours
+   so its text never inherits pale ink onto a white list. */
+.theme-select select, .theme-select option { background-color: var(--color-surface); color: var(--color-ink); }
+@media (max-width: 40rem) {
+  .theme-select { width: 40px; margin-left: 6px; padding: 0; justify-content: center; }
+  .theme-select-text { display: none; }
+}
+@media (max-width: 23.5rem) { .theme-select { width: 34px; margin-left: 5px; } }
+@media print { .site-switch-strip { display: none; } }
 
 /* Blinking terminal cursor for the hero prompt. Reduced-motion users get a
    steady block (the global rule above stops the blink; opacity stays at 1). */
@@ -756,3 +817,324 @@ scroll-table {
   content: '✓ ';
   content: '✓ ' / '';
 }
+
+
+/* ---------------------------------------------------------------------------
+   2026-12 redesign: the terminal, grown up
+
+   The shell stays the signature: prompts name sections, labels are monospace,
+   corners are square. What changes is scale and definition. Titles are large,
+   every link is a visibly defined control, status is shown as a labelled
+   light, and the page uses a wide screen. maxfieldallison.com shares the
+   philosophy and none of the surface: it is rounded, atmospheric and set in a
+   building; this site is square, flat and set in a terminal.
+   --------------------------------------------------------------------------- */
+
+/* Themes. Dark is the default above. The choice is made in the footer and
+   applied by /js/theme.js before first paint. */
+:root { --color-on-accent: #06130a; }
+:root[data-theme='oled'] { --color-base: #000; --color-surface: #080b0e; --color-line: #1c242c; }
+:root[data-theme='light'] {
+  color-scheme: light;
+  --color-ink: #10161c;
+  --color-ink-dim: #4b5762;
+  --color-base: #f4f6f3;
+  --color-surface: #e9ede8;
+  --color-line: #c9d1c9;
+  --color-accent: #116329;
+  --color-on-accent: #f4f6f3;
+  --color-warn: #8a5a00;
+  --color-code-comment: #5c6670;
+  --color-code-arg: #8a5a00;
+  --color-code-string: #116329;
+}
+/* Whimsical here is an amber phosphor tube. */
+:root[data-theme='whimsical'] {
+  --color-ink: #ffd9a0;
+  --color-ink-dim: #c49a5c;
+  --color-base: #140d04;
+  --color-surface: #1f1507;
+  --color-line: #46331a;
+  --color-accent: #ffb000;
+  --color-on-accent: #1a1002;
+  --color-warn: #ff7a45;
+  --color-code-comment: #a5814b;
+  --color-code-arg: #ffd166;
+  --color-code-string: #ffe7b3;
+}
+:root[data-theme='whimsical'] body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgb(0 0 0 / .16) 0 1px, transparent 1px 3px);
+}
+@media print { :root[data-theme='whimsical'] body::after { display: none; } }
+
+
+/* Frame and type. */
+.wide { max-width: var(--container-wide); margin-inline: auto; padding-inline: 24px; }
+.prompt { margin: 0; font: 400 15px/1.4 var(--font-mono); color: var(--color-accent); }
+.display { margin: 18px 0 0; font-size: clamp(44px, 6.4vw, 92px); line-height: 1; font-weight: 760; letter-spacing: -0.035em; text-wrap: balance; }
+.display-2 { font-size: clamp(38px, 5vw, 68px); }
+.lead { max-width: 60ch; margin: 24px 0 0; font-size: clamp(18px, 1.5vw, 21px); line-height: 1.6; color: var(--color-ink-dim); }
+.hash { display: flex; align-items: center; gap: 16px; margin: 0 0 24px; font: 400 15px/1.4 var(--font-mono); color: var(--color-accent); }
+.hash::after { content: ''; flex: 1; border-top: 1px solid var(--color-line); }
+.band { padding-block: clamp(40px, 6vw, 72px) 0; }
+
+/* Controls: every action is a button, square, monospace. One that leaves the
+   site names where it goes. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 1px solid var(--color-line);
+  border-radius: 3px;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font: 500 14px/1.2 var(--font-mono);
+  text-decoration: none !important;
+  transition: border-color .15s, background-color .15s, color .15s, transform .12s;
+}
+.btn:hover { border-color: var(--color-accent); color: var(--color-accent); }
+.btn:active { transform: translateY(1px); }
+.btn-primary { border-color: var(--color-accent); background: var(--color-accent); color: var(--color-on-accent); }
+.btn-primary:hover { background: transparent; color: var(--color-accent); }
+.btn-small { min-height: 36px; padding: 7px 12px; font-size: 13px; }
+.btn-host { font-weight: 400; font-size: 12px; opacity: .75; }
+.btn-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+
+/* Links in running text are defined tags, never coloured words. */
+main :is(p, li, dd, figcaption, blockquote) > a:not([class]) {
+  padding: 1px 6px;
+  border: 1px solid var(--color-line);
+  border-radius: 3px;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-weight: 550;
+  text-decoration: none;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  transition: border-color .15s, background-color .15s, color .15s;
+}
+main :is(p, li, dd, figcaption, blockquote) > a:not([class]):hover { border-color: var(--color-accent); background: var(--color-accent); color: var(--color-on-accent); }
+@media print { main :is(p, li, dd, figcaption, blockquote) > a:not([class]) { padding: 0; border: 0; background: none; text-decoration: underline; } }
+.tag { display: inline-flex; align-items: center; min-height: 28px; padding: 3px 9px; border: 1px solid var(--color-line); border-radius: 3px; font: 400 12px var(--font-mono); color: var(--color-ink-dim); text-decoration: none !important; transition: border-color .15s, color .15s; }
+a.tag:hover { border-color: var(--color-accent); color: var(--color-accent); }
+
+/* Status lights. A light always sits beside the words that say what it means. */
+.led { display: inline-block; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--led, var(--color-ink-dim)); }
+.led-live { --led: var(--color-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 20%, transparent); }
+.led.is-blinking { animation: led-blink .7s ease-out; }
+@keyframes led-blink { 18% { filter: brightness(1.9); } 36% { filter: brightness(.6); } 54% { filter: brightness(1.6); } }
+
+/* A terminal window: a title bar that says what was run, then its output. */
+.term { border: 1px solid var(--color-line); border-radius: 4px; background: var(--color-surface); overflow: hidden; }
+.term-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; border-bottom: 1px solid var(--color-line); font: 400 12px var(--font-mono); color: var(--color-ink-dim); }
+.term-bar b { font-weight: 400; color: var(--color-accent); }
+.term-body { padding: 6px 16px 16px; }
+.term-row { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr) auto; gap: 4px 14px; align-items: baseline; padding: 14px 0; border-bottom: 1px solid var(--color-line); color: var(--color-ink); text-decoration: none !important; }
+.term-row time, .term-row .mins { font: 400 12px var(--font-mono); color: var(--color-ink-dim); }
+.term-row strong { font-size: 17px; font-weight: 650; line-height: 1.3; transition: color .15s; }
+.term-row:hover strong { color: var(--color-accent); }
+.term-body .btn { margin-top: 16px; }
+@media (max-width: 30rem) { .term-row { grid-template-columns: minmax(0, 1fr) auto; } .term-row time { grid-column: 1 / -1; } }
+
+/* Home. */
+.arrival { display: grid; gap: 40px; padding-block: clamp(48px, 7vw, 96px) 0; }
+@media (min-width: 64rem) { .arrival { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: end; gap: 56px; } }
+.paths { display: grid; gap: 16px; }
+/* Two text cards stacked beside the card that carries the photograph. */
+@media (min-width: 48rem) {
+  .paths { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+  .path-photo-card { grid-column: 2; grid-row: 1 / span 3; }
+  /* The photograph takes whatever height the three cards beside it set. */
+  .path-photo-card .path-photo { aspect-ratio: auto; flex: 1 1 0; height: 0; min-height: 240px; object-position: 50% 38%; }
+}
+.path-marks { display: flex; gap: 12px; }
+.path-marks img { width: 40px; height: 40px; object-fit: contain; padding: 6px; border: 1px solid var(--color-line); border-radius: 3px; background: var(--color-base); }
+.path { display: flex; flex-direction: column; gap: 12px; padding: 22px; border: 1px solid var(--color-line); border-radius: 4px; background: var(--color-surface); color: var(--color-ink); text-decoration: none !important; transition: border-color .15s, transform .12s; }
+.path:hover { border-color: var(--color-accent); }
+.path:active { transform: translateY(1px); }
+.path-name { font: 500 clamp(22px, 2.2vw, 30px)/1.1 var(--font-mono); color: var(--color-accent); }
+.path-blurb { margin: 0; font-size: 15px; line-height: 1.55; color: var(--color-ink-dim); }
+.path-fact { margin: auto 0 0; padding-top: 12px; border-top: 1px solid var(--color-line); font: 400 12px/1.5 var(--font-mono); color: var(--color-ink); }
+.readouts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border: 1px solid var(--color-line); border-radius: 4px; background: var(--color-line); gap: 1px; overflow: hidden; }
+@media (min-width: 48rem) { .readouts { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* Two columns on a phone: an odd last readout takes the full row, so no cell sits empty. */
+@media (max-width: 47.99rem) { .readout:last-child:nth-child(odd) { grid-column: 1 / -1; } }
+@media (min-width: 72rem) { .readouts.readouts-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+.readout { padding: 20px 18px; background: var(--color-base); }
+.readout-value { font: 500 clamp(28px, 3vw, 40px)/1 var(--font-mono); color: var(--color-accent); letter-spacing: -0.02em; }
+.readout-value small { font-size: .5em; }
+.readout-label { margin-top: 8px; font: 400 12px/1.4 var(--font-mono); color: var(--color-ink-dim); }
+.captured { margin: 14px 0 0; font: 400 12px var(--font-mono); color: var(--color-ink-dim); }
+
+/* First screen of Now, Blog and Software: the introduction beside a terminal
+   panel. --aside sets the panel's width; the panel sits on the text's last
+   line unless the page centres it. */
+.split-hero { --aside: 28rem; display: grid; gap: 40px; align-items: end; }
+.split-hero-center { align-items: center; }
+@media (min-width: 64rem) { .split-hero { grid-template-columns: minmax(0, 1fr) minmax(0, var(--aside)); gap: 64px; } }
+/* Now: one panel per focus under the process list. */
+.now-ps ol { list-style: none; margin: 0; padding-top: 8px; }
+.now-ps-link { display: flex; align-items: center; gap: 12px; padding: 8px 0; font: 400 14px var(--font-mono); color: var(--color-ink); text-decoration: none !important; }
+.now-ps-link:hover, .now-ps-link:focus-visible { color: var(--color-accent); }
+.now-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--color-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 20%, transparent); }
+.now-grid { display: grid; gap: 40px; margin-top: clamp(48px, 6vw, 80px); }
+@media (min-width: 52rem) { .now-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 52rem) { .now-item:last-child:nth-child(odd) { grid-column: 1 / -1; } }
+.now-item h2 { margin: 0; font: 400 13px var(--font-mono); color: var(--color-ink); }
+.now-item h2 b { font-weight: 400; color: var(--color-accent); }
+.now-item .term-body { margin: 0; padding: 16px; color: var(--color-ink-dim); line-height: 1.65; }
+/* Blog: the archive's subjects as bars. */
+.tag-panel .term-bar { flex-wrap: wrap; }
+.tag-panel ul { list-style: none; margin: 0; padding-top: 10px; }
+.tag-bar-row { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr) 2rem; gap: 14px; align-items: center; padding: 7px 0; color: var(--color-ink); text-decoration: none !important; font: 400 13px var(--font-mono); }
+.tag-bar-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: color .15s; }
+.tag-bar { height: 8px; border-radius: 2px; background: color-mix(in srgb, var(--color-line) 70%, transparent); overflow: hidden; }
+.tag-bar i { display: block; height: 100%; background: var(--color-accent); opacity: .75; transition: opacity .15s; }
+.tag-bar-n { text-align: right; color: var(--color-ink-dim); }
+.tag-bar-row:hover .tag-bar-name, .tag-bar-row:focus-visible .tag-bar-name { color: var(--color-accent); }
+.tag-bar-row:hover .tag-bar i { opacity: 1; }
+.tag-panel-all { max-width: 44rem; margin-top: clamp(40px, 5vw, 64px); }
+.social-feed { max-width: var(--measure-read); margin-top: clamp(32px, 4vw, 56px); }
+/* Software: a listing of the products, then one section per product. */
+.sw-index ul { list-style: none; margin: 0; }
+.sw-row { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 4px 16px; align-items: center; padding: 16px 0; border-bottom: 1px solid var(--color-line); color: var(--color-ink); text-decoration: none !important; }
+.sw-index li:last-child .sw-row { border-bottom: 0; padding-bottom: 4px; }
+.sw-row img { grid-row: span 2; width: 40px; height: 40px; object-fit: contain; }
+.sw-name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; font-size: 18px; font-weight: 650; transition: color .15s; }
+.sw-meta { font: 400 12px var(--font-mono); color: var(--color-ink-dim); }
+.sw-job { color: var(--color-ink-dim); font-size: 15px; line-height: 1.45; }
+.sw-row:hover .sw-name, .sw-row:focus-visible .sw-name { color: var(--color-accent); }
+.products { display: grid; gap: clamp(56px, 7vw, 96px); margin-top: clamp(48px, 6vw, 80px); }
+.product { display: grid; gap: 24px 48px; padding-top: 32px; border-top: 1px solid var(--color-line); }
+@media (min-width: 64rem) {
+  .product { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: start; }
+  .product-id { grid-column: 1 / -1; }
+  .product:nth-child(even) .product-film { grid-column: 2; grid-row: 2; }
+  .product:nth-child(even) .product-copy { grid-column: 1; grid-row: 2; }
+}
+.product-id { display: flex; align-items: center; gap: 18px; }
+.product-mark { width: 48px; height: 48px; object-fit: contain; padding: 8px; border: 1px solid var(--color-line); border-radius: 3px; background: var(--color-surface); box-sizing: content-box; }
+.product-cat { margin: 0; font: 400 12px var(--font-mono); color: var(--color-ink-dim); }
+.product-name { margin: 4px 0 0; font-size: clamp(30px, 3.4vw, 44px); line-height: 1.05; font-weight: 760; letter-spacing: -0.03em; }
+.product-film { margin: 0; }
+.product-title { margin: 0; font-size: clamp(20px, 1.8vw, 26px); line-height: 1.25; font-weight: 650; }
+.product-desc { margin: 14px 0 0; line-height: 1.65; color: var(--color-ink-dim); }
+.product-facts { display: grid; gap: 14px; margin: 22px 0 0; }
+.product-facts dt { font: 400 12px var(--font-mono); color: var(--color-accent); }
+.product-facts dd { margin: 4px 0 0; font-size: 14px; line-height: 1.6; color: var(--color-ink-dim); }
+.product .btn-row { margin-top: 24px; }
+
+/* The lab hero's portrait photograph is cropped to sit level with the text. */
+.lab-hero-photo { aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 40%; max-height: 640px; }
+
+/* Lab history: dated photographs on a rail, scrolled sideways. */
+.history { list-style: none; margin: 0; padding: 0 0 14px; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(240px, 30%); gap: 18px; overflow-x: auto; scroll-snap-type: x mandatory; border-top: 1px solid var(--color-line); }
+.history-item { scroll-snap-align: start; position: relative; padding-top: 22px; }
+/* A dot on the rail for each year. */
+.history-item::before { content: ''; position: absolute; top: -5px; left: 0; width: 9px; height: 9px; border-radius: 50%; background: var(--color-accent); box-shadow: 0 0 0 3px var(--color-base); }
+.history figure { margin: 0; }
+.history-photo { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border: 1px solid var(--color-line); border-radius: 3px; }
+.history figcaption { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; }
+.history-year { font: 500 22px/1 var(--font-mono); color: var(--color-accent); }
+@media (max-width: 47.99rem) { .history { grid-auto-columns: 78%; } }
+
+/* Post: on a wide screen the facts and the section list ride beside the
+   article, which keeps its own measure and breakouts. */
+.post-frame { max-width: var(--container-wide); margin-inline: auto; }
+.post-rail { display: none; }
+@media (min-width: 76rem) {
+  .post-frame { display: grid; grid-template-columns: minmax(0, var(--container-shell)) minmax(0, 1fr); align-items: start; }
+  .post-frame > article { margin-inline: 0; width: 100%; }
+  .post-rail { display: grid; gap: 28px; position: sticky; top: calc(var(--header-offset) + 16px); max-height: calc(100vh - var(--header-offset) - 40px); overflow: auto; padding: 64px 24px 24px 8px; }
+}
+.rail-label { margin: 0 0 10px; font: 400 12px var(--font-mono); color: var(--color-accent); }
+.rail-list { list-style: none; margin: 0; padding: 0; border-left: 1px solid var(--color-line); }
+.rail-link { display: block; padding: 6px 0 6px 14px; margin-left: -1px; border-left: 2px solid transparent; font-size: 14px; line-height: 1.4; color: var(--color-ink-dim); text-decoration: none !important; transition: color .15s, border-color .15s; }
+.rail-link:hover, .rail-link:focus-visible { color: var(--color-ink); border-left-color: var(--color-accent); }
+
+/* Print: a command types itself, then its output arrives a line at a time,
+   each line lit for a moment as it lands. In place; nothing travels. The
+   hiding rules apply only under html.motion-ready (set by /js/theme.js when
+   motion is welcome), so the page is complete without script. /js/motion.js
+   sets --n (characters to type) and --i (line); the timing lives here. */
+.motion-ready [data-print] [data-type] { display: inline-block; overflow: hidden; white-space: nowrap; vertical-align: bottom; width: 0; }
+[data-print] { --type-char: 45ms; --type-delay: 0s; }
+[data-print]:has([data-type]) { --type-delay: .25s; }
+.motion-ready [data-print].is-seen [data-type] { width: calc(var(--n, 0) * 1ch); transition: width calc(var(--n, 0) * var(--type-char)) steps(var(--n, 1), end) var(--type-delay); }
+.motion-ready [data-print]:not(.is-seen) [data-line] { opacity: 0; }
+.motion-ready [data-print].is-seen [data-line] { animation: line-in .7s ease-out both; animation-delay: calc(var(--n, 0) * var(--type-char) + var(--type-delay) + var(--i, 0) * 140ms + 120ms); }
+@keyframes line-in {
+  0% { opacity: 0; box-shadow: inset 0 0 0 999px transparent; }
+  1% { opacity: 1; box-shadow: inset 0 0 0 999px color-mix(in srgb, var(--color-accent) 26%, transparent); }
+  100% { opacity: 1; box-shadow: inset 0 0 0 999px transparent; }
+}
+.response-still [data-print] [data-type] { width: auto !important; transition: none !important; }
+.response-still [data-print] [data-line] { opacity: 1 !important; animation: none !important; }
+
+/* Phosphor: the accent type glows a little on the dark themes, the way a
+   tube does. */
+:root:not([data-theme='light']) :is(.prompt, .hash, .readout-value, .path-name) { text-shadow: 0 0 18px color-mix(in srgb, var(--color-accent) 38%, transparent); }
+
+/* Backdrop: the lab behind the page. A field of character cells, strongest
+   toward the edges; block cursors run its rows and columns like traffic on a
+   wire; a rack rail stands at each edge of a wide screen. Ambient and
+   meaningless by design, and stopped by reduced motion and "Still mode". */
+.backdrop { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.cells { position: absolute; inset: 0; background-image: radial-gradient(circle, color-mix(in srgb, var(--color-ink-dim) 42%, transparent) 1px, transparent 1.6px); background-size: 24px 24px; background-position: 12px 12px; -webkit-mask-image: linear-gradient(90deg, #000, transparent 30%, transparent 70%, #000); mask-image: linear-gradient(90deg, #000, transparent 30%, transparent 70%, #000); }
+.wire i { position: absolute; width: 9px; height: 17px; background: var(--color-accent); opacity: 0; box-shadow: 0 0 14px 2px color-mix(in srgb, var(--color-accent) 55%, transparent); }
+.wire i:nth-child(1) { top: 124px; left: 0; --run: 100vw; --rise: 0px; --dur: 70s; --wait: -12s; }
+.wire i:nth-child(2) { top: 0; left: 60px; --run: 0px; --rise: 100vh; --dur: 84s; --wait: -40s; }
+.wire i:nth-child(3) { top: 100%; left: calc(100% - 84px); --run: 0px; --rise: -100vh; --dur: 96s; --wait: -70s; }
+/* Three cursors, each taking over a minute to cross: present, never busy. */
+.motion-ready .wire i { animation: wire-run var(--dur) steps(96, end) var(--wait) infinite; }
+@keyframes wire-run {
+  0% { transform: translate(0, 0); opacity: 0; }
+  6%, 92% { opacity: .32; }
+  100% { transform: translate(var(--run), var(--rise)); opacity: 0; }
+}
+/* On a phone the page is all content, so the backdrop keeps to its edges:
+   no cursors running down through the text, and the rest dimmed. */
+@media (max-width: 47.99rem) {
+  .cells { -webkit-mask-image: linear-gradient(90deg, #000, transparent 10%, transparent 90%, #000); mask-image: linear-gradient(90deg, #000, transparent 10%, transparent 90%, #000); }
+  .wire i:nth-child(n + 4) { display: none; }
+  .wire i { width: 6px; height: 12px; filter: opacity(.5); }
+}
+.rail { display: none; }
+@media (min-width: 86rem) {
+  .rail { display: block; position: absolute; top: 0; bottom: 0; width: 26px; border-inline: 1px solid var(--color-line); background: var(--color-surface); }
+  .rail-left { left: 18px; }
+  .rail-right { right: 18px; }
+  /* Square mounting holes, three to a rack unit. */
+  .rail::before { content: ''; position: absolute; top: 0; bottom: 0; left: 8px; width: 8px; background: repeating-linear-gradient(180deg, transparent 0 7px, var(--color-base) 7px 15px, transparent 15px 22px, var(--color-base) 22px 30px, transparent 30px 37px, var(--color-base) 37px 45px, transparent 45px 66px); }
+  .rail i { position: absolute; left: 10px; width: 4px; height: 4px; background: var(--color-ink-dim); opacity: .35; }
+  .rail i:nth-child(1) { top: 22%; --blink: 7.3s; }
+  .rail i:nth-child(2) { top: 47%; --blink: 11.1s; }
+  .rail i:nth-child(3) { top: 81%; --blink: 5.7s; }
+  .motion-ready .rail i { animation: rail-blink var(--blink) steps(1) infinite; }
+}
+@keyframes rail-blink { 0%, 100% { opacity: .35; } 41% { opacity: 1; } 44% { opacity: .35; } 47% { opacity: 1; } 52% { opacity: .35; } }
+:root[data-theme='light'] .wire i { box-shadow: none; }
+.response-still .wire i, .response-still .rail i { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .wire i, .rail i { animation: none !important; } }
+@media print { .backdrop { display: none; } }
+
+/* Rack unit: a panel that mounts to the rails, with an ear and two screws at
+   each side. Drawn only where the frame has room for the ears. */
+.unit { position: relative; }
+.term.unit { overflow: visible; }
+.term.unit .term-bar { border-radius: 3px 3px 0 0; }
+@media (min-width: 64rem) {
+  .unit::before, .unit::after { content: ''; position: absolute; top: -1px; bottom: -1px; width: 16px; border: 1px solid var(--color-line); background: radial-gradient(circle at 50% 14px, var(--color-ink-dim) 0 2.5px, transparent 3px), radial-gradient(circle at 50% calc(100% - 14px), var(--color-ink-dim) 0 2.5px, transparent 3px), var(--color-surface); }
+  .unit::before { left: -17px; border-right: 0; border-radius: 3px 0 0 3px; }
+  .unit::after { right: -17px; border-left: 0; border-radius: 0 3px 3px 0; }
+  .term.unit, .unit > .readouts { border-radius: 0; }
+}
+.path-photo { width: 100%; height: auto; aspect-ratio: 16 / 7; object-fit: cover; object-position: 50% 42%; border: 1px solid var(--color-line); border-radius: 2px; filter: saturate(.8) contrast(1.05); }
+.response-still .led { animation: none !important; }

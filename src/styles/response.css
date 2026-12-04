@@ -34,7 +34,7 @@ nav[aria-label='Primary'] a {
   transition: color 180ms, text-decoration-color 180ms;
 }
 .response-settings {
-  max-width: var(--container-shell);
+  max-width: var(--container-wide);
   margin: 0 auto;
   width: 100%;
   padding: 0 24px 32px;
@@ -83,7 +83,7 @@ nav[aria-label='Primary'] a {
 }
 .reading-tools {
   position: sticky;
-  top: var(--response-nav-height, 64px);
+  top: var(--reading-tools-top, 0px);
   z-index: 25;
   background: var(--color-base);
   border-block: 1px solid var(--color-line);
@@ -208,7 +208,9 @@ nav[aria-label='Primary'] a {
 }
 
 [data-reading-content] :is(h2[id], h3[id], [data-reading-heading]) {
-  scroll-margin-top: 100px;
+  /* html scroll-padding already clears the site header; add only the part of
+     the reading offset below it, so a jump does not count the header twice. */
+  scroll-margin-top: max(0px, calc(var(--reading-heading-offset, 100px) - var(--header-offset, 0px)));
 }
 
 body {

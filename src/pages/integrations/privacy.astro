@@ -1,8 +1,10 @@
 ---
 import IntegrationLayout from '../../layouts/IntegrationLayout.astro';
 ---
-<IntegrationLayout title="Integration privacy" description="How the listed private integrations access, use, store and share connected-account data, and how to request deletion.">
+<IntegrationLayout title="Privacy for private application connections" description="Privacy terms for private application connections, including provider storage, retained credentials, copied data, model-provider processing and deletion limits.">
+<p>These connections can involve provider storage, retained credentials, synchronized records, copied information and, for assistant requests, selected model-provider processing. Read the page for the application you're connecting alongside these terms. The boundaries differ between applications.</p>
 <p>Effective September 10, 2026. This policy covers the applications listed under <a href="/integrations">Integrations</a>, operated by Maxfield Allison. Each application's page identifies the accounts and data it uses. Visiting these public pages is covered separately by the <a href="/privacy">website privacy policy</a>.</p>
+<p>Provider revocation stops future access. It doesn't itself erase copies already stored, synchronized or returned to a conversation. Private hosting doesn't mean assistant-requested data avoids processing by the selected model provider.</p>
 <h2>Access and use</h2>
 <p>Connected-account data is used to provide the connection you authorize. For <a href="/integrations/haliphron-calendar-sync">Haliphron Calendar Sync</a>, that means reading calendar metadata and event contents, making selected calendars available in Nextcloud, and synchronizing changes where write access is enabled. Its application page lists the requested Google permission and the event fields involved.</p>
 <p>Authorization tokens allow the connection to continue without asking you to sign in for each run. Sync state and operational logs help identify changes and diagnose failures; they can contain calendar or event identifiers and error details.</p>

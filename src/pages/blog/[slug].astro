@@ -38,7 +38,9 @@ export async function getStaticPaths() {
 
 const { post, newer, older, related } = Astro.props;
 const { title, description, date, tags, aiRole, draft, genre, outcome } = post.data;
-const { Content, remarkPluginFrontmatter } = await render(post);
+const { Content, headings, remarkPluginFrontmatter } = await render(post);
+// The sections listed beside the article on a wide screen.
+const sections = headings.filter((h) => h.depth === 2);
 // The copy script ships only on a page with something to copy: a `$` command
 // in the body (flagged by the command-flag plugin) or a finish-line command.
 const hasCommands = Boolean(remarkPluginFrontmatter?.hasCommands || outcome);
@@ -49,7 +51,7 @@ const site = Astro.site ?? 'https://probablyfine.dev';
 const postUrl = new URL(`/blog/${post.id}`, site).href;
 // ?v bump forces social scrapers (LinkedIn caches OG images ~7d) to re-fetch
 // after a card regeneration. Bump when the OG template/fonts change.
-const ogImage = `/og/${post.id}.png?v=2`;
+const ogImage = `/og/${post.id}.png?v=3`;
 const blogPostingLd = {
   '@context': 'https://schema.org',
   '@type': 'BlogPosting',
@@ -103,16 +105,17 @@ import { aiRoleLabel, aiRoleColor } from '../../lib/aiRole';
       listings and comments never match. The chrome inside the article (the
       prompt line, the date/tag row, older/newer and related posts) is marked
       data-pagefind-ignore for the same reason. */}
+  <div class="post-frame">
   <article
     data-pagefind-body
     data-pagefind-meta={`date:${dateStr}`}
     class="max-w-[var(--container-shell)] mx-auto px-6 pt-12 sm:pt-16 pb-12"
   >
     <header class="max-w-[var(--measure-read)] mx-auto">
-      <p data-pagefind-ignore class="font-mono text-xs text-[var(--color-accent)] m-0">
+      <p data-pagefind-ignore class="prompt">
         $ cd ./blog<span class="cursor" aria-hidden="true"></span>
       </p>
-      <h1 class="text-[2rem] sm:text-[2.5rem] font-bold mt-5 leading-[1.15] tracking-[-0.01em]">{title}</h1>
+      <h1 class="text-[clamp(2.25rem,4.6vw,3.75rem)] font-bold mt-5 leading-[1.05] tracking-[-0.03em] text-balance">{title}</h1>
       <p class="text-lg leading-[1.6] text-[var(--color-ink-dim)] mt-5 mb-0">{description}</p>
       <div data-pagefind-ignore class="flex flex-wrap items-center gap-3 mt-6 pt-4 border-t border-[var(--color-line)] font-mono text-xs text-[var(--color-ink-dim)]">
         {draft && <span class="chip chip-draft">draft</span>}
@@ -156,8 +159,8 @@ import { aiRoleLabel, aiRoleColor } from '../../lib/aiRole';
           class="mt-16 pt-8 border-t border-[var(--color-line)] grid gap-4 sm:grid-cols-2 font-mono text-sm"
         >
           {older ? (
-            <a href={`/blog/${older.id}`} data-track="post-nav" data-track-dir="older" class="group block no-underline hover:no-underline">
-              <div class="text-xs text-[var(--color-ink-dim)]">&larr; older</div>
+            <a href={`/blog/${older.id}`} data-track="post-nav" data-track-dir="older" class="group block no-underline hover:no-underline border border-[var(--color-line)] rounded-[3px] p-4 hover:border-[var(--color-accent)] transition-colors">
+              <div class="text-xs text-[var(--color-ink-dim)]">older post</div>
               <div class="text-[var(--color-ink-dim)] group-hover:text-[var(--color-accent)] transition-colors mt-1">
                 {older.data.title}
               </div>
@@ -166,8 +169,8 @@ import { aiRoleLabel, aiRoleColor } from '../../lib/aiRole';
             <span />
           )}
           {newer && (
-            <a href={`/blog/${newer.id}`} data-track="post-nav" data-track-dir="newer" class="group block no-underline hover:no-underline sm:text-right">
-              <div class="text-xs text-[var(--color-ink-dim)]">newer &rarr;</div>
+            <a href={`/blog/${newer.id}`} data-track="post-nav" data-track-dir="newer" class="group block no-underline hover:no-underline sm:text-right border border-[var(--color-line)] rounded-[3px] p-4 hover:border-[var(--color-accent)] transition-colors">
+              <div class="text-xs text-[var(--color-ink-dim)]">newer post</div>
               <div class="text-[var(--color-ink-dim)] group-hover:text-[var(--color-accent)] transition-colors mt-1">
                 {newer.data.title}
               </div>
@@ -180,7 +183,7 @@ import { aiRoleLabel, aiRoleColor } from '../../lib/aiRole';
     {
       related.length > 0 && (
         <section data-pagefind-ignore class="mt-12 pt-8 border-t border-[var(--color-line)]">
-          <h2 class="font-mono text-sm text-[var(--color-ink-dim)]">related posts</h2>
+          <h2 class="font-mono text-sm text-[var(--color-ink-dim)]">Read on</h2>
           <ul class="mt-4 space-y-3">
             {related.map((r) => (
               <li>
@@ -207,6 +210,17 @@ import { aiRoleLabel, aiRoleColor } from '../../lib/aiRole';
       )
     }
   </article>
+    {sections.length > 1 && (
+      <aside class="post-rail" data-pagefind-ignore aria-label="In this article">
+        <nav aria-label="Sections of this post">
+          <p class="rail-label"># in this post</p>
+          <ol class="rail-list">
+            {sections.map((h) => <li><a class="rail-link" href={`#${h.slug}`}>{h.text}</a></li>)}
+          </ol>
+        </nav>
+      </aside>
+    )}
+  </div>
   <Comments />
 
   <ReadTracker event="post-read" key="slug" id={post.id} />

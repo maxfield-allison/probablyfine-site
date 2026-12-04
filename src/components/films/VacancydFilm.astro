@@ -1,0 +1,308 @@
+---
+// vacancyd, as a short product film: what the product does, not its website.
+// Claims come only from the product copy on /software: owner policy, measured GPU memory, system memory and CPU, lending the GPU, or a 503 with a reason and Retry-After.
+// One 18-second timeline in CSS with no script, so it runs under a
+// same-origin script policy. The shared frame lives in film.css.
+// Reduced motion shows one still frame with the steps written out below it;
+// "Pause all motion" freezes it. Keyframe percentages are seconds / 18.
+import './film.css';
+interface Props { class?: string }
+const { class: className } = Astro.props;
+---
+
+<figure class:list={['fm', 'vf', className]} aria-label="Vacancyd in eighteen seconds">
+  <div class="fm-stage" aria-hidden="true">
+    <div class="fm-brand"><img src="/images/software/vacancyd.svg" alt="" width="32" height="32" />vacancyd</div>
+    <div class="fm-panel vf-src">
+      <p class="fm-label">Other machines</p>
+      <span class="vf-src0">Agent</span><span>Batch job</span><span class="vf-src2">Chat app</span>
+    </div>
+    <div class="vf-rail"></div>
+    <div class="vf-lane">
+      <div class="vf-req vf-req1">Request</div>
+      <div class="vf-req vf-req2">Request</div>
+      <p class="vf-503">503 · GPU memory in use<br />Retry-After</p>
+    </div>
+    <div class="fm-panel vf-gate">
+      <p class="fm-label">Vacancyd gate</p>
+      <ul>
+        <li class="vf-row0"><span class="fm-light"></span>Owner policy</li>
+        <li class="vf-row1"><span class="fm-light"></span>GPU memory</li>
+        <li class="vf-row2"><span class="fm-light"></span>System memory</li>
+        <li class="vf-row3"><span class="fm-light"></span>CPU</li>
+      </ul>
+    </div>
+    <div class="fm-panel vf-work">
+      <p class="fm-label">Your workstation</p>
+      <p class="vf-meter-label">GPU memory</p>
+      <div class="vf-meter"><span class="vf-own"></span><span class="vf-lent"></span></div>
+      <p class="vf-legend"><span class="vf-key vf-key-own"></span>You<span class="vf-key vf-key-lent"></span>Lent</p>
+      <div class="vf-states">
+        <p class="vf-state vf-state-idle"><span class="fm-light"></span>Idle</p>
+        <p class="vf-state vf-state-lend"><span class="fm-light"></span>Lending</p>
+        <p class="vf-state vf-state-own"><span class="fm-light"></span>In use by you</p>
+      </div>
+    </div>
+    <div class="fm-caps">
+      <p class="fm-cap vf-cap0">Your workstation, mostly idle.</p>
+      <p class="fm-cap vf-cap1">Another machine asks to borrow it.</p>
+      <p class="fm-cap vf-cap2">It checks your policy and what is actually free.</p>
+      <p class="fm-cap vf-cap3">It fits. The request is lent the GPU.</p>
+      <p class="fm-cap vf-cap4">You sit down to work. Lending yields.</p>
+      <p class="fm-cap vf-cap5">The next request is turned away, with a reason.</p>
+      <p class="fm-cap fm-cap-last vf-cap6">Spare compute. On your terms.</p>
+    </div>
+    <div class="fm-time"><i></i></div>
+  </div>
+  <figcaption class="fm-text">Requests from other machines reach Vacancyd's gate. It checks the owner's policy and the measured GPU memory, system memory and CPU. A request that fits is lent the workstation's GPU. When the owner is using it, the next request is refused with a 503, a reason and Retry-After.</figcaption>
+</figure>
+
+<style>
+  .vf .fm-stage { --bg: radial-gradient(120% 90% at 70% 0%, #1a2230, #0d1117 62%); --panel: #141a23; --line: #283244; --well: #0b0f15; --ink: #eef1f5; --mute: #8a96a6; --accent: #ffb24a; --accent-text: #ffb24a; --on-accent: #1b1203; --pass: #ffb24a; --held: #ff6b5b; --dim: #3a4556; }
+
+  .vf .vf-src { left: 5cqw; top: 12cqw; width: 17cqw; display: grid; gap: 1.1cqw; padding: 2.2cqw; }
+  .vf .vf-src span { display: flex; align-items: center; height: 3.6cqw; padding: 0 1.2cqw; border: 0.12cqw solid var(--line); border-radius: 0.7cqw; font-size: 1.5cqw; color: var(--mute); }
+  .vf .vf-rail { position: absolute; left: 22cqw; right: 36cqw; top: 25.2cqw; height: 0.12cqw; background: repeating-linear-gradient(90deg, var(--line) 0 0.8cqw, transparent 0.8cqw 1.6cqw); }
+  .vf .vf-lane { position: absolute; left: 23.5cqw; top: 23.2cqw; height: 4cqw; --to-gate: 4.5cqw; --to-work: 50cqw; z-index: 1; }
+  .vf .vf-req { position: absolute; left: 0; top: 0; display: flex; align-items: center; height: 4cqw; padding: 0 1.7cqw; border-radius: 99px; background: var(--accent); color: var(--on-accent); font-weight: 650; font-size: 1.6cqw; white-space: nowrap; opacity: 0; box-shadow: 0 0 2.4cqw color-mix(in srgb, var(--accent) 35%, transparent); }
+  .vf .vf-503 { position: absolute; left: 0; top: 6cqw; margin: 0; font: 600 1.45cqw/1.45 var(--font-mono, ui-monospace, monospace); color: var(--held); white-space: nowrap; opacity: 0; }
+  .vf .vf-gate { z-index: 2; left: 38cqw; top: 12cqw; width: 22cqw; }
+  .vf .vf-gate ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.5cqw; }
+  .vf .vf-gate li { --sig: var(--dim); display: flex; align-items: center; gap: 1.3cqw; font-size: 1.9cqw; }
+  .vf .vf-work { z-index: 2; left: 64cqw; right: 5cqw; top: 12cqw; }
+  .vf .vf-meter-label { margin: 0 0 1cqw; font-size: 1.9cqw; }
+  .vf .vf-meter { display: flex; height: 3cqw; border-radius: 0.6cqw; background: var(--well); overflow: hidden; }
+  .vf .vf-own { width: 6%; background: var(--ink); }
+  .vf .vf-lent { width: 0%; background: var(--accent); }
+  .vf .vf-legend { display: flex; align-items: center; gap: 0.8cqw; margin: 1.3cqw 0 0; font-size: 1.4cqw; color: var(--mute); }
+  .vf .vf-key { width: 1.1cqw; height: 1.1cqw; border-radius: 0.3cqw; }
+  .vf .vf-key-own { background: var(--ink); }
+  .vf .vf-key-lent { margin-left: 1.4cqw; background: var(--accent); }
+  .vf .vf-states { position: relative; height: 3cqw; margin-top: 2cqw; padding-top: 1.6cqw; border-top: 0.12cqw solid var(--line); }
+  .vf .vf-state { position: absolute; display: flex; align-items: center; gap: 1cqw; margin: 0; font-size: 1.8cqw; font-weight: 650; opacity: 0; }
+  .vf .vf-state-idle { --sig: var(--dim); color: var(--mute); }
+  .vf .vf-state-lend { --sig: var(--accent); color: var(--accent-text); }
+  .vf .vf-state-own { --sig: var(--ink); }
+
+  .vf-cap0 { animation-name: vf-cap0; animation-timing-function: cubic-bezier(.45, 0, .2, 1); }
+  .vf-cap1 { animation-name: vf-cap1; animation-timing-function: cubic-bezier(.45, 0, .2, 1); }
+  .vf-cap2 { animation-name: vf-cap2; animation-timing-function: cubic-bezier(.45, 0, .2, 1); }
+  .vf-cap3 { animation-name: vf-cap3; animation-timing-function: cubic-bezier(.45, 0, .2, 1); }
+  .vf-cap4 { animation-name: vf-cap4; animation-timing-function: cubic-bezier(.45, 0, .2, 1); }
+  .vf-cap5 { animation-name: vf-cap5; animation-timing-function: cubic-bezier(.45, 0, .2, 1); }
+  .vf-cap6 { animation-name: vf-cap6; animation-timing-function: cubic-bezier(.45, 0, .2, 1); }
+  .vf-req1 { animation-name: vf-req1; animation-timing-function: cubic-bezier(.45, 0, .2, 1); }
+  .vf-req2 { animation-name: vf-req2, vf-req2-held; animation-timing-function: cubic-bezier(.45, 0, .2, 1), cubic-bezier(.45, 0, .2, 1); }
+  .vf-503 { animation-name: vf-503; animation-timing-function: cubic-bezier(.45, 0, .2, 1); }
+  .vf-row0 { animation-name: vf-row0; animation-timing-function: linear; }
+  .vf-row1 { animation-name: vf-row1; animation-timing-function: linear; }
+  .vf-row2 { animation-name: vf-row2; animation-timing-function: linear; }
+  .vf-row3 { animation-name: vf-row3; animation-timing-function: linear; }
+  .vf-lent { animation-name: vf-lent; animation-timing-function: cubic-bezier(.45, 0, .2, 1); }
+  .vf-own { animation-name: vf-own; animation-timing-function: cubic-bezier(.45, 0, .2, 1); }
+  .vf-state-lend { animation-name: vf-state-lend; animation-timing-function: cubic-bezier(.45, 0, .2, 1); }
+  .vf-state-own { animation-name: vf-state-own; animation-timing-function: cubic-bezier(.45, 0, .2, 1); }
+  .vf-state-idle { animation-name: vf-state-idle; animation-timing-function: cubic-bezier(.45, 0, .2, 1); }
+  .vf-src0 { animation-name: vf-src0; animation-timing-function: cubic-bezier(.45, 0, .2, 1); }
+  .vf-src2 { animation-name: vf-src2; animation-timing-function: cubic-bezier(.45, 0, .2, 1); }
+  .fm-time i { animation-name: vf-time; animation-timing-function: linear; }
+
+  @keyframes vf-cap0 {
+    0.000% { opacity: 1 }
+    13.056% { opacity: 1 }
+    15.833% { opacity: 0 }
+    98.611% { opacity: 0 }
+    100.000% { opacity: 1 }
+  }
+  @keyframes vf-cap1 {
+    0.000% { opacity: 0 }
+    13.056% { opacity: 0 }
+    15.833% { opacity: 1 }
+    26.389% { opacity: 1 }
+    29.167% { opacity: 0 }
+    100.000% { opacity: 0 }
+  }
+  @keyframes vf-cap2 {
+    0.000% { opacity: 0 }
+    26.389% { opacity: 0 }
+    29.167% { opacity: 1 }
+    43.056% { opacity: 1 }
+    45.833% { opacity: 0 }
+    100.000% { opacity: 0 }
+  }
+  @keyframes vf-cap3 {
+    0.000% { opacity: 0 }
+    43.056% { opacity: 0 }
+    45.833% { opacity: 1 }
+    55.278% { opacity: 1 }
+    58.056% { opacity: 0 }
+    100.000% { opacity: 0 }
+  }
+  @keyframes vf-cap4 {
+    0.000% { opacity: 0 }
+    55.278% { opacity: 0 }
+    58.056% { opacity: 1 }
+    68.611% { opacity: 1 }
+    71.389% { opacity: 0 }
+    100.000% { opacity: 0 }
+  }
+  @keyframes vf-cap5 {
+    0.000% { opacity: 0 }
+    68.611% { opacity: 0 }
+    71.389% { opacity: 1 }
+    85.278% { opacity: 1 }
+    88.056% { opacity: 0 }
+    100.000% { opacity: 0 }
+  }
+  @keyframes vf-cap6 {
+    0.000% { opacity: 0 }
+    85.278% { opacity: 0 }
+    88.056% { opacity: 1 }
+    98.611% { opacity: 1 }
+    100.000% { opacity: 0 }
+  }
+  @keyframes vf-req1 {
+    0.000% { transform: translateX(0); opacity: 0 }
+    15.000% { transform: translateX(0); opacity: 0 }
+    17.222% { transform: translateX(0); opacity: 1 }
+    25.000% { transform: translateX(var(--to-gate)); opacity: 1 }
+    44.444% { transform: translateX(var(--to-gate)); opacity: 1 }
+    49.444% { transform: translateX(var(--to-work)); opacity: 1 }
+    51.111% { transform: translateX(var(--to-work)); opacity: 0 }
+    100.000% { transform: translateX(var(--to-work)); opacity: 0 }
+  }
+  @keyframes vf-req2 {
+    0.000% { transform: translateX(0); opacity: 0 }
+    70.556% { transform: translateX(0); opacity: 0 }
+    72.778% { transform: translateX(0); opacity: 1 }
+    78.889% { transform: translateX(var(--to-gate)); opacity: 1 }
+    82.778% { transform: translateX(var(--to-gate)); opacity: 1 }
+    87.778% { transform: translateX(0); opacity: 1 }
+    96.111% { transform: translateX(0); opacity: 1 }
+    98.333% { transform: translateX(0); opacity: 0 }
+    100.000% { transform: translateX(0); opacity: 0 }
+  }
+  @keyframes vf-req2-held {
+    0.000% { background: var(--accent) }
+    81.111% { background: var(--accent) }
+    82.778% { background: var(--held) }
+    98.333% { background: var(--held) }
+    98.889% { background: var(--accent) }
+    100.000% { background: var(--accent) }
+  }
+  @keyframes vf-503 {
+    0.000% { opacity: 0 }
+    81.944% { opacity: 0 }
+    84.722% { opacity: 1 }
+    95.278% { opacity: 1 }
+    98.056% { opacity: 0 }
+    100.000% { opacity: 0 }
+  }
+  @keyframes vf-row0 {
+    0.000% { --sig: var(--dim) }
+    30.500% { --sig: var(--dim) }
+    30.556% { --sig: var(--pass) }
+    47.778% { --sig: var(--pass) }
+    50.000% { --sig: var(--dim) }
+    79.167% { --sig: var(--dim) }
+    79.444% { --sig: var(--pass) }
+    92.222% { --sig: var(--pass) }
+    94.444% { --sig: var(--dim) }
+    100.000% { --sig: var(--dim) }
+  }
+  @keyframes vf-row1 {
+    0.000% { --sig: var(--dim) }
+    33.833% { --sig: var(--dim) }
+    33.889% { --sig: var(--pass) }
+    47.778% { --sig: var(--pass) }
+    50.000% { --sig: var(--dim) }
+    80.833% { --sig: var(--dim) }
+    81.111% { --sig: var(--held) }
+    92.222% { --sig: var(--held) }
+    94.444% { --sig: var(--dim) }
+    100.000% { --sig: var(--dim) }
+  }
+  @keyframes vf-row2 {
+    0.000% { --sig: var(--dim) }
+    37.167% { --sig: var(--dim) }
+    37.222% { --sig: var(--pass) }
+    47.778% { --sig: var(--pass) }
+    50.000% { --sig: var(--dim) }
+    100.000% { --sig: var(--dim) }
+  }
+  @keyframes vf-row3 {
+    0.000% { --sig: var(--dim) }
+    40.500% { --sig: var(--dim) }
+    40.556% { --sig: var(--pass) }
+    47.778% { --sig: var(--pass) }
+    50.000% { --sig: var(--dim) }
+    100.000% { --sig: var(--dim) }
+  }
+  @keyframes vf-lent {
+    0.000% { width: 0% }
+    48.333% { width: 0% }
+    52.778% { width: 58% }
+    58.889% { width: 58% }
+    64.444% { width: 0% }
+    100.000% { width: 0% }
+  }
+  @keyframes vf-own {
+    0.000% { width: 6% }
+    57.778% { width: 6% }
+    63.333% { width: 72% }
+    87.778% { width: 72% }
+    95.556% { width: 6% }
+    100.000% { width: 6% }
+  }
+  @keyframes vf-state-lend {
+    0.000% { opacity: 0 }
+    48.889% { opacity: 0 }
+    51.111% { opacity: 1 }
+    57.778% { opacity: 1 }
+    60.000% { opacity: 0 }
+    100.000% { opacity: 0 }
+  }
+  @keyframes vf-state-own {
+    0.000% { opacity: 0 }
+    60.000% { opacity: 0 }
+    62.222% { opacity: 1 }
+    87.778% { opacity: 1 }
+    90.000% { opacity: 0 }
+    100.000% { opacity: 0 }
+  }
+  @keyframes vf-state-idle {
+    0.000% { opacity: 1 }
+    47.778% { opacity: 1 }
+    50.000% { opacity: 0 }
+    98.889% { opacity: 0 }
+    100.000% { opacity: 1 }
+  }
+  @keyframes vf-src0 {
+    0.000% { border-color: var(--line) }
+    14.444% { border-color: var(--line) }
+    16.111% { border-color: var(--accent) }
+    24.444% { border-color: var(--accent) }
+    26.667% { border-color: var(--line) }
+    100.000% { border-color: var(--line) }
+  }
+  @keyframes vf-src2 {
+    0.000% { border-color: var(--line) }
+    70.000% { border-color: var(--line) }
+    71.667% { border-color: var(--accent) }
+    77.778% { border-color: var(--accent) }
+    80.000% { border-color: var(--line) }
+    100.000% { border-color: var(--line) }
+  }
+  @keyframes vf-time {
+    0.000% { transform: scaleX(0) }
+    100.000% { transform: scaleX(1) }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .vf .vf-req1 { opacity: 1; transform: translateX(var(--to-gate)); }
+    .vf .vf-gate li { --sig: var(--pass); }
+    .vf .vf-lent { width: 58%; }
+    .vf .vf-state-lend, .vf .vf-cap3 { opacity: 1; }
+    .vf .fm-time { display: none; }
+  }
+</style>

@@ -45,7 +45,16 @@
     { "path": "public/js/interactions.js", "mode": "verbatim" },
     { "path": "public/js/response-effect.js", "mode": "verbatim" },
     { "path": "public/js/reading-places.js", "mode": "verbatim" },
-    { "path": "public/js/site-response.js", "mode": "verbatim" }
+    { "path": "public/js/site-response.js", "mode": "verbatim" },
+    { "path": "scripts/check-response.mjs", "mode": "verbatim" },
+
+    { "path": "src/components/films/film.css", "mode": "verbatim" },
+    { "path": "src/components/films/VacancydFilm.astro", "mode": "verbatim" },
+    { "path": "src/components/films/PlateFoldFilm.astro", "mode": "verbatim" },
+    { "path": "src/components/films/DnsweaverFilm.astro", "mode": "verbatim" },
+    { "path": "public/images/software/vacancyd.svg", "mode": "verbatim" },
+    { "path": "public/images/software/platefold.svg", "mode": "verbatim" },
+    { "path": "public/images/software/dnsweaver.png", "mode": "verbatim" }
   ],
   "perSite": {
     "$comment": "Deliberately not shared. The sites share plumbing, not design.",

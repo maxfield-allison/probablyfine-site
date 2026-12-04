@@ -18,37 +18,37 @@ const isFailover = import.meta.env.PUBLIC_ORIGIN === 'pages';
 
 <footer class="border-t border-[var(--color-line)] mt-24">
   <div
-    class="max-w-[var(--container-shell)] mx-auto px-6 py-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 font-mono text-xs text-[var(--color-ink-dim)]"
+    class="max-w-[var(--container-wide)] mx-auto px-6 py-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 font-mono text-xs text-[var(--color-ink-dim)]"
   >
     <div>
-      <p>© {year} Maxfield Allison · it's probably fine</p>
-      <p class="mt-1 text-[var(--color-ink-dim)]">Feel free to reach out.</p>
+      <p>© {year} Maxfield Allison. Games and other credited works belong to their creators.</p>
+      <p class="mt-1 text-[var(--color-ink-dim)]">Made and maintained by Maxfield Allison. ProbablyFine is the name I publish independent software under, and the place I write about what I've been working on.</p>
     </div>
     <div class="flex flex-wrap gap-x-5 gap-y-2">
-      <a href="mailto:maxfield.allison@gmail.com" rel="me" data-umami-event="email-click" class="inline-flex items-center gap-1.5">
+      <a href="mailto:hello@maxfieldallison.com" rel="me" data-umami-event="email-click" class="tag gap-1.5">
         <Icon name="email" size={14} /> Email
       </a>
-      <a href="https://github.com/maxfield-allison" rel="me noopener" data-umami-event="outbound-github" class="inline-flex items-center gap-1.5">
+      <a href="https://github.com/maxfield-allison" rel="me noopener" data-umami-event="outbound-github" class="tag gap-1.5">
         <Icon name="github" size={14} /> GitHub
       </a>
       <a href="https://gitlab.probablyfine.dev/maxfield-allison" rel="me noopener" data-umami-event="outbound-gitlab" class="inline-flex items-center gap-1.5">
         <Icon name="gitlab" size={14} /> GitLab
       </a>
-      <a href="https://www.linkedin.com/in/maxfield-allison/" rel="me noopener" data-umami-event="outbound-linkedin" class="inline-flex items-center gap-1.5">
+      <a href="https://www.linkedin.com/in/maxfield-allison/" rel="me noopener" data-umami-event="outbound-linkedin" class="tag gap-1.5">
         <Icon name="linkedin" size={14} /> LinkedIn
       </a>
-      <a href="https://bsky.app/profile/maxfieldallison.com" rel="me noopener" data-umami-event="outbound-bluesky" class="inline-flex items-center gap-1.5">
+      <a href="https://bsky.app/profile/maxfieldallison.com" rel="me noopener" data-umami-event="outbound-bluesky" class="tag gap-1.5">
         <Icon name="bluesky" size={14} /> Bluesky
       </a>
-      <a href="https://www.facebook.com/maxfield.allison" rel="me noopener" data-umami-event="outbound-facebook" class="inline-flex items-center gap-1.5">
+      <a href="https://www.facebook.com/maxfield.allison" rel="me noopener" data-umami-event="outbound-facebook" class="tag gap-1.5">
         <Icon name="facebook" size={14} /> Facebook
       </a>
-      <a href="/rss.xml" data-umami-event="rss-subscribe" class="inline-flex items-center gap-1.5">
+      <a href="/rss.xml" data-umami-event="rss-subscribe" class="tag gap-1.5">
         <Icon name="rss" size={14} /> RSS
       </a>
     </div>
   </div>
-  <div class="max-w-[var(--container-shell)] mx-auto px-6 pb-10 space-y-2">
+  <div class="max-w-[var(--container-wide)] mx-auto px-6 pb-10 space-y-2">
     <p class="font-mono text-[11px] text-[var(--color-ink-dim)]">
       <a href="https://maxfieldallison.com?utm_source=probablyfine&utm_medium=site" rel="noopener" data-umami-event="outbound-maxfieldallison" class="hover:text-[var(--color-ink)]">maxfieldallison.com</a>
       <span class="text-[var(--color-ink-dim)]"> · </span>
@@ -90,19 +90,33 @@ const isFailover = import.meta.env.PUBLIC_ORIGIN === 'pages';
     {/* Privacy has to be reachable from every page, not just linked from the
         comment widget's footer. A commenter should be able to read what gets
         stored before they decide to type anything. */}
-    <p class="font-mono text-[11px] text-[var(--color-ink-dim)]">
-      <a href="/ai" class="no-underline hover:underline hover:text-[var(--color-ink)]">AI policy</a>
-      <span class="text-[var(--color-ink-dim)]"> · </span>
-      <a href="/privacy" class="no-underline hover:underline hover:text-[var(--color-ink)]">Privacy</a>
-      <span class="text-[var(--color-ink-dim)]"> · </span>
-      <a href="/accessibility" class="no-underline hover:underline hover:text-[var(--color-ink)]">Accessibility</a>
-      <span class="text-[var(--color-ink-dim)]"> · </span>
-      <a href="/support" class="no-underline hover:underline hover:text-[var(--color-ink)]">Support</a>
+    <p class="flex flex-wrap gap-2 font-mono text-[11px] text-[var(--color-ink-dim)]">
+      <a href="/ai" class="tag">AI disclosure</a>
+      <a href="/pets" class="tag">Animals</a>
+      <a href="/privacy" class="tag">Privacy</a>
+      <a href="/accessibility" class="tag">Accessibility</a>
+      <a href="/support" class="tag">Support</a>
     </p>
   </div>
 </footer>
 
 <style>
+  a[data-umami-event="outbound-gitlab"] {
+    min-height: 28px;
+    padding: 3px 9px;
+    border: 1px solid var(--color-line);
+    border-radius: 3px;
+    font: 400 12px var(--font-mono);
+    color: var(--color-ink-dim);
+    text-decoration: none !important;
+    transition: border-color .15s, color .15s;
+  }
+
+  a[data-umami-event="outbound-gitlab"]:hover {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+  }
+
   /* The dot is punctuation for the line beside it, so it is aria-hidden and
      the sentence carries the meaning on its own. */
   .origin-dot {

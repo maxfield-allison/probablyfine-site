@@ -20,29 +20,52 @@ for (const post of archive) {
   groups.get(month)!.push(post);
 }
 import { aiRoleLabel, aiRoleColor } from '../../lib/aiRole';
+
+// The tag panel beside the introduction: how much has been written on each
+// subject, as a sorted count with a bar, so the archive's shape shows at once.
+const tagCounts = new Map<string, number>();
+for (const post of posts) for (const t of post.data.tags) tagCounts.set(t, (tagCounts.get(t) ?? 0) + 1);
+const topTags = [...tagCounts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 7);
+const most = topTags[0]?.[1] ?? 1;
+const first = posts.at(-1);
 ---
 
-<Layout title="Blog · ProbablyFine" description="Homelab and SRE engineering write-ups.">
-  <section class="max-w-[var(--container-shell)] mx-auto px-6 pt-12 sm:pt-16 pb-2">
-    <p class="font-mono text-sm text-[var(--color-accent)] m-0">
-      $ ls ./blog<span class="cursor" aria-hidden="true"></span>
+<Layout title="Here's how it went. · ProbablyFine" description="Writing by Maxfield Allison about software, running systems and the questions that come up along the way, with dated articles, sources and process notes.">
+  <section class="wide pt-12 sm:pt-16 pb-2 split-hero">
+    <div>
+    <p class="prompt">$ ls ./blog<span class="cursor" aria-hidden="true"></span></p>
+    <h1 class="display">Here's how it went.</h1>
+    <p class="lead">
+      I write about the software, systems and questions I've spent time with. Sometimes the useful part is a decision that worked.
+      Sometimes it's the assumption that didn't survive using it. Each published piece keeps its date and process note, so you can read it in context.
     </p>
-    <h1 class="text-3xl font-bold mt-4 mb-0">Blog</h1>
-    <p class="text-[var(--color-ink-dim)] mt-3 mb-0 max-w-[var(--measure-read)]">
-      Architecture deep-dives, incident post-mortems, and notes on building infrastructure
-      (with and without AI).
-    </p>
-    <p class="mt-3 mb-0 font-mono text-sm">
-      <a href="/blog/tags" class="no-underline hover:no-underline">browse by tag →</a>
-      <span class="text-[var(--color-ink-dim)]" aria-hidden="true">&nbsp;·&nbsp;</span>
-      <a href="/search" class="no-underline hover:no-underline">search posts →</a>
-    </p>
+    <div class="btn-row">
+      <a href="/blog/tags" class="btn btn-small">Browse by tag</a>
+      <a href="/search" class="btn btn-small">Search posts</a>
+    </div>
+    </div>
+    {topTags.length > 0 && (
+      <nav class="term unit tag-panel" aria-label="Most-written subjects">
+        <div class="term-bar"><span><b>$</b> du ./blog/tags | sort -rn</span><span>{posts.length} posts{first && ` since ${iso(first.data.date).slice(0, 7)}`}</span></div>
+        <ul class="term-body">
+          {topTags.map(([tag, n]) => (
+            <li>
+              <a class="tag-bar-row" href={`/blog/tags/${tagSlug(tag)}`}>
+                <span class="tag-bar-name">#{tag}</span>
+                <span class="tag-bar" aria-hidden="true"><i style={`width:${Math.round((n / most) * 100)}%`}></i></span>
+                <span class="tag-bar-n">{n}<span class="sr-only"> post{n === 1 ? '' : 's'}</span></span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    )}
   </section>
 
   {
     latest && (
-      <section class="max-w-[var(--container-shell)] mx-auto px-6 mt-10">
-        <article class="border border-[var(--color-line)] rounded-md p-7 sm:p-9 bg-[var(--color-surface)]/45">
+      <section class="wide mt-10">
+        <article class="term unit" data-print><div class="p-7 sm:p-9" data-line>
           <div class="flex flex-wrap items-center gap-3 font-mono text-[11px]">
             <span class="text-[var(--color-accent)] font-semibold tracking-[0.08em]">LATEST</span>
             <span class="text-[var(--color-ink-dim)]">
@@ -51,7 +74,7 @@ import { aiRoleLabel, aiRoleColor } from '../../lib/aiRole';
             <a href="/ai" style={`color: ${aiRoleColor(latest.data.aiRole)}`} class="no-underline hover:underline" data-track="ai-role-chip" data-track-role={latest.data.aiRole} data-track-where="index-hero">{aiRoleLabel(latest.data.aiRole)}</a>
           </div>
           <a href={`/blog/${latest.id}`} data-track="post-open" data-track-where="blog-hero" class="group block mt-3.5 no-underline hover:no-underline text-[var(--color-ink)]">
-            <h2 class="m-0 text-[1.6875rem] font-bold leading-[1.25] tracking-[-0.015em] text-pretty group-hover:text-[var(--color-accent)] transition-colors">
+            <h2 class="m-0 text-[clamp(1.75rem,3.4vw,2.75rem)] font-bold leading-[1.12] tracking-[-0.025em] text-pretty group-hover:text-[var(--color-accent)] transition-colors">
               {latest.data.title}
             </h2>
           </a>
@@ -65,25 +88,25 @@ import { aiRoleLabel, aiRoleColor } from '../../lib/aiRole';
                 data-track="post-tag"
                 data-track-tag={t}
                 data-track-where="blog-hero"
-                class="text-[var(--color-ink-dim)] border border-[var(--color-line)] rounded-sm px-2 py-0.5 no-underline hover:no-underline hover:border-[var(--color-accent)] hover:text-[var(--color-accent)] transition-colors"
+                class="tag"
               >
                 #{t}
               </a>
             ))}
           </div>
-        </article>
+        </div></article>
       </section>
     )
   }
 
-  <section class="max-w-[var(--container-shell)] mx-auto px-6 pb-20 mt-14">
+  <section class="wide pb-20 mt-14">
     {
       posts.length === 0 ? (
-        <p class="text-[var(--color-ink-dim)] font-mono text-sm">No posts yet. Check back soon.</p>
+        <p class="text-[var(--color-ink-dim)] font-mono text-sm">No articles are available in this view.</p>
       ) : (
         [...groups.entries()].map(([month, monthPosts]) => (
           <div class="mt-10 first:mt-0">
-            <div class="flex items-center gap-4 font-mono text-xs text-[var(--color-ink-dim)]">
+            <div class="flex items-center gap-4 font-mono text-[15px] text-[var(--color-ink-dim)]">
               <span class="text-[var(--color-accent)]"># {month}</span>
               <span class="flex-1 border-t border-[var(--color-line)]" aria-hidden="true" />
               <span>

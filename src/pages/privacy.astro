@@ -95,15 +95,15 @@ const log = [
 ];
 ---
 
-<Layout title="Privacy · ProbablyFine" description="What this site collects, where it goes, how long it's kept, and how to get it deleted. Checked against the running systems, not assumed.">
+<Layout title="What these sites remember · ProbablyFine" description="Privacy information for maxfieldallison.com and probablyfine.dev: self-hosted analytics, browser-local choices, comments and privacy-request contacts." ogImage="/og/privacy.png" ogAlt="ProbablyFine. What these sites remember">
   <section class="max-w-[var(--container-shell)] mx-auto px-6 pt-16 pb-8">
     <p class="font-mono text-sm text-[var(--color-accent)]">$ cat ./privacy</p>
-    <h1 class="text-3xl font-bold mt-3">Privacy</h1>
+    <h1 class="text-3xl font-bold mt-3">What these sites remember</h1>
     <p class="text-[var(--color-ink-dim)] mt-3 leading-relaxed">
-      This site runs on hardware in my basement. There's no ad network, no third-party tracker,
-      and nothing here gets sold or handed to anyone. That's the short version. The rest of this
-      page is the specific version, because "we respect your privacy" is what everyone says right
-      before the fine print.
+      This policy covers maxfieldallison.com and probablyfine.dev. Some information stays only in your browser; analytics and comments involve separate services. The sections below explain those differences, the information involved and how to ask about it.
+    </p>
+    <p class="text-[var(--color-ink-dim)] mt-3 leading-relaxed">
+      The private application connections have their own <a href="/integrations/privacy">privacy policy</a>.
     </p>
     <p class="font-mono text-xs text-[var(--color-ink-dim)] mt-4">{version} · updated {updated}</p>
   </section>
@@ -123,7 +123,7 @@ const log = [
     </div>
 
     <div class="py-5 border-t border-[var(--color-line)]">
-      <h2 class="font-mono text-sm text-[var(--color-accent)]"># analytics</h2>
+      <h2 class="font-mono text-sm text-[var(--color-accent)]"># Visits and interactions</h2>
       <p class="text-[var(--color-ink-dim)] mt-2 leading-relaxed">
         I use Umami, self-hosted on my own cluster. It's served from this domain at
         <span class="font-mono text-sm">/pf-insights/</span>, not from someone else's analytics
@@ -183,7 +183,7 @@ const log = [
     </div>
 
     <div class="py-5 border-t border-[var(--color-line)]">
-      <h2 class="font-mono text-sm text-[var(--color-accent)]"># comments</h2>
+      <h2 class="font-mono text-sm text-[var(--color-accent)]"># Comments and accounts</h2>
       <p class="text-[var(--color-ink-dim)] mt-2 leading-relaxed">
         Comments are on probablyfine.dev only. maxfieldallison.com doesn't have them, and if that
         changes this section already describes what would happen.
@@ -233,7 +233,7 @@ const log = [
     </div>
 
     <div class="py-5 border-t border-[var(--color-line)]">
-      <h2 class="font-mono text-sm text-[var(--color-accent)]"># in your browser</h2>
+      <h2 class="font-mono text-sm text-[var(--color-accent)]"># Choices saved in your browser</h2>
       <p class="text-[var(--color-ink-dim)] mt-2 leading-relaxed">
         The analytics store nothing in your browser. Some page features do, as described below.
       </p>
@@ -292,7 +292,7 @@ const log = [
     </div>
 
     <div class="py-5 border-t border-[var(--color-line)]">
-      <h2 class="font-mono text-sm text-[var(--color-accent)]"># getting it deleted</h2>
+      <h2 class="font-mono text-sm text-[var(--color-accent)]"># Retention and requests</h2>
       <p class="text-[var(--color-ink-dim)] mt-2 leading-relaxed">
         Email me at{' '}
         <a href="mailto:hello@maxfieldallison.com" data-umami-event="email-click" class="hover:text-[var(--color-ink)]">hello@maxfieldallison.com</a>
@@ -315,7 +315,7 @@ const log = [
     </div>
 
     <div class="py-5 border-t border-[var(--color-line)]">
-      <h2 class="font-mono text-sm text-[var(--color-accent)]"># log</h2>
+      <h2 class="font-mono text-sm text-[var(--color-accent)]"># Policy changes</h2>
       {
         log.map((e) => (
           <p class="text-[var(--color-ink-dim)] mt-2 leading-relaxed">

@@ -1,5 +1,5 @@
 // A share card made from the same real screenshots as the game collection.
-// Generated alongside the post cards; also suitable for a Viva image upload.
+// Optional gallery composition for social uploads, separate from the site card.
 import sharp from 'sharp';
 import { mkdir } from 'node:fs/promises';
 
@@ -29,5 +29,5 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" v
   </g>
 </svg>`;
 await mkdir('public/og', { recursive: true });
-await sharp(Buffer.from(svg)).png().toFile('public/og/arcade.png');
+await sharp(Buffer.from(svg)).png().toFile('public/og/arcade-gallery.png');
 console.log('og: arcade');

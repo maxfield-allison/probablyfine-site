@@ -26,26 +26,22 @@ import Layout from '../layouts/Layout.astro';
 // for a search engine to index.
 ---
 
-<Layout
-  title="Search · ProbablyFine"
-  description="Search the text of every post on ProbablyFine."
-  noindex
-  fullReload
->
+<Layout title="Find something here · ProbablyFine" description="Search ProbablyFine for writing, software and other pages, or browse the writing and software indexes." ogImage="/og/search.png" ogAlt="ProbablyFine. Find something here" noindex fullReload>
   <section class="max-w-[var(--container-shell)] mx-auto px-6 pt-12 sm:pt-16 pb-20">
     <p class="font-mono text-sm text-[var(--color-accent)] m-0" aria-hidden="true">
       $ grep -ri "<span id="search-echo"></span>" ./blog<span class="cursor"></span>
     </p>
-    <h1 class="text-3xl font-bold mt-4 mb-0">Search</h1>
+    <h1 class="text-3xl font-bold mt-4 mb-0">Find something here</h1>
     <p class="text-[var(--color-ink-dim)] mt-3 mb-0 max-w-[var(--measure-read)]">
-      Searches the full text of every post. The index is downloaded and searched in your browser.
+      Search the published articles and social posts for a subject or phrase. Browse the writing by date or by tag if you’re looking for somewhere to start.
     </p>
 
     <div role="search" class="mt-8 max-w-[var(--measure-read)]">
-      <label for="search-input" class="block font-mono text-xs text-[var(--color-ink-dim)]">query</label>
+      <label for="search-input" class="block font-mono text-xs text-[var(--color-ink-dim)]">Search ProbablyFine</label>
       <input
         id="search-input"
         type="search"
+        placeholder="A subject, tool or phrase"
         autocomplete="off"
         spellcheck="false"
         enterkeyhint="search"

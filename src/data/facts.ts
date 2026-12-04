@@ -21,7 +21,7 @@ export interface Fact<T> {
 const fact = <T>(value: T, verified: string, source: string): Fact<T> => ({ value, verified, source });
 
 /** Kubernetes nodes, control plane plus workers. */
-export const talosNodes = fact(9, '2026-09-23', 'kubectl get nodes --no-headers | wc -l');
+export const talosNodes = fact(10, '2026-12-03', 'Prometheus kube_node_info; recheck with kubectl get nodes');
 
 /** ArgoCD Application objects. Counts Applications, not workloads or pods. */
 export const argoApplications = fact(
@@ -49,21 +49,17 @@ export interface Node {
   role: string;
 }
 
-/**
- * The Proxmox nodes. RAM and thread counts checked 2026-09-23 against the Proxmox
- * exporter (pve_memory_size_bytes, pve_cpu_usage_limit); board and chassis from
- * node_dmi_info; DIMM layout from the 2026-09-20 dmidecode read recorded in
- * the private hardware inventory.
- */
+/** Proxmox inventory. RAM and threads checked against exporter metrics on 2026-12-03; installed DIMM capacities checked against hardware records. */
 export const proxmoxNodes = fact<Node[]>(
   [
-    { name: 'pve-00', cpu: 'AMD EPYC 7282', cores: 16, threads: 32, ramGB: 256, ecc: true, gpu: 'RTX 4070 Ti + GTX 1660', role: 'Flagship compute / GPU' },
-    { name: 'pve-01', cpu: 'Threadripper 2920X', cores: 12, threads: 24, ramGB: 256, ecc: true, gpu: 'GTX 1080 Ti', role: 'Compute / GPU' },
-    { name: 'pve-02', cpu: 'Core i7-6700', cores: 4, threads: 8, ramGB: 64, ecc: false, gpu: 'iGPU only', role: 'Capacity / quorum' },
-    { name: 'pve-03', cpu: 'Core i7-6700', cores: 4, threads: 8, ramGB: 48, ecc: false, gpu: 'iGPU only', role: 'Capacity / quorum' },
-    { name: 'pve-04', cpu: 'Core i7-7700', cores: 4, threads: 8, ramGB: 48, ecc: false, gpu: 'iGPU only', role: 'Capacity / quorum' },
+    { name: 'Node 00', cpu: 'AMD EPYC 7282', cores: 16, threads: 32, ramGB: 256, ecc: true, gpu: 'RTX 3090 + GTX 1660', role: 'Flagship compute / GPU' },
+    { name: 'Node 01', cpu: 'Threadripper 2920X', cores: 12, threads: 24, ramGB: 128, ecc: true, gpu: 'GTX 1080 Ti', role: 'Compute / GPU' },
+    { name: 'Node 02', cpu: 'Core i7-6700', cores: 4, threads: 8, ramGB: 64, ecc: false, gpu: 'iGPU only', role: 'Capacity / quorum' },
+    { name: 'Node 03', cpu: 'Core i7-6700', cores: 4, threads: 8, ramGB: 48, ecc: false, gpu: 'iGPU only', role: 'Capacity / quorum' },
+    { name: 'Node 04', cpu: 'Core i7-7700', cores: 4, threads: 8, ramGB: 48, ecc: false, gpu: 'iGPU only', role: 'Capacity / quorum' },
+    { name: 'Node 05', cpu: 'Threadripper 2990WX', cores: 32, threads: 64, ramGB: 128, ecc: true, gpu: 'RTX 4070 Ti', role: 'Compute / GPU' },
   ],
-  '2026-09-23',
+  '2026-12-03',
   'Prometheus pve_memory_size_bytes and pve_cpu_usage_limit per node/*, node_dmi_info',
 );
 
@@ -71,19 +67,20 @@ export interface Gpu {
   card: string;
   arch: string;
   host: string;
-  /** Time-slicing replicas the NVIDIA device plugin advertises for this card. */
+  /** GPU resources advertised by Kubernetes for this card. */
   slots: number;
 }
 
-/** GPUs and their time-slicing slots. MPS is not used anywhere; see /labs for why. */
+/** GPUs and the resource counts advertised by Kubernetes. MPS is not used anywhere; see /labs for why. */
 export const gpus = fact<Gpu[]>(
   [
-    { card: 'RTX 4070 Ti', arch: 'Ada Lovelace', host: 'pve-00', slots: 2 },
-    { card: 'GTX 1660', arch: 'Turing', host: 'pve-00', slots: 2 },
-    { card: 'GTX 1080 Ti', arch: 'Pascal', host: 'pve-01', slots: 5 },
+    { card: 'RTX 4070 Ti', arch: 'Ada Lovelace', host: 'Node 05', slots: 2 },
+    { card: 'RTX 3090', arch: 'Ampere', host: 'Node 00', slots: 1 },
+    { card: 'GTX 1660', arch: 'Turing', host: 'Node 00', slots: 2 },
+    { card: 'GTX 1080 Ti', arch: 'Pascal', host: 'Node 01', slots: 5 },
   ],
-  '2026-09-23',
-  'nvidia-device-plugin-configs ConfigMap (ts-* replicas) and nvidia.com/gpu capacity on the GPU worker nodes',
+  '2026-12-03',
+  'Kubernetes node nvidia.com/gpu capacity (kube_node_status_capacity)',
 );
 
 /** Totals derived from the node list, so they cannot drift from it. */

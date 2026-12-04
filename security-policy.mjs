@@ -73,7 +73,10 @@ export default {
     // one. Real framing control comes from frame-ancestors.
     'X-Frame-Options': 'SAMEORIGIN',
     'Strict-Transport-Security': 'max-age=63072000; includeSubDomains; preload',
-    'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), vr=()',
+    'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), xr-spatial-tracking=(), browsing-topics=()',
+    // Keeps this page's window out of reach of pages it opens or that open
+    // it, while still letting a sign-in popup report back.
+    'Cross-Origin-Opener-Policy': 'same-origin-allow-popups',
     'Content-Security-Policy': siteCsp,
   },
 

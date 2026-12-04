@@ -1,87 +1,136 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import VacancydFilm from '../components/films/VacancydFilm.astro';
+import PlateFoldFilm from '../components/films/PlateFoldFilm.astro';
+import DnsweaverFilm from '../components/films/DnsweaverFilm.astro';
 
 const products = [
   {
-    image: '/images/software/platefold.svg', id: 'platefold', name: 'Plate|Fold', category: 'Documents',
-    title: 'Give wide diagrams room to stay readable.',
-    description: 'Turn Markdown, documents and spreadsheets into PDFs. A figure can stay in the text column, move to a landscape plate, use a larger sheet or get a page cut to its proportions.',
-    availability: 'Windows x64, Apple Silicon macOS and Linux x86-64 desktop packages. Command line, Linux browser server and container images.',
-    limit: 'Word documents are reflowed rather than reproduced page for page. Tagged PDF structure is included; PDF/UA conformance is not claimed.',
-    license: 'MIT',
+    image: '/images/software/platefold.svg', id: 'platefold', Film: PlateFoldFilm, name: 'Plate|Fold',
+    category: "Document conversion",
+    indexCategory: "Documents",
+    summary: "Give wide diagrams room to stay readable.",
+    title: "Give wide figures enough room to read",
+    description: "Plate|Fold converts Markdown with Mermaid diagrams, CSV, TSV, DOCX and XLSX to PDF. It measures figures and chooses among the text column, landscape, larger paper or a page sized to the figure. The same rendering engine serves the desktop app, CLI and authenticated Linux browser server.",
+    availability: "v1.0.3 includes Windows x64 and Linux x86-64 desktop packages, a signed and notarized Apple Silicon macOS package, CLI and container images. Legacy DOC, ODT and RTF need a separately installed converter.",
+    limit: "Word input is reflowed and spreadsheets become sections and tables. Excel charts aren't converted. Fonts affect pagination. macOS has less hands-on testing. Tagged output and automated checks don't establish PDF/UA or WCAG conformance.",
+    caption: "From source document to PDF, with room for the diagrams and tables.",
+    license: "MIT",
     links: [
-      { label: 'Explore Plate|Fold', href: 'https://platefold.page' },
-      { label: 'Downloads', href: 'https://github.com/maxfield-allison/platefold/releases/latest' },
-      { label: 'Documentation', href: 'https://maxfield-allison.github.io/platefold/' },
-      { label: 'Source', href: 'https://github.com/maxfield-allison/platefold' },
+      { label: "Visit Plate|Fold", href: "https://platefold.page" },
+      { label: "Get v1.0.3", href: "https://github.com/maxfield-allison/platefold/releases/tag/v1.0.3" },
+      { label: "Read documentation", href: "https://maxfield-allison.github.io/platefold/" },
+      { label: "View source", href: "https://github.com/maxfield-allison/platefold" },
     ],
   },
   {
-    image: '/images/software/vacancyd.svg', id: 'vacancyd', name: 'Vacancyd', category: 'Compute',
-    title: 'Spare compute. On your terms.',
-    description: 'Let other machines borrow capacity from a computer you also use. Vacancyd gates requests to a dedicated inference server using owner policy and measured GPU memory, system memory and CPU capacity.',
-    availability: 'Windows x86-64 and Linux x86-64. Linux ARM64 is a preview. An owner console, service and container images are available.',
-    limit: 'macOS is not supported. There is no built-in TLS. A directly exposed inference server bypasses the gate.',
-    license: 'Apache-2.0',
+    image: '/images/software/vacancyd.svg', id: 'vacancyd', Film: VacancydFilm, name: 'Vacancyd',
+    category: "Resource admission",
+    indexCategory: "Compute",
+    summary: "Spare compute. On your terms.",
+    title: "Borrow capacity while the owner allows it",
+    description: "Vacancyd sits before a dedicated inference service and checks owner policy alongside GPU memory, system memory and CPU. The console lets the owner pause lending. When admission is refused, callers receive HTTP 503, a reason and Retry-After, so they can wait or use another backend.",
+    availability: "v1.0.0 provides documented Windows x86-64 and Linux x86-64 routes, signed Windows delivery, Linux packages, containers and an owner console. Linux ARM64 is preview. macOS isn't supported. Activity detection is narrower on Linux.",
+    limit: "Borrowed capacity isn't guaranteed. Callers need a fallback. The backend mustn't be reachable around the gate, and this release has no built-in TLS. Reclaim behavior depends on policy and backend. Closing a client connection doesn't prove computation stopped.",
+    caption: "Admission checks owner permission and resource capacity before a request reaches the inference backend.",
+    license: "Apache-2.0",
     links: [
-      { label: 'Explore Vacancyd', href: 'https://vacancyd.com' },
-      { label: 'Downloads', href: 'https://github.com/maxfield-allison/vacancyd/releases/latest' },
-      { label: 'Documentation', href: 'https://docs.vacancyd.com' },
-      { label: 'Source', href: 'https://github.com/maxfield-allison/vacancyd' },
+      { label: "Visit Vacancyd", href: "https://vacancyd.com" },
+      { label: "Get v1.0.0", href: "https://github.com/maxfield-allison/vacancyd/releases/tag/v1.0.0" },
+      { label: "Read documentation", href: "https://docs.vacancyd.com" },
+      { label: "View source", href: "https://github.com/maxfield-allison/vacancyd" },
     ],
   },
   {
-    image: '/images/software/dnsweaver.png', id: 'dnsweaver', name: 'dnsweaver', category: 'Infrastructure',
-    title: 'DNS records that keep up with your services.',
-    description: 'Reconcile DNS records from containers, virtual machines and infrastructure sources. Keep internal and external names aligned as services start, move and disappear.',
-    availability: 'Self-hosted Go application with container distribution and configurable source and DNS-provider integrations.',
-    limit: 'Start with the documented ownership and reconciliation settings for your DNS zones.',
-    license: 'MIT',
+    image: '/images/software/dnsweaver.png', id: 'dnsweaver', Film: DnsweaverFilm, name: 'dnsweaver',
+    category: "DNS reconciliation",
+    indexCategory: "Infrastructure",
+    summary: "DNS records that keep up with your services.",
+    title: "Let DNS follow the services you run",
+    description: "dnsweaver reads service and infrastructure sources and reconciles their desired records with DNS providers. Source and provider integrations are separate, so the same engine can work across different environments. DNS TXT ownership records track what it manages; by default it changes only owned records.",
+    availability: "Release v3.5.1 documents seven sources and twelve providers. Sources include proxy and native labels, Kubernetes, Proxmox VE and Incus. Provider examples include Technitium, Cloudflare, Pi-hole and AdGuard Home. Check the release documentation for configuration and supported behavior.",
+    limit: "Ownership behavior is configurable, so review it for your zones. For security updates, use the public advisories as well as release notes. Preventing new credential exposure doesn't remove copies already present in old logs or configurations.",
+    caption: "Follow source information into desired records and provider changes, within the configured ownership rules.",
+    license: "MIT",
     links: [
-      { label: 'Explore dnsweaver', href: 'https://dnsweaver.com' },
-      { label: 'Downloads', href: 'https://github.com/maxfield-allison/dnsweaver/releases/latest' },
-      { label: 'Source and documentation', href: 'https://github.com/maxfield-allison/dnsweaver' },
+      { label: "View source", href: "https://github.com/maxfield-allison/dnsweaver" },
+      { label: "Read documentation", href: "https://github.com/maxfield-allison/dnsweaver/blob/v3.5.1/README.md" },
+      { label: "See v3.5.1", href: "https://github.com/maxfield-allison/dnsweaver/releases/tag/v3.5.1" },
+      { label: "Security advisories", href: "https://github.com/maxfield-allison/dnsweaver/security/advisories" },
     ],
   },
 ];
 ---
 
-<Layout title="Software · ProbablyFine" description="Independent open-source software by Maxfield Allison: Plate|Fold for readable PDFs, Vacancyd for spare compute, and dnsweaver for DNS automation.">
-  <div class="max-w-[var(--container-shell)] mx-auto px-6 pt-16 pb-8">
+<Layout title="A few problems I wanted solved. · ProbablyFine" description="Try dnsweaver, Plate|Fold and Vacancyd. Find releases, supported platforms and limitations for each tool." ogImage="/og/software.png" ogAlt="Open-source releases and documentation. A few problems I wanted solved.">
+  <div class="wide pt-16 pb-24">
+    <div class="split-hero split-hero-center">
     <header class="max-w-[var(--measure-read)]">
-      <p class="font-mono text-sm text-[var(--color-accent)] m-0">./software</p>
-      <h1 class="text-4xl sm:text-5xl font-bold mt-4 mb-0 leading-tight">Independent software.</h1>
-      <p class="text-lg text-[var(--color-ink-dim)] mt-6 mb-0 leading-relaxed">ProbablyFine is where I publish my independent software. These projects began with something I wanted to work better, then grew into tools other people can install, inspect and use.</p>
-      <p class="text-[var(--color-ink-dim)] mt-4 mb-0 leading-relaxed">I own the product direction and releases, and direct AI agents for implementation. The source, documentation and release files are linked below.</p>
-      <p class="font-mono text-sm mt-5 mb-0"><a href="https://maxfieldallison.com/projects" rel="noopener">About the work and my role →</a></p>
+      <p class="prompt">$ ls software</p>
+      <h1 class="display display-2">A few problems I wanted solved.</h1>
+      <p class="lead">I made these tools for problems I kept running into. They’re open source, so use what fits or change it to suit you.</p>
+      <p class="text-[var(--color-ink-dim)] mt-4 mb-0 leading-relaxed">I set the requirements and design, direct the agents that write the code, and decide when a release is ready.</p>
+      <div class="btn-row"><a class="btn" href="https://maxfieldallison.com/projects" rel="noopener">Read the project case studies <span class="btn-host">maxfieldallison.com</span></a></div>
     </header>
 
-    <div class="mt-14 space-y-12">
+    {/* The three products as a directory listing: what each is for, in its
+        own words from below, and a jump to its film and details. */}
+    <nav class="term unit sw-index" aria-label="Products on this page">
+      <div class="term-bar"><span><b>$</b> ls -l ./software</span><span>{products.length} products</span></div>
+      <ul class="term-body">
+        {products.map((product) => (
+          <li>
+            <a class="sw-row" href={`#${product.id}`}>
+              <img src={product.image} alt="" width="40" height="40" decoding="async" />
+              <span class="sw-name">{product.name}<span class="sw-meta">{product.indexCategory} · {product.license}</span></span>
+              <span class="sw-job">{product.summary}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+    </div>
+
+    <div class="products">
       {products.map((product) => (
-        <section id={product.id} aria-labelledby={`${product.id}-title`} class="border-t border-[var(--color-line)] pt-7 grid gap-5 md:grid-cols-[12rem_minmax(0,1fr)] md:gap-10">
-          <div>
-            <img src={product.image} alt="" width="64" height="64" loading="lazy" decoding="async" class="w-16 h-16 object-contain mb-5" />
-            <p class="font-mono text-xs text-[var(--color-ink-dim)] uppercase tracking-wider m-0">{product.category}</p>
-            <h2 id={`${product.id}-title`} class="text-2xl font-bold mt-2 mb-0">{product.name}</h2>
-            <p class="font-mono text-xs text-[var(--color-ink-dim)] mt-3 mb-0">Open source · {product.license}</p>
+        <section id={product.id} aria-labelledby={`${product.id}-title`} class="product">
+          <div class="product-id">
+            <img src={product.image} alt="" width="48" height="48" loading="lazy" decoding="async" class="product-mark" />
+            <div>
+              <p class="product-cat">{product.category} · {product.license}</p>
+              <h2 id={`${product.id}-title`} class="product-name">{product.name}</h2>
+            </div>
           </div>
-          <div class="min-w-0">
-            <h3 class="text-xl sm:text-2xl font-semibold m-0">{product.title}</h3>
-            <p class="text-[var(--color-ink-dim)] leading-relaxed mt-4 mb-0 max-w-[var(--measure-read)]">{product.description}</p>
-            <p class="text-sm leading-relaxed mt-4 mb-0">{product.availability}</p>
-            <p class="text-sm text-[var(--color-ink-dim)] leading-relaxed mt-3 mb-0">{product.limit}</p>
-            <ul class="list-none p-0 mt-5 mb-0 flex flex-wrap gap-x-6 gap-y-3 font-mono text-sm" aria-label={`${product.name} links`}>
-              {product.links.map((link) => <li><a href={link.href} rel="noopener">{link.label} →</a></li>)}
-            </ul>
+          {/* A short film of what the product does, drawn in HTML and CSS on
+              one timeline. It plays while motion is welcome; reduced motion
+              shows a still frame with the steps written out. */}
+          <div class="product-film term unit">
+            <div class="term-bar"><span><b>$</b> {product.id}</span><span>how it works</span></div>
+            <product.Film />
+          </div>
+          <div class="product-copy">
+            <h3 class="product-title">{product.title}</h3>
+            <p class="product-desc">{product.description}</p>
+            <dl class="product-facts">
+              <div><dt># runs on</dt><dd>{product.availability}</dd></div>
+              <div><dt># limits</dt><dd>{product.limit}</dd></div>
+            </dl>
+            <div class="btn-row">
+              {product.links.map((link, i) => <a class:list={['btn', { 'btn-primary': i === 0 }]} href={link.href} rel="noopener">{link.label}</a>)}
+            </div>
+            <p class="product-desc mt-4">{product.caption}</p>
           </div>
         </section>
       ))}
     </div>
 
-    <aside class="mt-14 border-t border-[var(--color-line)] pt-7 max-w-[var(--measure-read)]" aria-labelledby="software-notes">
-      <h2 id="software-notes" class="text-xl font-semibold m-0">The work behind the software</h2>
-      <p class="text-[var(--color-ink-dim)] leading-relaxed mt-4 mb-0">The <a href="/blog">blog</a> covers design decisions, failures and what changed along the way. For supported configurations and known limits, start with each project's documentation.</p>
-      <p class="text-[var(--color-ink-dim)] leading-relaxed mt-4 mb-0">If something here is useful to you, <a href="/support">you can support the work</a>.</p>
+    <aside class="band max-w-[var(--measure-read)]" aria-labelledby="software-notes">
+      <h2 id="software-notes" class="hash">Use it, read about it, or help keep it going</h2>
+      <p class="text-[var(--color-ink-dim)] leading-relaxed mt-4 mb-0">The product documentation is the place for setup and release limits. The writing has more room for the design questions and what changed along the way. If something here is useful and you'd like to support the work, there's an optional sponsor link. It doesn't buy priority support, features or a vote on the roadmap.</p>
+      <div class="btn-row">
+        <a class="btn" href="/blog">Read the writing</a>
+        <a class="btn" href="/support">Support the work</a>
+      </div>
     </aside>
   </div>
 </Layout>

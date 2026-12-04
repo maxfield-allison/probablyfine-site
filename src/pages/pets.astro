@@ -54,7 +54,7 @@ interface Group {
 const groups: Group[] = [
   {
     slug: "cats",
-    heading: "cats",
+    heading: "Cats",
     animals: [
       {
         name: "Roland Schitt",
@@ -148,7 +148,7 @@ const groups: Group[] = [
   },
   {
     slug: "dogs",
-    heading: "dogs",
+    heading: "Dogs",
     animals: [
       {
         name: "Roux",
@@ -247,7 +247,7 @@ const groups: Group[] = [
   },
   {
     slug: "horses",
-    heading: "horses",
+    heading: "Horses",
     blurb: "Three of them, and none of them fit in the basement. They're boarded, for now.",
     animals: [
       {
@@ -284,7 +284,7 @@ const groups: Group[] = [
   },
   {
     slug: "rabbits",
-    heading: "rabbits",
+    heading: "Rabbits",
     animals: [
       {
         name: "Claude",
@@ -320,7 +320,7 @@ const groups: Group[] = [
   },
   {
     slug: "birds",
-    heading: "birds",
+    heading: "Birds",
     animals: [
       {
         name: "Temaki",
@@ -346,7 +346,7 @@ const groups: Group[] = [
   },
   {
     slug: "snake",
-    heading: "the snake",
+    heading: "Snake",
     animals: [
       {
         name: "Iris",
@@ -362,7 +362,7 @@ const groups: Group[] = [
   },
   {
     slug: "tank",
-    heading: "the tank",
+    heading: "Tanks",
     animals: [
       {
         name: "The fish tank",
@@ -416,31 +416,26 @@ const captionFor = (a: Animal, s: Shot) =>
 // no symbol, no separate section.
 const lifespan = (a: Animal) => (a.until ? `${a.since}-${a.until}` : a.since);
 
-const counts = groups.map((g) => ({ label: g.heading, value: String(g.animals.length) }));
+const countLabels: Record<string, string> = { snake: 'the snake', tank: 'the tank' };
+const counts = groups.map((g) => ({
+  label: countLabels[g.slug] ?? g.heading.toLowerCase(),
+  value: String(g.animals.length),
+}));
 const total = groups.reduce((n, g) => n + g.animals.length, 0);
 ---
 
-<Layout
-  title="The zoo · ProbablyFine"
-  description="Every animal that lives here, or has. Cats, dogs, horses, rabbits, birds, a ball python and a fish tank: the other thing the money goes to."
-  ogImage="/og/pets.jpg?v=1"
->
+<Layout title="The animals, in photographs · ProbablyFine" description="Photographs and stories of the animals Maxfield Allison lives with and the ones he still misses." ogImage="/og/pets.png" ogAlt="Animals, in photographs. The animals I live with and the ones I still miss.">
   <section class="max-w-[var(--container-shell)] mx-auto px-6 pt-16 pb-8">
     <p class="font-mono text-sm text-[var(--color-accent)] m-0">$ ls /pets</p>
-    <h1 class="text-[2.125rem] font-bold mt-3.5 mb-0 tracking-[-0.015em]">The zoo</h1>
+    <h1 class="text-[2.125rem] font-bold mt-3.5 mb-0 tracking-[-0.015em]">The animals, in photographs</h1>
     <p class="text-[var(--color-ink-dim)] mt-4 mb-0 leading-[1.65] text-pretty max-w-[62ch]">
-      When I added up <a href="/blog/fourteen-years-of-receipts">fourteen years of homelab
-      receipts</a>, my wife read the total and said it was still cheaper than the zoo.
-      Which, honestly, accurate.
-    </p>
-    <p class="text-[var(--color-ink-dim)] mt-4 mb-0 leading-[1.65] text-pretty max-w-[62ch]">
-      So I figured I'd better get all of these damn animals down for the record, same
-      as <a href="/labs">the hardware</a>.
+      These are the animals I’ve lived with and the ones I still miss.
     </p>
     <p class="font-mono text-xs text-[var(--color-ink-dim)] mt-4 mb-0">
-      {total} animals · dates are the first photo I can find of them, which is not the
-      day they turned up · a closed range means they're no longer with us · click any
-      photo
+      {total} recorded entries · Dates are first known photographs
+    </p>
+    <p class="text-[var(--color-ink-dim)] mt-4 mb-0 leading-[1.65] text-pretty max-w-[62ch]">
+      Open a photograph to look closer. Use the arrow keys to move between photos and Escape to close the gallery.
     </p>
   </section>
 
@@ -563,7 +558,7 @@ const total = groups.reduce((n, g) => n + g.animals.length, 0);
       <button
         type="button"
         data-lb="close"
-        aria-label="Close"
+        aria-label="Close photograph"
         class="absolute top-3 right-4 z-10 font-mono text-xs text-[var(--color-ink-dim)] hover:text-[var(--color-ink)] bg-transparent border border-[var(--color-line)] rounded px-2.5 py-1 cursor-pointer"
       >esc</button>
       <button

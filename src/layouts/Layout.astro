@@ -5,6 +5,7 @@ import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import SiteResponse from '../components/SiteResponse.astro';
 import '../styles/response.css';
+import shareCards from '../data/share-cards.json';
 
 interface Props {
   title?: string;
@@ -19,9 +20,11 @@ interface Props {
   ogAlt?: string;
 }
 
+const siteDescription = "Maxfield Allison’s writing about running a home lab and making software, along with old games and a record of the animals he’s lived with.";
+
 const {
   title = 'ProbablyFine',
-  description = "A homelab + SRE engineering blog. Kubernetes, GitOps, and the occasional 3am incident. It's probably fine.",
+  description = siteDescription,
   bare = false,
   fullReload = false,
   noindex = false,
@@ -29,7 +32,7 @@ const {
   ogType = 'website',
   ogWidth = 1200,
   ogHeight = 630,
-  ogAlt = title,
+  ogAlt: ogAltProp,
 } = Astro.props;
 
 const site = Astro.site ?? 'https://probablyfine.dev';
@@ -43,7 +46,11 @@ const canonical = new URL(cleanPath || '/', site);
 // Astro performs a full navigation when the destination omits ClientRouter.
 // Arcade documents need that boundary for their COOP/COEP response headers.
 const isArcade = cleanPath === '/arcade' || cleanPath.startsWith('/arcade/');
-const ogImage = new URL(ogImageProp ?? '/og.png?v=1', site);
+const requestedCard = cleanPath.split('/').filter(Boolean).join('-');
+const card = Object.hasOwn(shareCards, requestedCard) ? requestedCard as keyof typeof shareCards : 'home';
+const cardPath = `/og/${card}.png`;
+const ogImage = new URL(ogImageProp ?? cardPath, site);
+const ogAlt = ogAltProp ?? (!ogImageProp || ogImageProp === cardPath ? shareCards[card] : title);
 
 // Structured data. WebSite + Person identity graph (deduped by @id); posts
 // additionally emit their own BlogPosting graph from the post renderer.
@@ -55,8 +62,7 @@ const siteLd = {
       '@id': `${site}/#website`,
       url: `${site}/`,
       name: 'ProbablyFine',
-      description:
-        "A homelab and SRE engineering blog. Kubernetes, GitOps, and the occasional 3am incident.",
+      description: siteDescription,
       inLanguage: 'en',
     },
     {
@@ -83,7 +89,7 @@ const siteLd = {
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="dark" />
+    <meta name="color-scheme" content="dark light" />
     <meta name="theme-color" content="#0a0e12" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
@@ -135,6 +141,10 @@ const siteLd = {
         namespace, so internal links keep their view transition — see the
         header comment in public/js/interactions.js. */}
     <script is:inline defer src="/js/interactions.js"></script>
+    {/* Theme before first paint; motion after. Static files: the CSP allows
+        only same-origin scripts. */}
+    <script is:inline src="/js/theme.js"></script>
+    <script is:inline defer src="/js/motion.js"></script>
     <slot name="head" />
   </head>
   <body class="min-h-screen flex flex-col">
@@ -143,13 +153,22 @@ const siteLd = {
         <slot />
       ) : (
         <>
+          {/* Backdrop: a field of character cells with a few block cursors
+              running its rows and columns like traffic on a wire, and a rack
+              rail down each edge of a wide screen. Decoration only. */}
+          <div class="backdrop" aria-hidden="true">
+            <span class="cells"></span>
+            <span class="wire"><i></i><i></i><i></i></span>
+            <span class="rail rail-left"><i></i><i></i><i></i></span>
+            <span class="rail rail-right"><i></i><i></i><i></i></span>
+          </div>
           <a href="#main-content" class="skip-link" data-track="skip-link">Skip to content</a>
           <Nav />
           <main id="main-content" tabindex="-1" class="flex-1">
             <slot />
           </main>
           <Footer />
-        <SiteResponse />
+          <SiteResponse />
         </>
       )
     }

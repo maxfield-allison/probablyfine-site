@@ -11,7 +11,7 @@ const { post } = Astro.props;
 <Layout title={`${post.data.title} · ProbablyFine`} description={post.data.caption}
   ogImage={post.data.image?.src} ogWidth={post.data.image?.width} ogHeight={post.data.image?.height} ogAlt={post.data.image?.alt} ogType="article">
   <section class="max-w-[var(--container-shell)] mx-auto px-6 py-12">
-    <a href="/social">← Social</a>
+    <a href="/social">← All shorter posts</a>
     <SocialPost post={post} standalone />
   </section>
 </Layout>

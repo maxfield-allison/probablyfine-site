@@ -12,11 +12,11 @@ const escape = (text) =>
     .replaceAll('>', '&gt;')
     .replaceAll('"', '&quot;');
 const output = [
-  '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Chronochasm · Plain record</title><link rel="stylesheet" href="/chronochasm/record.css"></head><body><main><a href="/chronochasm">← Chronochasm</a><h1>The selected record</h1><p>A plain reading companion to the selected record.</p>',
+  '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Chronochasm: the record · ProbablyFine</title><link rel="stylesheet" href="/chronochasm/record.css"></head><body><main><a href="/chronochasm">← Open the timeline</a><h1>Chronochasm: the record</h1><p>The same dated moments and source passages, laid out for ordinary reading. Follow the sequence or use the section links to find a moment. The interactive timeline remains available if you\'d rather explore the relationships on a canvas.</p>',
 ];
 for (const moment of data.moments) {
   output.push(
-    `<article id="${escape(moment.id)}"><p class="eyebrow">${escape(moment.date)}</p><h2>${escape(moment.title)}</h2><p>${escape(moment.deck)}</p>`,
+    `<article id="${escape(moment.id)}"><p class="eyebrow">${escape(moment.date)}</p><h2><a href="#${escape(moment.id)}">${escape(moment.title)}</a></h2><p>${escape(moment.deck)}</p>`,
   );
   for (const paragraph of moment.paragraphs)
     output.push(`<p>${escape(paragraph)}</p>`);

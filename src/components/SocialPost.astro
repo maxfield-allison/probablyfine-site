@@ -18,7 +18,7 @@ const { title, date, caption, image, tags, processNote } = post.data;
   <div class="actions">
     <a href={`/social/${post.id}`} data-track="social-permalink">Permalink</a>
     {image && <a href={image.src} download data-umami-event="social-image-download">Download image</a>}
-    <a href="/blog" data-track="social-to-blog">Longer reads →</a>
+    <a href="/blog" data-track="social-to-blog">{standalone ? 'All writing →' : 'Longer reads →'}</a>
   </div>
   <details><summary>Process note</summary><p>{processNote}</p></details>
 </article>

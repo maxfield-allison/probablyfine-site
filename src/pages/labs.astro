@@ -3,12 +3,33 @@ import Layout from '../layouts/Layout.astro';
 import Topology from '../components/Topology.astro';
 import ScrollTable from '../components/ScrollTable.astro';
 import rack from '../content/posts/img/2025-basement-rack.jpg';
+import { Image } from 'astro:assets';
+import whitebox from '../content/posts/img/2017-whitebox.jpg';
+import x399 from '../content/posts/img/2019-x399-server.jpg';
+import threadripper from '../content/posts/img/2020-threadripper-cpu.jpg';
+import driveCage from '../content/posts/img/2020-drive-cage.jpg';
+import firstRack from '../content/posts/img/2021-first-rack.jpg';
 import { talosNodes, argoApplications, cephRawTiB, proxmoxNodes, gpus, clusterTotals } from '../data/facts';
+
+// The lab's history in photographs, oldest first. Each image and its alt text
+// come from the post that tells that part of the story; the year is from the
+// photograph's file name.
+const history = [
+  { year: '2017', img: whitebox, post: '/blog/how-the-lab-got-here', postTitle: 'How the lab got here', alt: 'An open desktop PC case on a hardwood floor with a box fan strapped to the side blowing onto the graphics card' },
+  { year: '2019', img: x399, post: '/blog/how-the-lab-got-here', postTitle: 'How the lab got here', alt: 'The inside of an open rackmount server chassis with an ASRock X399 board, a large Noctua cooler, and red SATA cables running to drive bays' },
+  { year: '2020', img: threadripper, post: '/blog/a-tour-of-the-rack', postTitle: 'A tour of the rack', alt: 'An AMD Ryzen Threadripper CPU seated in an ASRock X399 motherboard socket, next to red memory sticks and a Noctua cooler' },
+  { year: '2020', img: driveCage, post: '/blog/a-tour-of-the-rack', postTitle: 'A tour of the rack', alt: 'The inside of an open storage chassis showing a row of drive bays and a dense tangle of red SATA cables' },
+  { year: '2021', img: firstRack, post: '/blog/how-the-lab-got-here', postTitle: 'How the lab got here', alt: 'A black wire shelving unit holding an HP small-form-factor PC, a rackmount chassis, a printer, and a tangle of blue network cables' },
+  { year: '2025', img: rack, post: '/blog/a-tour-of-the-rack', postTitle: 'A tour of the rack', alt: 'A two-post open server rack in a basement holding three stacked HP small-form-factor PCs, rackmount chassis and patch cables, with a box fan beside it and a concrete block wall behind' },
+];
 
 // A living tour of the hardware. Specs are captured periodically and drift over
 // time. Network addressing, VLAN IDs, and subnets are deliberately left out.
 // The figures themselves live in src/data/facts.ts with the date each was checked.
-const captured = 'September 2026';
+const checkedDate = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeZone: 'UTC' });
+const captured = new Intl.DateTimeFormat('en-US', {
+  month: 'long', year: 'numeric', timeZone: 'UTC',
+}).format(new Date(proxmoxNodes.verified));
 
 const nodes = proxmoxNodes.value.map((n) => ({
   name: n.name,
@@ -23,7 +44,7 @@ const gpuRows = gpus.value.map((g) => ({
   card: g.card,
   arch: g.arch,
   host: g.host,
-  target: `K8s GPU worker (time-sliced, ${g.slots} slots)`,
+  target: `K8s GPU worker (${g.slots} advertised GPU ${g.slots === 1 ? 'resource' : 'resources'})`,
 }));
 
 const pis = [
@@ -33,19 +54,19 @@ const pis = [
 ];
 
 const power = [
-  { node: 'pve-00', chassis: 'Rosewill RSV-L4412 4U (12 hot-swap bays)', psu: 'EVGA SuperNOVA 1600 P2 (Platinum)' },
-  { node: 'pve-01', chassis: 'Corsair Carbide 330R mid-tower', psu: 'EVGA SuperNOVA 850 T2 (Titanium)' },
-  { node: 'pve-02/03/04', chassis: 'HP EliteDesk 800 G3 SFF (stock)', psu: 'HP stock SFF' },
+  { node: 'Node 00', chassis: 'Rosewill RSV-L4412 4U (12 hot-swap bays)', psu: 'EVGA SuperNOVA 1600 P2 (Platinum)' },
+  { node: 'Node 01', chassis: 'Corsair Carbide 330R mid-tower', psu: 'EVGA SuperNOVA 850 T2 (Titanium)' },
+  { node: 'Nodes 02–04', chassis: 'HP EliteDesk 800 G3 SFF (stock)', psu: 'HP stock SFF' },
 ];
 
 // Aggregate scale, the numbers that make the point without a spec dump.
-const stats: { value: string; unit?: string; label: string }[] = [
-  { value: String(talosNodes.value), label: 'Talos K8s nodes' },
-  { value: String(argoApplications.value), label: 'applications, GitOps' },
-  { value: `~${cephRawTiB.value}`, unit: 'TiB', label: 'Ceph raw' },
-  { value: String(clusterTotals.gpus), label: 'GPU generations' },
-  { value: `${clusterTotals.cores}C/${clusterTotals.threads}T`, label: 'cluster CPU' },
-  { value: String(clusterTotals.ramGB), unit: 'GB', label: 'cluster RAM' },
+const stats: { value: string; unit?: string; label: string; checked: string }[] = [
+  { value: String(talosNodes.value), label: 'Talos Kubernetes nodes', checked: talosNodes.verified },
+  { value: String(argoApplications.value), label: 'Argo CD applications', checked: argoApplications.verified },
+  { value: `~${cephRawTiB.value}`, unit: 'TiB', label: 'Ceph raw capacity', checked: cephRawTiB.verified },
+  { value: String(clusterTotals.gpus), label: 'GPU generations', checked: gpus.verified },
+  { value: `${clusterTotals.cores}C/${clusterTotals.threads}T`, label: 'cluster CPU', checked: proxmoxNodes.verified },
+  { value: String(clusterTotals.ramGB), unit: 'GB', label: 'cluster RAM', checked: proxmoxNodes.verified },
 ];
 
 // The software that actually earns its keep. Grouped, not exhaustive, and it
@@ -54,7 +75,7 @@ const services = [
   {
     group: 'media',
     blurb: 'The reason any of this started.',
-    items: 'Plex, the full *arr automation stack, request management, and download clients pinned behind a VPN.',
+    items: 'Plex and the automation that keeps the library organised.',
   },
   {
     group: 'home',
@@ -74,25 +95,21 @@ const services = [
 ];
 ---
 
-<Layout title="Labs · ProbablyFine" description="A living tour of the hardware behind the homelab: a five-node Proxmox cluster, Ceph storage, a 10GbE fabric, three GPU generations, and a fleet of Raspberry Pis.">
+<Layout title="This is what the hobby turned into. · ProbablyFine" description="A dated view of Maxfield Allison's home lab: Proxmox, Talos Kubernetes, Ceph, four GPU generations and the relationships between application and recovery tools." ogImage="/og/labs.png" ogAlt="The lab. A hobby with dependencies">
   {/* Hero: the claim on the left, the evidence on the right. The rack photo
       belongs above the fold because this page's whole job is making "I actually
       run this" undeniable, and a picture of the thing does that faster than any
       amount of prose about it. */}
-  <section class="max-w-[var(--container-shell)] mx-auto px-6 pt-16 pb-8">
+  <section class="wide pt-16 pb-8">
     <div class="grid gap-8 md:gap-10 md:grid-cols-[1.15fr_1fr] items-start">
       <div>
-        <p class="font-mono text-sm text-[var(--color-accent)] m-0">$ lscpu --lab</p>
-        <h1 class="text-[2.125rem] font-bold mt-3.5 mb-0 tracking-[-0.015em]">The lab</h1>
-        <p class="text-[var(--color-ink-dim)] mt-4 mb-0 leading-[1.65] text-pretty">
-          This is the hardware the blog keeps talking about. Five Proxmox nodes, a Ceph pool
-          measured in hundreds of terabytes, a 10GbE fabric with jumbo frames, three different
-          NVIDIA generations, and a small fleet of Raspberry Pis doing the jobs that should never
-          share a failure domain with everything else. It's over-built on purpose. That's the
-          whole point.
+        <p class="prompt">$ lscpu --lab</p>
+        <h1 class="display">This is what the hobby turned into.</h1>
+        <p class="lead text-pretty">
+          I like running the systems as much as building something on them. The lab gives me somewhere to try a design, live with it and find out which assumptions need work. This page is a dated account of the machines and their relationships, rather than a promise that every service is healthy right now.
         </p>
         <p class="font-mono text-xs text-[var(--color-ink-dim)] mt-4 mb-0">
-          captured {captured} · addressing and VLAN details left out on purpose
+          Cluster and GPU figures checked {captured} · addressing and VLAN details left out on purpose
         </p>
       </div>
 
@@ -104,7 +121,7 @@ const services = [
           alt="The homelab rack in a basement corner: a 4U EPYC node, three small form-factor machines, and a switch"
           loading="eager"
           decoding="async"
-          class="w-full h-auto border border-[var(--color-line)] rounded-md block"
+          class="lab-hero-photo w-full h-auto border border-[var(--color-line)] rounded-md block"
         />
         <figcaption class="flex gap-2.5 mt-2.5 font-mono text-[11px] text-[var(--color-ink-dim)] leading-[1.6]">
           <span class="text-[var(--color-accent)] shrink-0">fig 01</span>
@@ -122,39 +139,48 @@ const services = [
       cell starts a row changes with the column count at each breakpoint. Every
       cell carries a left rule; the first in each row drops it, and rows after
       the first gain a top rule. */}
-  <section class="max-w-[var(--container-shell)] mx-auto px-6 mt-4">
-    <div class="reveal grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 border-t border-b border-[var(--color-line)]">
+  <section class="wide mt-4">
+    <div class="readouts readouts-6" data-print>
       {
-        stats.map((s, i) => (
-          <div
-            class="py-5 px-4 border-[var(--color-line)] border-l [&:nth-child(2n+1)]:border-l-0 [&:nth-child(n+3)]:border-t sm:[&:nth-child(2n+1)]:border-l sm:[&:nth-child(3n+1)]:border-l-0 sm:[&:nth-child(n+3)]:border-t-0 sm:[&:nth-child(n+4)]:border-t lg:[&:nth-child(3n+1)]:border-l lg:[&:nth-child(6n+1)]:border-l-0 lg:[&:nth-child(n+4)]:border-t-0"
-          >
-            <div class="font-mono text-2xl text-[var(--color-accent)] leading-none">
-              {s.value}
-              {s.unit && <span class="text-sm">{' '}{s.unit}</span>}
-            </div>
-            <div class="font-mono text-[11px] text-[var(--color-ink-dim)] mt-1.5 leading-snug">{s.label}</div>
+        stats.map((s) => (
+          <div class="readout" data-line>
+            <div class="readout-value">{s.value}{s.unit && <small> {s.unit}</small>}</div>
+            <div class="readout-label">{s.label}</div>
+            <time class="metric-date" datetime={s.checked}>{checkedDate.format(new Date(s.checked))}</time>
           </div>
         ))
       }
     </div>
   </section>
 
+  <!-- History: the photographs, oldest first, in a strip a reader can scroll sideways. -->
+  <section class="wide py-8" aria-labelledby="history-title">
+    <h2 id="history-title" class="hash"># Earlier views of the lab</h2>
+    <p class="lead">These photographs belong to their own dates. They show earlier arrangements, rather than the current inventory below.</p>
+    <ol class="history">
+      {history.map((h) => (
+        <li class="history-item">
+          <figure>
+            <Image src={h.img} width={640} alt={h.alt} loading="eager" class="history-photo" />
+            <figcaption><span class="history-year">{h.year}</span> <a class="tag" href={h.post}>{h.postTitle}</a></figcaption>
+          </figure>
+        </li>
+      ))}
+    </ol>
+  </section>
+
   <!-- Topology -->
-  <section class="reveal max-w-[var(--container-shell)] mx-auto px-6 py-8">
-    <h2 class="font-mono text-sm text-[var(--color-accent)]"># how it fits together</h2>
+  <section class="reveal wide py-8">
+    <h2 class="hash"># How the pieces depend on each other</h2>
     <p class="text-[var(--color-ink-dim)] text-sm mt-3 max-w-2xl leading-relaxed">
-      One diagram for the whole shape of it. Traffic comes in from the top, through the edge
-      and the firewall, across the 10GbE core, and down onto the compute and storage that
-      run the workloads. The Pi fleet hangs off to the side on purpose, so home
-      automation keeps working when the cluster is down for maintenance.
+      Proxmox and shared Ceph storage support both the application cluster and separately placed services. GitLab and dedicated databases sit outside Kubernetes so they don't need it to start. They still share underlying compute and storage, so that placement doesn't remove every common failure.
     </p>
     <Topology />
   </section>
 
   <!-- Cluster -->
-  <section class="reveal max-w-[var(--container-shell)] mx-auto px-6 py-8">
-    <h2 class="font-mono text-sm text-[var(--color-accent)]"># the cluster</h2>
+  <section class="reveal wide py-8">
+    <h2 class="hash"># Compute underneath the cluster</h2>
     <ScrollTable label="Cluster nodes table">
       <table class="w-full text-sm">
         <thead class="font-mono text-xs text-[var(--color-ink-dim)] border-b border-[var(--color-line)]">
@@ -191,22 +217,15 @@ const services = [
       </table>
     </ScrollTable>
     <p class="text-[var(--color-ink-dim)] text-sm mt-4 leading-relaxed">
-      Two tiers on purpose. pve-00 and pve-01 are the heavy compute and GPU hosts, both on
-      ECC memory, with discrete NVIDIA cards passed through to Kubernetes workers. The three
-      HP small-form-factor boxes are consumer hardware doing honest work as quorum and Ceph
-      OSD hosts. Not everything needs to be a server to be useful.
+      Six Proxmox nodes provide the virtualization foundation. Ten Talos nodes form the Kubernetes cluster, including three control-plane nodes. The figures here describe the December inventory; older photographs and earlier migration accounts may show a different arrangement.
     </p>
   </section>
 
   <!-- GPUs -->
-  <section class="reveal max-w-[var(--container-shell)] mx-auto px-6 py-8">
-    <h2 class="font-mono text-sm text-[var(--color-accent)]"># three GPU generations</h2>
+  <section class="reveal wide py-8">
+    <h2 class="hash"># Four cards, different useful jobs</h2>
     <p class="text-[var(--color-ink-dim)] text-sm mt-3 max-w-2xl leading-relaxed">
-      Three NVIDIA architectures, each passed straight through to a Talos Kubernetes worker.
-      All three are time-sliced, so several workloads share a card instead of one pinning it.
-      I looked at NVIDIA's MPS first and turned it down: it sets exclusive compute mode, which
-      blocks the NVENC and NVDEC engines the transcoding and camera detection depend on.
-      Transcode, local inference, and the occasional experiment all land here.
+      The cards span four NVIDIA generations. Sharing uses DEFAULT-mode time-slicing. I rejected MPS because its exclusive behavior blocked NVENC/NVDEC media functions I needed. Advertised sharing slots aren't a count of physical cards.
     </p>
     <ScrollTable label="GPUs table">
       <table class="w-full text-sm">
@@ -235,29 +254,18 @@ const services = [
   </section>
 
   <!-- Storage -->
-  <section class="reveal max-w-[var(--container-shell)] mx-auto px-6 py-8">
-    <h2 class="font-mono text-sm text-[var(--color-accent)]"># storage</h2>
+  <section class="reveal wide py-8">
+    <h2 class="hash"># Shared storage is still shared risk</h2>
     <p class="text-[var(--color-ink-dim)] text-sm mt-3 max-w-2xl leading-relaxed">
-      Everything sits on Ceph, on the order of {cephRawTiB.value} TiB raw spread across every node. Spinning
-      disks make up the bulk pool, and NVMe backs the fast pool, the metadata, and local VM
-      storage. The big NVMe counts hang off ASUS Hyper M.2
-      carrier cards using PCIe bifurcation. This is the layer that taught me the most, mostly
-      the hard way, which is a story the blog gets into. Backups run to a dedicated Proxmox
-      Backup Server, because "I have backups" and "I have tested restores" are not the same
-      sentence.
+      Ceph supplies shared storage beneath the environment. The {checkedDate.format(new Date(cephRawTiB.verified))} observation rounded raw capacity to {cephRawTiB.value} TiB. Configuration history doesn't replace data backups or demonstrate that an application can be restored.
     </p>
   </section>
 
   <!-- Network -->
-  <section class="reveal max-w-[var(--container-shell)] mx-auto px-6 py-8">
-    <h2 class="font-mono text-sm text-[var(--color-accent)]"># the fabric</h2>
+  <section class="reveal wide py-8">
+    <h2 class="hash"># Get the request to the right place</h2>
     <p class="text-[var(--color-ink-dim)] text-sm mt-3 max-w-2xl leading-relaxed">
-      A Brocade ICX6610 sits at the core, with 10GbE SFP+ uplinks to every node and jumbo
-      frames end to end. Each node runs a two-bridge, VLAN-aware layout over two 10GbE links:
-      one trunk carries tenant and VM traffic, the other isolates the latency-sensitive
-      storage and cluster replication on its own physical port. That split is what lets a
-      firewall VM live-migrate between nodes without dropping a packet. Routing between the
-      dozen or so segments is handled by a high-availability OPNsense pair with CARP failover.
+      Cilium handles Kubernetes networking and BGP service advertisement. Traefik handles ingress. Technitium provides internal DNS and Cloudflare public DNS. dnsweaver grew from keeping those DNS views aligned with services.
     </p>
     <p class="text-[var(--color-ink-dim)] text-sm mt-4 max-w-2xl leading-relaxed">
       The per-node 10GbE cards are a museum of whatever was good and cheap at the time: Intel
@@ -265,16 +273,14 @@ const services = [
       switching and wireless are UniFi, and an APC UPS with a network card keeps the rack
       alive long enough to shut down cleanly.
     </p>
+    <p class="text-sm mt-3"><a href="https://maxfieldallison.com/projects/dnsweaver">Read about dnsweaver</a></p>
   </section>
 
   <!-- Pi fleet -->
-  <section class="reveal max-w-[var(--container-shell)] mx-auto px-6 py-8">
-    <h2 class="font-mono text-sm text-[var(--color-accent)]"># the pi fleet</h2>
+  <section class="reveal wide py-8">
+    <h2 class="hash"># The smaller machines</h2>
     <p class="text-[var(--color-ink-dim)] text-sm mt-3 max-w-2xl leading-relaxed">
-      A handful of Raspberry Pis run the things that should keep working even when the cluster
-      is down for maintenance, mainly home automation and out-of-band tooling. They are named
-      after Culture ships, which felt appropriate for machines whose entire job is to be
-      quietly competent.
+      The large hosts aren't the whole lab. These entries keep the smaller computers visible alongside the rest of the inventory, with the model and role recorded for each one.
     </p>
     <ScrollTable label="Pi fleet table">
       <table class="w-full text-sm">
@@ -307,11 +313,10 @@ const services = [
   </section>
 
   <!-- What it runs -->
-  <section class="reveal max-w-[var(--container-shell)] mx-auto px-6 py-8">
-    <h2 class="font-mono text-sm text-[var(--color-accent)]"># what it runs</h2>
+  <section class="reveal wide py-8">
+    <h2 class="hash"># What runs on it</h2>
     <p class="text-[var(--color-ink-dim)] text-sm mt-3 max-w-2xl leading-relaxed">
-      The hardware is only half the story. Here's what runs on it, grouped and
-      not exhaustive. It drifts as I add and retire things.
+      The service list covers several kinds of work. Provisioning and host configuration have different tools from application deployment, and the data layer sits outside Kubernetes. These groups explain those roles.
     </p>
     <div class="mt-4 space-y-4">
       {
@@ -324,11 +329,19 @@ const services = [
         ))
       }
     </div>
+    <ul class="leading-relaxed">
+      <li>OpenTofu provisions virtual machines and LXC containers. Ansible configures hosts and services.</li>
+      <li>Argo CD applies Kubernetes configuration from git, with Cilium networking and Traefik ingress.</li>
+      <li>Patroni-managed PostgreSQL, MariaDB and Valkey form the dedicated data layer outside the application cluster.</li>
+      <li>Prometheus, Grafana and Alertmanager provide metrics, views and alerts for investigating behavior.</li>
+      <li>Infisical and External Secrets provide runtime credential delivery.</li>
+      <li>Linux runners support x86-64 jobs. The Windows runner stays on. The macOS runner is currently powered off.</li>
+    </ul>
   </section>
 
   <!-- Power -->
-  <section class="max-w-[var(--container-shell)] mx-auto px-6 py-8 pb-16">
-    <h2 class="font-mono text-sm text-[var(--color-accent)]"># chassis and power</h2>
+  <section class="wide py-8 pb-16">
+    <h2 class="hash"># Hardware has a physical side</h2>
     <ScrollTable label="Chassis and power table">
       <table class="w-full text-sm">
         <thead class="font-mono text-xs text-[var(--color-ink-dim)] border-b border-[var(--color-line)]">
@@ -352,9 +365,16 @@ const services = [
       </table>
     </ScrollTable>
     <p class="text-[var(--color-ink-dim)] text-sm mt-6 leading-relaxed">
-      Want the story behind all this instead of the spec sheet? The{' '}
-      <a href="/blog">blog</a>{' '}
-      has the how-it-got-here and the incidents that shaped it.
+      The chassis and power records belong with the software view. These fields describe the recorded equipment and measurements, with dates attached; a machine count alone doesn't establish consumption, noise or the room it needs.
     </p>
   </section>
 </Layout>
+
+<style>
+  .metric-date {
+    color: var(--color-ink-dim);
+    font: 400 0.75rem var(--font-mono);
+    display: block;
+    padding-top: 0.4rem;
+  }
+</style>
