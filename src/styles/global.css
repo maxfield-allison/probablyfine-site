@@ -1138,3 +1138,47 @@ a.tag:hover { border-color: var(--color-accent); color: var(--color-accent); }
 }
 .path-photo { width: 100%; height: auto; aspect-ratio: 16 / 7; object-fit: cover; object-position: 50% 42%; border: 1px solid var(--color-line); border-radius: 2px; filter: saturate(.8) contrast(1.05); }
 .response-still .led { animation: none !important; }
+
+/* ---------------------------------------------------------------------------
+   Command palette
+
+   /js/palette.js builds the dialog and the trigger button reveals itself; this
+   is only the look. The panel is a terminal window like .term: square corners,
+   a mono title bar that says what it is for, then the rows. The active row is
+   marked by the page colour and an accent bar, so it reads without colour.
+   --------------------------------------------------------------------------- */
+.palette-trigger { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border: 1px solid var(--color-line); border-radius: 3px; background: var(--color-surface); color: var(--color-ink-dim); font: 400 13px/1 var(--font-mono); cursor: pointer; transition: border-color .15s, color .15s; }
+.palette-trigger[hidden] { display: none; }
+.palette-trigger:hover { border-color: var(--color-accent); color: var(--color-ink); }
+.palette-kbd { padding: 3px 6px; border: 1px solid var(--color-line); border-radius: 3px; background: var(--color-base); font: 400 12px/1 var(--font-mono); color: var(--color-ink-dim); }
+@media (max-width: 40rem), (pointer: coarse) { .palette-kbd { display: none; } }
+
+.palette { width: min(640px, calc(100vw - 32px)); max-width: none; max-height: none; margin: min(14vh, 140px) auto auto; padding: 0; border: 0; background: transparent; color: var(--color-ink); overflow: visible; }
+.palette::backdrop { background: color-mix(in srgb, var(--color-base) 72%, transparent); backdrop-filter: blur(5px); }
+.palette-panel { display: flex; flex-direction: column; max-height: min(560px, calc(100dvh - 2 * min(14vh, 140px))); border: 1px solid var(--color-line); border-radius: 4px; background: var(--color-surface); overflow: hidden; }
+.palette-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 8px 4px 16px; border-bottom: 1px solid var(--color-line); font: 400 12px var(--font-mono); color: var(--color-accent); }
+.palette-close { min-height: 36px; padding: 0 10px; border: 1px solid transparent; border-radius: 3px; background: transparent; color: var(--color-ink-dim); font: 400 12px var(--font-mono); cursor: pointer; transition: border-color .15s, color .15s; }
+.palette-close:hover { border-color: var(--color-line); color: var(--color-ink); }
+.palette-input { width: 100%; min-height: 52px; padding: 12px 16px; border: 0; border-bottom: 1px solid var(--color-line); border-radius: 0; background: var(--color-surface); color: var(--color-ink); font: 400 16px var(--font-mono); }
+.palette-input::placeholder { color: var(--color-ink-dim); }
+.palette-input:focus-visible { outline-offset: -3px; border-radius: 0; }
+.palette-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 6px; }
+.palette-list[hidden], .palette-empty[hidden] { display: none; }
+.palette-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 44px; padding: 8px 12px; border-radius: 3px; color: var(--color-ink); font: 500 15px/1.35 var(--font-sans); text-decoration: none !important; cursor: pointer; }
+.palette-row[aria-selected='true'] { background: var(--color-base); box-shadow: inset 3px 0 0 var(--color-accent); }
+.palette-title { min-width: 0; overflow-wrap: anywhere; }
+.palette-hit { background: none; color: inherit; font-weight: 750; text-decoration: underline; text-decoration-color: var(--color-accent); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.palette-kind { flex: none; font: 400 12px var(--font-mono); color: var(--color-ink-dim); }
+.palette-empty { margin: 0; padding: 20px 16px; color: var(--color-ink-dim); font: 400 14px/1.5 var(--font-mono); }
+.palette-foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 40px; padding: 8px 16px; border-top: 1px solid var(--color-line); font: 400 12px var(--font-mono); color: var(--color-ink-dim); }
+.palette-foot p { margin: 0; }
+@media (max-width: 40rem), (pointer: coarse) { .palette-keys { display: none; } }
+@media (max-width: 40rem) { .palette { margin-top: 12px; width: calc(100vw - 24px); } .palette-panel { max-height: calc(100dvh - 24px); } }
+@media (prefers-reduced-motion: no-preference) {
+  .palette[open] .palette-panel { animation: palette-in .14s ease-out; }
+  .palette[open]::backdrop { animation: palette-fade .14s ease-out; }
+}
+@keyframes palette-in { from { opacity: 0; transform: translateY(-6px); } }
+@keyframes palette-fade { from { opacity: 0; } }
+@media (forced-colors: active) { .palette-row[aria-selected='true'] { outline: 2px solid Highlight; } }
+@media print { .palette, .palette-trigger { display: none !important; } }

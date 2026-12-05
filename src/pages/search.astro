@@ -146,6 +146,20 @@ import Layout from '../layouts/Layout.astro';
     status.textContent = n === 1 ? `1 post matches "${q}"` : `${n} posts match "${q}"`;
   }
 
+  // The command palette hands a query over through sessionStorage. It is read
+  // once and removed, so what someone typed never reaches a URL (see the notes
+  // at the top of this file). It is searched once the index is ready.
+  try {
+    const handed = sessionStorage.getItem('palette-query');
+    if (handed) {
+      sessionStorage.removeItem('palette-query');
+      input.value = handed.slice(0, 200);
+      echo.textContent = input.value.trim();
+    }
+  } catch {
+    // Storage blocked: the page opens empty.
+  }
+
   input.addEventListener('input', run);
 
   (async () => {

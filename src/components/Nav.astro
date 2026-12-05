@@ -89,6 +89,21 @@ const track = (l: NavLink) =>
       ))}
     </div>
 
+    {/* Command palette. Hidden until /js/palette.js reveals it, so a page
+        without script shows no control that cannot work. */}
+    <button
+      type="button"
+      class="palette-trigger ml-auto sm:ml-0 mr-4 sm:mr-0"
+      data-palette-open
+      hidden
+      aria-haspopup="dialog"
+      aria-keyshortcuts="Control+K Meta+K"
+      aria-label="Jump to a page or action"
+    >
+      <span>Jump to</span>
+      <kbd class="palette-kbd" data-palette-hint>Ctrl K</kbd>
+    </button>
+
     {/* Phone: no-JS disclosure menu with every page, grouped. ClientRouter
         re-renders the header on navigation, so it resets to closed. */}
     <details class="sm:hidden relative open:[&_.chev]:rotate-180">

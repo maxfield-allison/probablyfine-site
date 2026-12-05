@@ -27,6 +27,7 @@
     "photo:import": "node scripts/photo-import.mjs",
     "check": "astro check",
     "check:headers": "node scripts/shared/headers.mjs --check",
+    "check:palette": "node scripts/check-palette.mjs",
     "check:ai-notes": "node scripts/check-ai-notes.mjs",
     "check:tracking": "node scripts/check-tracking.mjs",
     "check:responsive": "node scripts/responsive-smoke.mjs",

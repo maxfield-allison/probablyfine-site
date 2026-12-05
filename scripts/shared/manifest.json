@@ -50,6 +50,8 @@
     { "path": "public/js/served-from.js", "mode": "verbatim" },
     { "path": "public/served.json", "mode": "verbatim" },
     { "path": "scripts/check-response.mjs", "mode": "verbatim" },
+    { "path": "public/js/palette.js", "mode": "verbatim" },
+    { "path": "scripts/check-palette.mjs", "mode": "verbatim" },
 
     { "path": "src/components/films/film.css", "mode": "verbatim" },
     { "path": "src/components/films/VacancydFilm.astro", "mode": "verbatim" },

@@ -27,6 +27,16 @@ policy.
 
 `public/js/response-effect.js`, `reading-places.js` and `site-response.js` share the finite-motion lifecycle, explicit browser bookmarks and Astro navigation cleanup. Their markup and CSS remain per-site. Chronochasm builds on the same finite-response controller with its own published relationships and optional path storage. Neither reading bookmarks nor path state add an analytics event.
 
+## Command palette
+
+`public/js/palette.js` is the keyboard palette (Ctrl+K, Cmd+K or `/`). It is
+shared verbatim; each site supplies its own list through `src/pages/palette.json.ts`
+(the page list, the link to the other site, and whether a search page exists) and
+its own look through `.palette*` rules in `src/styles/global.css`. The trigger
+button lives in each site's `Nav.astro` and stays hidden until the script reveals
+it. `scripts/check-palette.mjs` drives it in a browser against `astro preview`
+(`pnpm check:palette`, with `CHROMIUM_PATH` and `SITE_ORIGIN` set).
+
 ## Security headers
 
 Each site defines its headers once, in `security-policy.mjs` at the repository
