@@ -145,6 +145,8 @@ const siteLd = {
         only same-origin scripts. */}
     <script is:inline src="/js/theme.js"></script>
     <script is:inline defer src="/js/motion.js"></script>
+    {/* Fills the footer's "served from" line; same-origin, so no CSP change. */}
+    <script is:inline defer src="/js/served-from.js"></script>
     <slot name="head" />
   </head>
   <body class="min-h-screen flex flex-col">

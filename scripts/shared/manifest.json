@@ -47,6 +47,8 @@
     { "path": "public/js/response-effect.js", "mode": "verbatim" },
     { "path": "public/js/reading-places.js", "mode": "verbatim" },
     { "path": "public/js/site-response.js", "mode": "verbatim" },
+    { "path": "public/js/served-from.js", "mode": "verbatim" },
+    { "path": "public/served.json", "mode": "verbatim" },
     { "path": "scripts/check-response.mjs", "mode": "verbatim" },
 
     { "path": "src/components/films/film.css", "mode": "verbatim" },

@@ -49,6 +49,17 @@ pnpm check:headers    # what the build runs; exits 1 if they are stale
 The build runs the check in both repositories, so it needs nothing outside
 the repository being built.
 
+## Which copy served the page
+
+Each site's footer carries a line saying whether the homelab origin or the
+Cloudflare Pages copy served the page. `public/js/served-from.js` fetches
+`/served.json` and fills the footer's `[data-served-from]` element; it shows
+nothing when the request fails. The two copies answer differently on purpose:
+the nginx template returns `{"from":"homelab"}` from an exact-match location
+(no `add_header` there, so it inherits the security headers, and the cache map
+makes it `no-store`), and Pages serves `public/served.json`, `{"from":"pages"}`,
+with the `no-store` rule that `headers.mjs` writes into `public/_headers`.
+
 ## Syncing and checking
 
 From a probablyfine-site checkout:

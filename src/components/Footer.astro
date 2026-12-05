@@ -6,14 +6,6 @@
 // Edit both together.
 import Icon from './Icon.astro';
 const year = new Date().getFullYear();
-
-// Set to "pages" by the Cloudflare Pages job in .github/workflows/deploy.yml.
-// The container build leaves it unset and gets the default, so the two
-// artifacts are distinguishable without either one having to detect anything
-// at runtime. Any unexpected value is treated as the normal case rather than
-// the alarming one: a typo in a workflow should not put a degraded banner on
-// every page.
-const isFailover = import.meta.env.PUBLIC_ORIGIN === 'pages';
 ---
 
 <footer class="border-t border-[var(--color-line)] mt-24">
@@ -55,37 +47,18 @@ const isFailover = import.meta.env.PUBLIC_ORIGIN === 'pages';
       <span class="text-[var(--color-accent)]">probablyfine.dev</span>
       <span class="text-[var(--color-ink-dim)]">. Two sites, one person.</span>
     </p>
-    {/* Which build produced this page.
+    {/* Which copy served this page, filled in by /js/served-from.js from
+        /served.json. Hidden until it has an answer, so with scripts off, or
+        when the request fails, the footer shows no line at all. The reply
+        comes from whichever copy served the page: nginx on the homelab says
+        so, and the Cloudflare Pages copy ships a file that says "pages".
 
-        The container image and the Cloudflare Pages mirror are built by two
-        separate jobs, so the Pages job can stamp PUBLIC_ORIGIN=pages and the
-        container build gets the default. That makes this the rare status
-        indicator that is true by construction rather than asserted: no fetch,
-        no client JS, just a string decided at build time.
-
-        Read it precisely. It reports which build is answering, not the health
-        of the cluster — Cloudflare can still serve cached HTML from the k8s
-        origin while k8s is down, and that page would say k8s. The label says
-        "serving" rather than "up" for exactly that reason.
-
-        Amber, not red: the mirror answering is degraded, not broken, and the
-        reader is looking at a working page. It pulses only in that state, so
-        motion here always means something is actually different right now. */}
-    <p class="font-mono text-[11px] text-[var(--color-ink-dim)]">
-      {
-        isFailover ? (
-          <>
-            <span class="origin-dot origin-dot--warn" aria-hidden="true" />
-            <span class="text-[var(--color-warn)]">serving from the Cloudflare Pages mirror</span>
-            <span> · the cluster is not answering</span>
-          </>
-        ) : (
-          <>
-            <span class="origin-dot" aria-hidden="true" />
-            <span>serving from the Kubernetes cluster</span>
-          </>
-        )
-      }
+        Amber, not red, for the backup copy: it is degraded, not broken, and
+        the reader is looking at a working page. The dot pulses only in that
+        state, so motion here always means something is different right now. */}
+    <p class="font-mono text-[11px] text-[var(--color-ink-dim)]" data-served-from hidden>
+      <span class="origin-dot" aria-hidden="true" />
+      <span data-served-text></span>
     </p>
     {/* Privacy has to be reachable from every page, not just linked from the
         comment widget's footer. A commenter should be able to read what gets
@@ -131,7 +104,11 @@ const isFailover = import.meta.env.PUBLIC_ORIGIN === 'pages';
 
   /* Only the degraded state moves. This is a time-based animation rather than
      a scroll-driven one, so the global reduced-motion block does stop it. */
-  .origin-dot--warn {
+  [data-served-from='pages'] {
+    color: var(--color-warn);
+  }
+
+  [data-served-from='pages'] .origin-dot {
     background-color: var(--color-warn);
     animation: origin-pulse 2.4s ease-in-out infinite;
   }

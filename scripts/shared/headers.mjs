@@ -176,6 +176,11 @@ export function renderPagesHeaders(policy) {
     out.push('', ...comment(scope.note, ''), `${scope.path}*`, ...lines);
   }
 
+  // Which copy answered: public/served.json says "pages", and the origin
+  // answers the same path itself (see the template). Never cached, or a
+  // visitor could be told the wrong copy served them.
+  out.push('', '# Which copy served the page. Read by public/js/served-from.js.', '/served.json', '  Cache-Control: no-store');
+
   return out.join('\n') + '\n';
 }
 

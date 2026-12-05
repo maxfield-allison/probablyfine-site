@@ -36,6 +36,8 @@ http {
         ~*\.(css|js|woff2?)$    "public, max-age=31536000, immutable";
         ~*\.(png|jpg|jpeg|gif|svg|ico|webp)$ "public, max-age=604800";
         ~*\.html$               "public, max-age=0, must-revalidate";
+        # An exact string beats every regex above. See /served.json below.
+        /served.json            "no-store";
     }
 
     server {
@@ -61,6 +63,17 @@ http {
         # generator does that; a hand-written location block would not.
 %{serverHeaders}
 %{scopedLocations}
+        # Which copy of the site answered. The Pages mirror serves the file
+        # public/served.json, which says "pages"; this exact match wins here
+        # and says "homelab". The location sets no add_header on purpose, so
+        # it inherits the server-level security headers above, and its
+        # Cache-Control comes from the map as no-store. Adding an add_header
+        # here would drop that inherited set.
+        location = /served.json {
+            default_type application/json;
+            return 200 '{"from":"homelab"}';
+        }
+
         location = /healthz {
             access_log off;
             add_header Content-Type text/plain;
