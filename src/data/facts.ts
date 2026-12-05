@@ -25,8 +25,8 @@ export const talosNodes = fact(10, '2026-12-03', 'Prometheus kube_node_info; rec
 
 /** ArgoCD Application objects. Counts Applications, not workloads or pods. */
 export const argoApplications = fact(
-  53,
-  '2026-09-23',
+  89,
+  '2026-12-05',
   'kubectl get applications.argoproj.io -A --no-headers | wc -l',
 );
 
