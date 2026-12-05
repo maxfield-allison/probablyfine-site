@@ -1,0 +1,76 @@
+---
+// Replies to the post's announcement on Bluesky, below the comments.
+//
+// The data is committed (src/data/bluesky.json, written by
+// scripts/refresh-bluesky.mjs), so the page makes no request to Bluesky at build
+// or in the visitor's browser. Nothing renders unless this slug has an
+// announcement; with no replies, only the link and counts show.
+import data from '../data/bluesky.json';
+import { textParts } from '../lib/bluesky.mjs';
+
+interface Props {
+  slug: string;
+}
+
+const MAX_REPLIES = 20;
+const { slug } = Astro.props;
+const entry = (data.posts as Record<string, any>)[slug];
+const replies = (entry?.replies ?? []).slice(0, MAX_REPLIES);
+const hidden = (entry?.replies?.length ?? 0) - replies.length;
+const handleOf = new Map<string, string>(replies.map((r: any) => [r.url, r.handle]));
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
+const counts = entry
+  ? [
+      entry.likeCount && plural(entry.likeCount, 'like'),
+      entry.repostCount && plural(entry.repostCount, 'repost'),
+      entry.replies.length && plural(entry.replies.length, 'reply').replace('replys', 'replies'),
+    ].filter(Boolean)
+  : [];
+---
+
+{
+  entry && (
+    <section class="max-w-[var(--container-shell)] mx-auto px-6 pb-16" aria-labelledby="bluesky-title">
+      <div class="pt-8 border-t border-[var(--color-line)]">
+        <h2 id="bluesky-title" class="font-mono text-sm text-[var(--color-ink-dim)] mb-4">On Bluesky</h2>
+        <p class="m-0 flex flex-wrap items-baseline gap-x-4 gap-y-1">
+          <a href={entry.url} rel="noopener" data-umami-event="outbound-bluesky">Discuss on Bluesky</a>
+          {counts.length > 0 && <span class="font-mono text-xs text-[var(--color-ink-dim)]">{counts.join(' · ')}</span>}
+        </p>
+        {replies.length > 0 && (
+          <ol class="list-none p-0 mt-6 space-y-5">
+            {replies.map((r: any) => (
+              <li class:list={[r.depth > 1 && 'ml-5 pl-4 border-l border-[var(--color-line)]']}>
+                <p class="m-0 flex flex-wrap items-baseline gap-x-2 text-sm">
+                  <span class="font-semibold text-[var(--color-ink)]">{r.displayName}</span>
+                  <span class="font-mono text-xs text-[var(--color-ink-dim)] break-words min-w-0">@{r.handle}</span>
+                  <a
+                    href={r.url}
+                    rel="nofollow ugc noopener"
+                    aria-label={`Open the reply by ${r.displayName} on Bluesky`}
+                    class="font-mono text-xs text-[var(--color-ink-dim)] hover:text-[var(--color-accent)] no-underline hover:no-underline"
+                  >
+                    <time datetime={r.createdAt}>{r.createdAt.slice(0, 10)}</time>
+                  </a>
+                  {r.parent && handleOf.has(r.parent) && (
+                    <span class="font-mono text-xs text-[var(--color-ink-dim)]">replying to @{handleOf.get(r.parent)}</span>
+                  )}
+                </p>
+                <p class="mt-1 mb-0 leading-[1.6] whitespace-pre-line break-words">
+                  {textParts(r.text, r.links).map((part: any) =>
+                    part.href ? <a href={part.href} rel="nofollow ugc noopener">{part.text}</a> : part.text,
+                  )}
+                </p>
+              </li>
+            ))}
+          </ol>
+        )}
+        {hidden > 0 && (
+          <p class="mt-5 mb-0 text-sm text-[var(--color-ink-dim)]">
+            {plural(hidden, 'more reply').replace('replys', 'replies')} on <a href={entry.url} rel="noopener">Bluesky</a>.
+          </p>
+        )}
+      </div>
+    </section>
+  )
+}

@@ -3,6 +3,7 @@ import { getCollection, render } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
 import ReadTracker from '../../components/ReadTracker.astro';
 import Comments from '../../components/Comments.astro';
+import BlueskyReplies from '../../components/BlueskyReplies.astro';
 import CopyCommands from '../../components/CopyCommands.astro';
 import NullArticle from '../../components/NullArticle.astro';
 import { Code } from 'astro:components';
@@ -257,6 +258,7 @@ import { aiRoleLabel, aiRoleColor } from '../../lib/aiRole';
     )}
   </div>
   <Comments />
+  <BlueskyReplies slug={post.id} />
 
   <ReadTracker event="post-read" key="slug" id={post.id} />
   {/* Reading-note and link signals; emitted with a content hash. */}

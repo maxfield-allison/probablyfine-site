@@ -20,6 +20,7 @@
     "og:posts": "node scripts/gen-post-og.mjs",
     "og:pets": "node scripts/gen-pets-og.mjs",
     "facts:refresh": "node scripts/refresh-facts.mjs",
+    "bluesky:refresh": "node scripts/refresh-bluesky.mjs",
     "photo": "node scripts/photo-from-immich.mjs",
     "photo:albums": "node scripts/photo-from-immich.mjs --albums",
     "photo:album": "node scripts/photo-from-immich.mjs --album",

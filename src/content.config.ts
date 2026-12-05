@@ -22,6 +22,9 @@ const posts = defineCollection({
     // Without it a part is numbered by its place in date order.
     series: z.string().min(1).optional(),
     seriesOrder: z.number().int().positive().optional(),
+    // Pins the Bluesky post that announces this one, for scripts/refresh-bluesky.mjs,
+    // when the automatic match by link picks the wrong post or none.
+    bluesky: z.string().url().regex(/^https:\/\/bsky\.app\/profile\/[^/]+\/post\/[a-z0-9]+$/).optional(),
     // Post genre. Absent on ordinary posts. `tutorial` adds the header chip and
     // enables the "what you end up with" panel below.
     genre: z.enum(['tutorial']).optional(),
