@@ -111,6 +111,7 @@ const siteLd = {
     {noindex && <meta name="robots" content="noindex" />}
     <link rel="canonical" href={canonical.href} />
     <link rel="alternate" type="application/rss+xml" title="ProbablyFine" href={new URL('/rss.xml', site).href} />
+    <link rel="alternate" type="application/feed+json" title="ProbablyFine" href={new URL('/feed.json', site).href} />
 
     <meta property="og:type" content={ogType} />
     <meta property="og:title" content={title} />
