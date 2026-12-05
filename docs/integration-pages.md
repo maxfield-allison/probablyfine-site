@@ -26,7 +26,7 @@ Publishing pages does not verify a Google application, change its OAuth permissi
 | Privacy policy | https://probablyfine.dev/integrations/privacy |
 | Terms of service | https://probablyfine.dev/integrations/terms |
 | Authorized domain | probablyfine.dev |
-| Support / developer contact | maxfield.allison@gmail.com |
+| Support / developer contact | hello@maxfieldallison.com |
 | OAuth client type | Desktop app |
 | Requested data scope | https://www.googleapis.com/auth/drive.file |
 
