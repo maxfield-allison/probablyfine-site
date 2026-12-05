@@ -46,9 +46,11 @@ const errors = [];
 const transitionCancellations = [];
 page.on('pageerror', (e) => {
   // Astro 7.3.4 skips an in-flight native transition during rapid navigation
-  // without consuming its ready rejection. Keep this exact diagnostic in the
-  // receipt; do not suppress errors in the site or relax functional assertions.
-  if (e.message === 'Transition was skipped. skipTransition() called') {
+  // without consuming its ready rejection. Chromium words that rejection two
+  // ways, with and without the "skipTransition() called" suffix, depending on
+  // where the skip lands. Keep both in the receipt; do not suppress errors in
+  // the site or relax functional assertions.
+  if (/^Transition was skipped(\. skipTransition\(\) called)?$/.test(e.message)) {
     transitionCancellations.push({ name: e.name, message: e.message, url: page.url() });
   } else errors.push(e.stack || e.message);
 });
