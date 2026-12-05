@@ -32,7 +32,8 @@
 // style-src needs 'unsafe-inline': Astro emits a small inline <style> block
 // and view transitions set inline style attributes, which cannot be hashed.
 // Inline style is a far weaker vector than inline script. The comments host is
-// listed there too because the widget ships its own stylesheet.
+// listed there too because the widget ships its own stylesheet, and in
+// font-src because that stylesheet loads its typeface from the same host.
 //
 // img-src carries the comments host for commenter avatars. Whether they are
 // proxied through that host or served from the OAuth provider needs checking
@@ -41,14 +42,17 @@
 //
 // frame-src allows arcade.probablyfine.dev, which hosts the emulator frames.
 const COMMENTS = 'https://comments.probablyfine.dev';
+// A host source with an https: scheme does not match a wss: URL, so the live
+// comment updates socket needs its own entry.
+const COMMENTS_WS = 'wss://comments.probablyfine.dev';
 
 const siteCsp = {
   'default-src': ["'self'"],
   'script-src': ["'self'", COMMENTS],
   'style-src': ["'self'", "'unsafe-inline'", COMMENTS],
   'img-src': ["'self'", 'data:', COMMENTS],
-  'font-src': ["'self'"],
-  'connect-src': ["'self'", COMMENTS],
+  'font-src': ["'self'", COMMENTS],
+  'connect-src': ["'self'", COMMENTS, COMMENTS_WS],
   'frame-src': ["'self'", 'https://arcade.probablyfine.dev'],
   'frame-ancestors': ["'self'"],
   'base-uri': ["'self'"],
