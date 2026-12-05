@@ -55,9 +55,7 @@ const groups: NavGroup[] = [
   },
 ];
 
-// The workshop is its own site on a sibling host, so it is one more primary
-// link and has no page group of its own. It sends no analytics event, which
-// keeps the privacy page's list of events unchanged.
+// Workshop clicks aren’t tracked.
 const workshop = { href: 'https://workshop.probablyfine.dev/', label: 'Workshop' };
 
 const under = (prefix: string) => pathname === prefix || pathname.startsWith(prefix + '/') || pathname.startsWith(prefix + '.');
