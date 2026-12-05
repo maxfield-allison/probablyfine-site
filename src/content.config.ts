@@ -10,6 +10,8 @@ const posts = defineCollection({
     title: z.string(),
     description: z.string(),
     date: z.coerce.date(),
+    // Set when a post changes in a way a reader should know about. Shown as "Updated".
+    updated: z.coerce.date().optional(),
     tags: z.array(z.string()).default([]),
     // What a model actually did on this post. See src/lib/aiRole.ts and /blog/how-i-use-ai.
     // Replaced a boolean that was true on every post and therefore said nothing.
@@ -33,6 +35,9 @@ const posts = defineCollection({
         host: z.string().optional(),
       })
       .optional(),
+  }).refine((data) => data.updated === undefined || data.updated >= data.date, {
+    message: 'updated cannot be earlier than date',
+    path: ['updated'],
   }).refine((data) => data.seriesOrder === undefined || data.series !== undefined, {
     message: 'seriesOrder needs a series',
     path: ['seriesOrder'],

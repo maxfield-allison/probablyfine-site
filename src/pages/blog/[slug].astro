@@ -8,7 +8,6 @@ import NullArticle from '../../components/NullArticle.astro';
 import { Code } from 'astro:components';
 import { sessionTheme, sessionTransformers } from '../../lib/session.mjs';
 import { listed, readingTime, tagSlug } from '../../lib/posts';
-import { historyUrl, lastCommitDate, updatedDate } from '../../lib/lastUpdated';
 import { relatedPosts, seriesPosition } from '../../lib/related';
 
 export async function getStaticPaths() {
@@ -30,7 +29,7 @@ export async function getStaticPaths() {
 }
 
 const { post, newer, older, related, series } = Astro.props;
-const { title, description, date, tags, aiRole, draft, genre, outcome } = post.data;
+const { title, description, date, updated, tags, aiRole, draft, genre, outcome } = post.data;
 const { Content, headings, remarkPluginFrontmatter } = await render(post);
 // The sections listed beside the article on a wide screen.
 const sections = headings.filter((h) => h.depth === 2);
@@ -39,10 +38,10 @@ const sections = headings.filter((h) => h.depth === 2);
 const hasCommands = Boolean(remarkPluginFrontmatter?.hasCommands || outcome);
 const dateStr = date.toISOString().slice(0, 10);
 const mins = readingTime(post.body);
-// Shown only when the source file changed at least a day after publication, and
-// only when git history is there to say so (a shallow or absent history shows nothing).
-const updated = post.filePath ? updatedDate(date, lastCommitDate(post.filePath)) : null;
+// The author sets `updated` when a post changes in a way a reader should know about.
+// The link goes to the file's public history, where every edit is listed.
 const updatedStr = updated?.toISOString().slice(0, 10);
+const historyUrl = `https://github.com/maxfield-allison/probablyfine-site/commits/main/${post.filePath}`;
 
 const site = Astro.site ?? 'https://probablyfine.dev';
 const postUrl = new URL(`/blog/${post.id}`, site).href;
@@ -121,8 +120,8 @@ import { aiRoleLabel, aiRoleColor } from '../../lib/aiRole';
         {genre === 'tutorial' && <span class="chip">tutorial</span>}
         {series && <span class="text-[var(--color-ink)]">Part {series.part} of {series.name}</span>}
         <time datetime={dateStr}>{dateStr}</time>
-        {updated && post.filePath && (
-          <a href={historyUrl(post.filePath)} class="no-underline hover:no-underline hover:text-[var(--color-accent)] transition-colors">Updated <time datetime={updatedStr}>{updatedStr}</time></a>
+        {updated && (
+          <a href={historyUrl} class="no-underline hover:no-underline hover:text-[var(--color-accent)] transition-colors">Updated <time datetime={updatedStr}>{updatedStr}</time></a>
         )}
         <span>{mins} min read</span>
         {tags.map((t) => (
