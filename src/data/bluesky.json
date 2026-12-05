@@ -1,1 +1,61 @@
-{ "fetchedAt": "", "posts": {} }
+{
+  "fetchedAt": "2026-12-05",
+  "posts": {
+    "ceph-metadata-uses-87-gib": {
+      "url": "https://bsky.app/profile/maxfieldallison.com/post/3muimxmumxk25",
+      "likeCount": 0,
+      "repostCount": 0,
+      "replyCount": 1,
+      "replies": []
+    },
+    "fourteen-years-of-receipts": {
+      "url": "https://bsky.app/profile/maxfieldallison.com/post/3mtwn6zo6zc22",
+      "likeCount": 0,
+      "repostCount": 0,
+      "replyCount": 0,
+      "replies": []
+    },
+    "how-i-use-ai": {
+      "url": "https://bsky.app/profile/maxfieldallison.com/post/3mtfdqmrshc2f",
+      "likeCount": 0,
+      "repostCount": 0,
+      "replyCount": 0,
+      "replies": []
+    },
+    "i-just-wanted-to-play-games": {
+      "url": "https://bsky.app/profile/maxfieldallison.com/post/3muz7jy4xq22x",
+      "likeCount": 0,
+      "repostCount": 0,
+      "replyCount": 0,
+      "replies": []
+    },
+    "the-story-in-the-record": {
+      "url": "https://bsky.app/profile/maxfieldallison.com/post/3mvl4gyqjts2h",
+      "likeCount": 0,
+      "repostCount": 0,
+      "replyCount": 0,
+      "replies": []
+    },
+    "why-i-built-dnsweaver": {
+      "url": "https://bsky.app/profile/maxfieldallison.com/post/3msbb5ynzkc2r",
+      "likeCount": 1,
+      "repostCount": 0,
+      "replyCount": 0,
+      "replies": []
+    },
+    "why-i-created-null": {
+      "url": "https://bsky.app/profile/maxfieldallison.com/post/3mwa5w4kf6v2s",
+      "likeCount": 0,
+      "repostCount": 0,
+      "replyCount": 0,
+      "replies": []
+    },
+    "written-by-no-one": {
+      "url": "https://bsky.app/profile/maxfieldallison.com/post/3msspgb6uqs2z",
+      "likeCount": 0,
+      "repostCount": 0,
+      "replyCount": 0,
+      "replies": []
+    }
+  }
+}
