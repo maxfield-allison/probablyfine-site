@@ -33,6 +33,7 @@
     { "path": ".github/workflows/deploy.yml", "mode": "template" },
     { "path": ".github/workflows/check.yml", "mode": "verbatim" },
     { "path": ".github/workflows/sync-to-gitlab.yml", "mode": "template" },
+    { "path": ".gitlab-ci.yml", "mode": "verbatim" },
 
     { "path": "worker/failover.js", "mode": "template" },
     { "path": "public/robots.txt", "mode": "template" },
