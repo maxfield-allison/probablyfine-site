@@ -15,6 +15,11 @@ const posts = defineCollection({
     // Replaced a boolean that was true on every post and therefore said nothing.
     aiRole: z.enum(AI_ROLES).default('none'),
     draft: z.boolean().default(false),
+    // A run of posts meant to be read in order. Posts that share the same
+    // `series` string are linked as parts; `seriesOrder` is the part number.
+    // Without it a part is numbered by its place in date order.
+    series: z.string().min(1).optional(),
+    seriesOrder: z.number().int().positive().optional(),
     // Post genre. Absent on ordinary posts. `tutorial` adds the header chip and
     // enables the "what you end up with" panel below.
     genre: z.enum(['tutorial']).optional(),
@@ -28,6 +33,9 @@ const posts = defineCollection({
         host: z.string().optional(),
       })
       .optional(),
+  }).refine((data) => data.seriesOrder === undefined || data.series !== undefined, {
+    message: 'seriesOrder needs a series',
+    path: ['seriesOrder'],
   }),
 });
 

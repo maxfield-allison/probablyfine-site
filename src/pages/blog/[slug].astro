@@ -9,35 +9,27 @@ import { Code } from 'astro:components';
 import { sessionTheme, sessionTransformers } from '../../lib/session.mjs';
 import { listed, readingTime, tagSlug } from '../../lib/posts';
 import { historyUrl, lastCommitDate, updatedDate } from '../../lib/lastUpdated';
+import { relatedPosts, seriesPosition } from '../../lib/related';
 
 export async function getStaticPaths() {
   const posts = (await getCollection('posts', listed)).sort(
     (a, b) => b.data.date.getTime() - a.data.date.getTime(),
   );
-  return posts.map((post, i) => {
-    const tags = new Set(post.data.tags ?? []);
-    // Related = other posts sharing the most tags, then most recent. Up to 3.
-    const related = posts
-      .filter((p) => p.id !== post.id)
-      .map((p) => ({ p, shared: (p.data.tags ?? []).filter((t) => tags.has(t)).length }))
-      .filter((x) => x.shared > 0)
-      .sort((a, b) => b.shared - a.shared || b.p.data.date.getTime() - a.p.data.date.getTime())
-      .slice(0, 3)
-      .map((x) => x.p);
-    return {
-      params: { slug: post.id },
-      props: {
-        post,
-        // newer = previous in reading order, older = next
-        newer: posts[i - 1] ?? null,
-        older: posts[i + 1] ?? null,
-        related,
-      },
-    };
-  });
+  return posts.map((post, i) => ({
+    params: { slug: post.id },
+    props: {
+      post,
+      // newer = previous in reading order, older = next
+      newer: posts[i - 1] ?? null,
+      older: posts[i + 1] ?? null,
+      // Other posts sharing the most tags, then most recent. Up to 3.
+      related: relatedPosts(posts, post),
+      series: seriesPosition(posts, post),
+    },
+  }));
 }
 
-const { post, newer, older, related } = Astro.props;
+const { post, newer, older, related, series } = Astro.props;
 const { title, description, date, tags, aiRole, draft, genre, outcome } = post.data;
 const { Content, headings, remarkPluginFrontmatter } = await render(post);
 // The sections listed beside the article on a wide screen.
@@ -127,6 +119,7 @@ import { aiRoleLabel, aiRoleColor } from '../../lib/aiRole';
       <div data-pagefind-ignore class="flex flex-wrap items-center gap-3 mt-6 pt-4 border-t border-[var(--color-line)] font-mono text-xs text-[var(--color-ink-dim)]">
         {draft && <span class="chip chip-draft">draft</span>}
         {genre === 'tutorial' && <span class="chip">tutorial</span>}
+        {series && <span class="text-[var(--color-ink)]">Part {series.part} of {series.name}</span>}
         <time datetime={dateStr}>{dateStr}</time>
         {updated && post.filePath && (
           <a href={historyUrl(post.filePath)} class="no-underline hover:no-underline hover:text-[var(--color-accent)] transition-colors">Updated <time datetime={updatedStr}>{updatedStr}</time></a>
@@ -162,11 +155,44 @@ import { aiRoleLabel, aiRoleColor } from '../../lib/aiRole';
     )}
 
     {
+      series && (series.previous || series.next) && (
+        <nav
+          data-pagefind-ignore
+          aria-label="Series"
+          class="mt-16 pt-8 border-t border-[var(--color-line)] grid gap-4 sm:grid-cols-2 font-mono text-sm"
+        >
+          {series.previous ? (
+            <a href={`/blog/${series.previous.id}`} class="group block no-underline hover:no-underline border border-[var(--color-line)] rounded-[3px] p-4 hover:border-[var(--color-accent)] transition-colors">
+              <div class="text-xs text-[var(--color-ink-dim)]">previous part</div>
+              <div class="text-[var(--color-ink-dim)] group-hover:text-[var(--color-accent)] transition-colors mt-1">
+                {series.previous.data.title}
+              </div>
+            </a>
+          ) : (
+            <span />
+          )}
+          {series.next && (
+            <a href={`/blog/${series.next.id}`} class="group block no-underline hover:no-underline sm:text-right border border-[var(--color-line)] rounded-[3px] p-4 hover:border-[var(--color-accent)] transition-colors">
+              <div class="text-xs text-[var(--color-ink-dim)]">next part</div>
+              <div class="text-[var(--color-ink-dim)] group-hover:text-[var(--color-accent)] transition-colors mt-1">
+                {series.next.data.title}
+              </div>
+            </a>
+          )}
+        </nav>
+      )
+    }
+
+    {
       (newer || older) && (
         <nav
           data-pagefind-ignore
           aria-label="More posts"
-          class="mt-16 pt-8 border-t border-[var(--color-line)] grid gap-4 sm:grid-cols-2 font-mono text-sm"
+          class:list={[
+            'grid gap-4 sm:grid-cols-2 font-mono text-sm',
+            // Under a series nav it shares that nav's rule instead of drawing a second one.
+            series?.previous || series?.next ? 'mt-4' : 'mt-16 pt-8 border-t border-[var(--color-line)]',
+          ]}
         >
           {older ? (
             <a href={`/blog/${older.id}`} data-track="post-nav" data-track-dir="older" class="group block no-underline hover:no-underline border border-[var(--color-line)] rounded-[3px] p-4 hover:border-[var(--color-accent)] transition-colors">
@@ -193,7 +219,7 @@ import { aiRoleLabel, aiRoleColor } from '../../lib/aiRole';
     {
       related.length > 0 && (
         <section data-pagefind-ignore class="mt-12 pt-8 border-t border-[var(--color-line)]">
-          <h2 class="font-mono text-sm text-[var(--color-ink-dim)]">Read on</h2>
+          <h2 class="font-mono text-sm text-[var(--color-ink-dim)]">Related</h2>
           <ul class="mt-4 space-y-3">
             {related.map((r) => (
               <li>
