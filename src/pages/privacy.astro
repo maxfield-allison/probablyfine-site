@@ -47,10 +47,11 @@ import Layout from '../layouts/Layout.astro';
 //
 // If you change what is collected, change this page in the same commit, and add
 // a log entry at the bottom. The old entries stay.
-const version = 'v1.9';
-const updated = '2026-12-04';
+const version = 'v1.10';
+const updated = '2026-12-05';
 
 const log = [
+  { version: 'v1.10', date: '2026-12-05', body: 'Added replies from Bluesky, copied into posts when I build the site.' },
   { version: 'v1.9', date: '2026-12-04', body: 'Added the theme choice saved separately by each site in your browser. Reading bookmarks stay on this site. The portfolio no longer offers reading bookmarks.' },
   { version: 'v1.8', date: '2026-09-30', body: 'Added optional reading bookmarks on both sites and a remembered path in Chronochasm. These stay in your browser and have their own clear controls. The existing analytics remain separate.' },
   {
@@ -234,6 +235,19 @@ const log = [
     </div>
 
     <div class="py-5 border-t border-[var(--color-line)]">
+      <h2 class="font-mono text-sm text-[var(--color-accent)]"># Replies from Bluesky</h2>
+      <p class="text-[var(--color-ink-dim)] mt-2 leading-relaxed">
+        Some posts show replies from Bluesky. I fetch them when I build the site, not when you
+        visit. The fetch goes to Bluesky's public API and sends it the handle of my account and the
+        identifiers of the posts, and nothing about you. The site keeps each reply's name, handle,
+        text and date, and no profile pictures. Replies are shown as people published them. Your
+        browser never contacts Bluesky unless you click a link to it. To have a reply removed,
+        delete it on Bluesky or email me at <a href="mailto:hello@maxfieldallison.com" data-umami-event="email-click" class="hover:text-[var(--color-ink)]">hello@maxfieldallison.com</a>, and it
+        disappears from here the next time I build the site.
+      </p>
+    </div>
+
+    <div class="py-5 border-t border-[var(--color-line)]">
       <h2 class="font-mono text-sm text-[var(--color-accent)]"># Choices saved in your browser</h2>
       <p class="text-[var(--color-ink-dim)] mt-2 leading-relaxed">
         The analytics store nothing in your browser. Some page features do, as described below.
@@ -292,7 +306,8 @@ const log = [
       <p class="text-[var(--color-ink-dim)] mt-2 leading-relaxed">
         Everything the page loads comes from this domain. No Google Fonts, no CDN, no third-party
         scripts. The fonts are copied into the build. The one exception is described under
-        comments, and it happens on my server rather than in your browser.
+        comments, and it happens on my server rather than in your browser. Replies from Bluesky are copied in
+        when I build the site.
       </p>
     </div>
 
