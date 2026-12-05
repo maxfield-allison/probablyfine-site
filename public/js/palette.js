@@ -169,6 +169,18 @@
         tags: ['other site', 'switch site'],
       });
     }
+    // The terminal is a separate script some pages carry; the action exists
+    // only where it does.
+    if (window.pfTerminal && typeof window.pfTerminal.open === 'function') {
+      out.push({
+        title: 'Open terminal',
+        kind: 'Action',
+        tags: ['terminal', 'shell', 'console', 'command line'],
+        run: function () {
+          window.pfTerminal.open();
+        },
+      });
+    }
     var select = themeSelect();
     if (select) {
       Array.prototype.forEach.call(select.options, function (option) {
