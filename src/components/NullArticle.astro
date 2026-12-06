@@ -71,6 +71,7 @@ const processNote = (await markdown.render(pageProcessNote)).code;
     <ul>
       {documents.map((doc) => <li><a href={`/blog/${nullSlug}/${doc.file}.md`} download data-astro-reload data-track="post-document" data-track-document={doc.id} data-track-slug={nullSlug}>{doc.label} <span class="file-type">.md</span></a></li>)}
     </ul>
+    <p><a href="https://workshop.probablyfine.dev/null.html" rel="noopener">How the null skill works</a></p>
   </section>
 
   <details id="version-comparison" class="comparison-section" data-pagefind-ignore>

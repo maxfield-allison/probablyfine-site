@@ -174,6 +174,8 @@ For now, that is the arc. A $75 firewall to a Kubernetes cluster, one evolution 
 
 It's probably fine.
 
+[How the lab fits together](https://workshop.probablyfine.dev/homelab.html)
+
 ---
 
 **How this one was made.** The arc is mine and I have been telling pieces of it for years. What I couldn't do from memory was date it, so the timeline was reconciled against photo-dated artifacts instead: build photos, file timestamps, hardware that pins itself to a year. Where a memory and a file disagreed, the file won.

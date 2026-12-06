@@ -194,6 +194,8 @@ Probably fine.
 
 *Related: the [dnsweaver case study](https://maxfieldallison.com/projects/dnsweaver) on the how and why of the build.*
 
+[How dnsweaver manages DNS records](https://workshop.probablyfine.dev/dnsweaver.html)
+
 ---
 
 **How this one was made.** I wrote the tool. The post came a few days of drafting later and got checked line by line against the repo it describes, which caught a provider list that had grown since the draft and a couple of claims I couldn't have defended.
