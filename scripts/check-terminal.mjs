@@ -162,7 +162,8 @@ try {
     const units = data.rack.filter((unit) => unit.kind === 'unit');
     assert.equal(units.filter((unit) => /^Node \d\d$/.test(unit.name)).length, 6, 'the rack lists six compute nodes');
     assert.ok(units.some((unit) => /switch/i.test(unit.name)), 'the rack lists a core switch');
-    assert.equal(units.filter((unit) => /^Firewall /.test(unit.name)).length, 2, 'the rack lists a firewall pair');
+    assert.equal(units.filter((unit) => /firewall|opnsense/i.test(unit.name)).length, 0, 'the firewalls are VMs, so no rack unit is one');
+    assert.equal(data.rackNote, 'firewall: OPNsense HA pair, as VMs', 'the rack data carries the firewall note');
     assert.ok(units.some((unit) => unit.name === 'Storage'), 'the rack lists storage');
     assert.ok(data.rack.some((unit) => unit.kind === 'blank'), 'the rack has blanking panels');
     await page.evaluate(() => document.querySelector('.terminal-log').replaceChildren());
@@ -182,6 +183,7 @@ try {
     assert.equal(await drawing.getAttribute('role'), 'img');
     assert.match(await drawing.getAttribute('aria-label'), /^Front view of the rack, top to bottom: /);
     const out = await text(page);
+    assert.ok(out.includes(data.rackNote), 'the rack output lacks the firewall note');
     assert.match(out, /\d+ Talos nodes \(\d{4}-\d\d-\d\d\) · \d+ Argo apps \(\d{4}-\d\d-\d\d\) · \d+ TiB of Ceph, raw \(\d{4}-\d\d-\d\d\)/);
     assert.doesNotMatch(out, /\b(?:\d{1,3}\.){3}\d{1,3}\b|\bpve-\d|\.local\.|vmid/i, 'the rack output names a host, address or VMID');
     assert.equal(await page.locator('.terminal-log .terminal-pre a, .terminal-log .terminal-pre *').count(), 0, 'rack output is plain text');

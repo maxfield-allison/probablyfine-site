@@ -65,7 +65,7 @@
   // Keep only what the commands can show; a link is only followed when it is a
   // path on this site.
   function clean(raw) {
-    var out = { sections: [], posts: [], now: [], rack: [], facts: {} };
+    var out = { sections: [], posts: [], now: [], rack: [], rackNote: '', facts: {} };
     if (!raw || typeof raw !== 'object') return out;
     (Array.isArray(raw.sections) ? raw.sections : []).forEach(function (s) {
       if (s && typeof s.name === 'string' && localPath(s.path)) out.sections.push({ name: s.name, path: s.path });
@@ -96,6 +96,7 @@
         });
       }
     });
+    out.rackNote = text(raw.rackNote).slice(0, RACK_TEXT);
     ['nodes', 'apps', 'tib'].forEach(function (key) {
       var f = raw.facts && raw.facts[key];
       if (f && typeof f.value === 'number') out.facts[key] = { value: f.value, verified: text(f.verified) };
@@ -313,6 +314,7 @@
       var drawing = line(rackLines(data.rack).join('\n'), 'terminal-pre terminal-rack');
       drawing.setAttribute('role', 'img');
       drawing.setAttribute('aria-label', rackSummary(data.rack));
+      if (data.rackNote) line(data.rackNote);
       var f = data.facts;
       var figures = [];
       if (f.nodes) figures.push(f.nodes.value + ' Talos nodes (' + f.nodes.verified + ')');

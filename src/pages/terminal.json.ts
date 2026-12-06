@@ -24,9 +24,11 @@ const SECTIONS = [
 
 // The rack, top to bottom, as the units `rack` draws. Compute units come from the
 // published Proxmox inventory, so they cannot drift from the Labs page; the rest
-// repeat what Labs and "A tour of the rack" already say about the firewalls, the
-// core switch and storage. Roles and specs only: no hostnames, addresses or
-// serials, and the order is for the picture, not the real positions.
+// repeat what Labs and "A tour of the rack" already say about the core switch
+// and storage. Roles and specs only: no hostnames, addresses or serials, and
+// the order is for the picture, not the real positions. The OPNsense HA pair are
+// virtual machines, not rack units, and the site data does not say which nodes
+// host them, so they are a note under the drawing rather than two units in it.
 const BLANK = { kind: 'blank' };
 const unit = (name: string, role: string, specs: string[]) => ({ kind: 'unit', name, role, specs });
 const compute = (index: number) => {
@@ -38,9 +40,6 @@ const compute = (index: number) => {
   ]);
 };
 const RACK = [
-  BLANK,
-  unit('Firewall A', 'HA pair', ['OPNsense, CARP failover']),
-  unit('Firewall B', 'HA pair', ['OPNsense, CARP failover']),
   BLANK,
   unit('Core switch', '10GbE core', ['Brocade ICX6610', 'jumbo frames']),
   BLANK,
@@ -66,6 +65,7 @@ export const GET: APIRoute = async () => {
       date: post.data.date.toISOString().slice(0, 10),
     })),
     rack: RACK,
+    rackNote: 'firewall: OPNsense HA pair, as VMs',
     now: focus.map(({ label, heading }) => ({ label, heading })),
     facts: {
       nodes: { value: talosNodes.value, verified: talosNodes.verified },
