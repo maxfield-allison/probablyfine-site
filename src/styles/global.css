@@ -848,8 +848,8 @@ scroll-table {
   --color-code-arg: #8a5a00;
   --color-code-string: #116329;
 }
-/* Whimsical here is an amber phosphor tube. */
-:root[data-theme='whimsical'] {
+/* Twilight here is an amber phosphor tube. */
+:root[data-theme='twilight'] {
   --color-ink: #ffd9a0;
   --color-ink-dim: #c49a5c;
   --color-base: #140d04;
@@ -862,7 +862,7 @@ scroll-table {
   --color-code-arg: #ffd166;
   --color-code-string: #ffe7b3;
 }
-:root[data-theme='whimsical'] body::after {
+:root[data-theme='twilight'] body::after {
   content: '';
   position: fixed;
   inset: 0;
@@ -870,7 +870,7 @@ scroll-table {
   pointer-events: none;
   background: repeating-linear-gradient(0deg, rgb(0 0 0 / .16) 0 1px, transparent 1px 3px);
 }
-@media print { :root[data-theme='whimsical'] body::after { display: none; } }
+@media print { :root[data-theme='twilight'] body::after { display: none; } }
 
 
 /* Frame and type. */

@@ -55,6 +55,9 @@ const groups: NavGroup[] = [
   },
 ];
 
+// Workshop clicks aren’t tracked.
+const workshop = { href: 'https://workshop.probablyfine.dev/', label: 'Workshop' };
+
 const under = (prefix: string) => pathname === prefix || pathname.startsWith(prefix + '/') || pathname.startsWith(prefix + '.');
 const isCurrent = (l: NavLink) =>
   !l.external && [l.href, ...(l.also ?? [])].some(under) && !(l.not ?? []).some(under);
@@ -87,6 +90,7 @@ const track = (l: NavLink) =>
       {groups.map((g) => (
         <a href={g.href} aria-current={isCurrent(g) ? (pathname === g.href ? 'page' : 'true') : undefined} class:list={linkClass(isCurrent(g))}>{g.href === '/blog' ? 'Writing' : g.label}</a>
       ))}
+      <a href={workshop.href} rel="noopener" class:list={linkClass(false)}>{workshop.label}</a>
     </div>
 
     {/* Command palette. Hidden until /js/palette.js reveals it, so a page
@@ -119,6 +123,7 @@ const track = (l: NavLink) =>
       </summary>
       <div class="absolute right-0 top-full mt-2 z-50 nav-menu rounded border border-[var(--color-line)] bg-[var(--color-surface)] p-2 flex flex-col font-mono text-sm shadow-lg">
         <a href="/" aria-current={pathname === '/' ? 'page' : undefined} class:list={['menu-link rounded hover:bg-[var(--color-base)]', ...linkClass(pathname === '/')]}>Home</a>
+        <a href={workshop.href} rel="noopener" class:list={['menu-link rounded hover:bg-[var(--color-base)]', ...linkClass(false)]}>{workshop.label}</a>
         {groups.map((g) => (
           <>
             <p class="menu-group">{g.label}</p>
