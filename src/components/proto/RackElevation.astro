@@ -1,0 +1,350 @@
+---
+// Prototype: a front view of the rack, drawn in HTML and CSS rather than as one
+// scaled SVG so the text stays readable at phone width. A stand-in for rack
+// photographs that do not exist yet.
+//
+// Every figure comes from src/data/facts.ts or from the Labs page (the 4U
+// chassis with 12 hot-swap bays, the Brocade core, the OPNsense HA pair).
+// Nothing here names a host, address or VM. Unit order and sizes are
+// illustrative, and the LEDs blink for show: they do not report live status,
+// which is why the caption says so. This site has held off animated status
+// dots until the data behind them is live (see the M3 note in global.css).
+//
+// The GPUs sit inside nodes 00, 01 and 05 in the facts data, so there is no
+// separate GPU unit. They show as chips on those nodes.
+
+import { proxmoxNodes, cephRawTiB, gpus } from '../../data/facts';
+
+interface Unit {
+  kind: 'blank' | 'switch' | 'firewall' | 'node';
+  /** Height in rack units. */
+  u: number;
+  name?: string;
+  role?: string;
+  spec?: string;
+  chips?: string[];
+  /** Unit label for assistive tech and the hover tooltip: role plus published spec. */
+  label?: string;
+  bays?: number;
+}
+
+const fmtDate = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeZone: 'UTC' });
+
+/** A Proxmox node row built from the facts data; `note` adds a published chassis detail. */
+const node = (n: string, u: number, note = '', bays = 0): Unit => {
+  const x = proxmoxNodes.value.find((p) => p.name === n)!;
+  const cards = x.gpu === 'iGPU only' ? [] : x.gpu.split(' + ');
+  const gpuText = cards.length ? `GPU ${cards.join(' and ')}` : 'integrated graphics only';
+  const ecc = x.ecc ? ' ECC' : '';
+  return {
+    kind: 'node',
+    u,
+    bays,
+    name: x.name,
+    role: x.role,
+    spec: `${x.cpu} · ${x.cores}C/${x.threads}T · ${x.ramGB} GB${ecc}`,
+    chips: cards,
+    label: `${x.name}, Proxmox node, ${x.role.toLowerCase()}. ${x.cpu}, ${x.cores} cores and ${x.threads} threads, ${x.ramGB} GB${ecc} memory, ${gpuText}.${note}`,
+  };
+};
+
+// Top to bottom. Blanking panels sit where airflow or cable runs would want one.
+const units: Unit[] = [
+  { kind: 'blank', u: 1 },
+  {
+    kind: 'switch', u: 1, name: 'Core switch', role: 'Brocade ICX6610',
+    spec: '10GbE SFP+ to every node · jumbo frames',
+    label: 'Core switch, Brocade ICX6610. 10GbE SFP+ uplinks to every node, jumbo frames end to end.',
+  },
+  {
+    kind: 'firewall', u: 1, name: 'OPNsense A', role: 'Firewall, HA pair',
+    spec: 'CARP failover with B',
+    label: 'OPNsense firewall A, one of a high-availability pair with CARP failover. Routes between network segments.',
+  },
+  {
+    kind: 'firewall', u: 1, name: 'OPNsense B', role: 'Firewall, HA pair',
+    spec: 'CARP failover with A',
+    label: 'OPNsense firewall B, one of a high-availability pair with CARP failover. Routes between network segments.',
+  },
+  { kind: 'blank', u: 1 },
+  node('Node 04', 1, ' Small-form-factor HP EliteDesk.'),
+  node('Node 03', 1, ' Small-form-factor HP EliteDesk.'),
+  node('Node 02', 1, ' Small-form-factor HP EliteDesk.'),
+  { kind: 'blank', u: 1 },
+  node('Node 05', 2),
+  node('Node 01', 2),
+  node('Node 00', 4, ' 4U chassis with 12 hot-swap bays.', 12),
+];
+
+// Rows the Ceph bracket spans: first and last node, as grid lines (1-based, end exclusive).
+const nodeRows = units.flatMap((x, i) => (x.kind === 'node' ? [i + 1] : []));
+const cephFrom = nodeRows[0];
+const cephTo = nodeRows[nodeRows.length - 1] + 1;
+const cephLabel = `Ceph storage pool, shared across the Proxmox nodes: about ${cephRawTiB.value} TiB raw capacity, checked ${fmtDate.format(new Date(cephRawTiB.verified))}. Spinning disks hold the bulk pool and NVMe the fast pool.`;
+
+// Deterministic stagger so the LEDs never beat in step: each gets its own
+// delay and period, derived from a running index.
+let n = 0;
+const led = () => {
+  n += 1;
+  return `--d:${((n * 0.37) % 2.9).toFixed(2)}s;--t:${(1.7 + (n % 5) * 0.31).toFixed(2)}s`;
+};
+
+const gpuNames = new Set(gpus.value.map((g) => g.card));
+---
+
+<figure class="rack-fig proto" data-proto-motion-scope>
+  <div class="rack-frame">
+    <ol class="rack" aria-label="Rack front view, top to bottom">
+      {
+        units.map((x, i) => {
+          const row = `grid-row: ${i + 1}; --u: ${x.u}`;
+          if (x.kind === 'blank') {
+            return <li class="unit blank" style={row} aria-hidden="true"><span class="screws"></span></li>;
+          }
+          const bayLeds = x.bays ? Array.from({ length: x.bays }, () => led()) : [];
+          return (
+            <li class={`unit ${x.kind}`} style={row} title={x.label} aria-label={x.label} tabindex="0">
+              <span class="power" aria-hidden="true"></span>
+              <div class="id" aria-hidden="true">
+                <span class="name">{x.name}</span>
+                <span class="role">{x.role}</span>
+              </div>
+              <div class="spec" aria-hidden="true">
+                <span>{x.spec}</span>
+                {x.chips && x.chips.length > 0 && (
+                  <span class="chips">{x.chips.map((c) => <span class="chip">{c}</span>)}</span>
+                )}
+              </div>
+              {x.kind === 'switch' ? (
+                <span class="ports" aria-hidden="true">
+                  {Array.from({ length: 16 }, (_, k) => (
+                    <i class={k < 11 ? 'port on' : 'port'} style={led()}></i>
+                  ))}
+                </span>
+              ) : (
+                <span class="act" aria-hidden="true">
+                  <i class="blink" style={led()}></i>
+                  <i class="blink" style={led()}></i>
+                </span>
+              )}
+              {x.bays ? (
+                <span class="bays" aria-hidden="true">
+                  {bayLeds.map((s) => <i class="bay"><b class="blink" style={s}></b></i>)}
+                </span>
+              ) : null}
+            </li>
+          );
+        })
+      }
+      <li class="ceph" style={`grid-row: ${cephFrom} / ${cephTo}`} title={cephLabel} aria-label={cephLabel} tabindex="0">
+        <span class="ceph-leds" aria-hidden="true">
+          {Array.from({ length: 3 }, () => <i class="blink" style={led()}></i>)}
+        </span>
+        <span class="ceph-name" aria-hidden="true">Ceph · ~{cephRawTiB.value} TiB raw</span>
+        <span class="ceph-leds" aria-hidden="true">
+          {Array.from({ length: 3 }, () => <i class="blink" style={led()}></i>)}
+        </span>
+      </li>
+    </ol>
+  </div>
+  <figcaption>
+    <p>
+      <strong>A stand-in for a rack photo.</strong> Unit order and sizes are illustrative, and the lights blink for show:
+      they do not report live status. Specs come from the Labs page; blank bars are blanking panels. GPUs ({[...gpuNames].join(', ')}) sit inside Nodes 00, 01 and 05.
+      Disk figures: only the Ceph total and Node 00's twelve bays are published.
+    </p>
+  </figcaption>
+</figure>
+
+<style>
+  .rack-fig { margin: 0; }
+  .rack-frame {
+    max-width: 46rem;
+    padding: 0.75rem 0;
+    border: 1px solid var(--color-line);
+    border-radius: 4px;
+    background: var(--color-surface);
+  }
+  .rack {
+    --u: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 2.5rem;
+    margin: 0;
+    padding: 0 0.5rem;
+    list-style: none;
+    column-gap: 0.5rem;
+  }
+  .unit {
+    --unit-h: 2.75rem;
+    grid-column: 1;
+    position: relative;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: 'power id act' 'power spec act';
+    align-items: center;
+    align-content: center;
+    column-gap: 0.65rem;
+    min-height: calc(var(--u) * var(--unit-h));
+    padding: 0.3rem 0.75rem;
+    border: 1px solid var(--color-line);
+    border-top-width: 0;
+    background: var(--color-base);
+    font-family: var(--font-mono);
+  }
+  .unit:focus-visible { outline-offset: -2px; z-index: 1; }
+  .unit.blank {
+    background: var(--color-surface);
+    min-height: calc(var(--u) * var(--unit-h) * 0.55);
+  }
+  .screws::before,
+  .screws::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    width: 6px;
+    height: 6px;
+    margin-top: -3px;
+    border-radius: 50%;
+    border: 1px solid var(--color-line);
+  }
+  .screws::before { left: 0.6rem; }
+  .screws::after { right: 0.6rem; }
+
+  /* The site's own .unit class (global.css) draws rack ears and screws on each
+     unit from 64rem up, outside the unit's edges. Leave room for them on the
+     left, and a wider gap before the Ceph column on the right. Below 64rem
+     the blanking panels draw their own screws instead. */
+  @media (min-width: 64rem) {
+    .rack { padding-left: 1.5rem; padding-right: 0.5rem; column-gap: 1.5rem; }
+    .screws { display: none; }
+  }
+
+  .power { grid-area: power; }
+  .id { grid-area: id; display: flex; flex-wrap: wrap; gap: 0 0.6rem; align-items: baseline; }
+  .name { font-size: 12px; font-weight: 600; color: var(--color-ink); }
+  .role { font-size: 11px; color: var(--color-ink-dim); }
+  .spec {
+    grid-area: spec;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem 0.6rem;
+    align-items: center;
+    font-size: 11px;
+    color: var(--color-ink-dim);
+  }
+  .chips { display: inline-flex; flex-wrap: wrap; gap: 0.3rem; }
+  .chip {
+    padding: 0 0.4rem;
+    border: 1px solid var(--color-line);
+    border-radius: 3px;
+    color: var(--color-ink);
+    font-size: 10.5px;
+    line-height: 1.5;
+  }
+  .act { grid-area: act; display: inline-flex; gap: 5px; }
+
+  /* The 4U node: the bays take the body of the bezel under the text. */
+  .unit.node:has(.bays) {
+    grid-template-areas: 'power id act' 'power spec act' 'bays bays bays';
+    align-content: start;
+    padding-top: 0.5rem;
+  }
+  .bays {
+    grid-area: bays;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+    margin-top: 0.6rem;
+    max-width: 22rem;
+  }
+  .bay {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    height: 1.35rem;
+    padding: 0 6px;
+    border: 1px solid var(--color-line);
+    border-radius: 2px;
+    background: var(--color-surface);
+  }
+  .bay b { width: 5px; height: 5px; border-radius: 50%; background: var(--color-accent); }
+
+  .ports { grid-area: act; display: inline-grid; grid-template-columns: repeat(8, 1fr); gap: 3px; }
+  .port {
+    width: 9px;
+    height: 9px;
+    border: 1px solid var(--color-line);
+    background: var(--color-surface);
+  }
+  .port.on { background: var(--color-accent); border-color: var(--color-accent); animation: led-flick var(--t, 2s) ease-in-out var(--d, 0s) infinite; }
+
+  /* LEDs. The base state is the steady one, so a browser with no animation,
+     reduced motion, or the pause button all land on a lit LED. */
+  .power, .act i, .ceph-leds i {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--color-accent);
+  }
+  .blink { animation: led-blink var(--t, 2s) linear var(--d, 0s) infinite; }
+  @keyframes led-blink {
+    0%, 100% { opacity: 0.2; }
+    6%, 12% { opacity: 1; }
+    9% { opacity: 0.2; }
+    44%, 52% { opacity: 1; }
+    48% { opacity: 0.2; }
+    60% { opacity: 0.2; }
+  }
+  @keyframes led-flick {
+    0%, 100% { opacity: 1; }
+    30% { opacity: 0.35; }
+    38% { opacity: 1; }
+    70% { opacity: 0.55; }
+  }
+
+  .ceph {
+    grid-column: 2;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.5rem 0;
+    border: 1px dashed var(--color-accent);
+    border-radius: 3px;
+    background: var(--color-base);
+  }
+  .ceph-name {
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    font: 600 11px var(--font-mono);
+    color: var(--color-ink);
+    white-space: nowrap;
+  }
+  .ceph-leds { display: flex; flex-direction: column; gap: 6px; }
+
+  figcaption p {
+    max-width: 46rem;
+    margin: 0.75rem 0 0;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--color-ink-dim);
+  }
+  figcaption strong { color: var(--color-ink); font-weight: 600; }
+
+  @media (max-width: 30rem) {
+    .rack { padding: 0 0.35rem; column-gap: 0.35rem; grid-template-columns: minmax(0, 1fr) 2.1rem; }
+    .unit { --unit-h: 3.1rem; padding: 0.3rem 0.5rem; column-gap: 0.5rem; }
+    .bays { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .ports { grid-template-columns: repeat(4, 1fr); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .blink, .port.on { animation: none; opacity: 1; }
+  }
+  :global([data-motion='paused']) .blink,
+  :global([data-motion='paused']) .port.on { animation: none; opacity: 1; }
+</style>

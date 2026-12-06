@@ -53,7 +53,9 @@ function builtRoutes(): string[] {
       if (entry.isDirectory()) walk(path);
       else if (entry.name.endsWith('.astro') && !path.includes('[')) {
         const route = '/' + relative(root, path).replace(/\.astro$/, '').replace(/(^|\/)index$/, '');
-        if (route !== '/404') found.push(route.replace(/\/$/, '') || '/');
+        // Prototype pages are unlinked and noindex on purpose, so the palette
+        // neither lists them nor requires them to be listed.
+        if (route !== '/404' && !route.startsWith('/prototypes/')) found.push(route.replace(/\/$/, '') || '/');
       }
     }
   };

@@ -1,0 +1,145 @@
+---
+// Prototype: a strip of small figures drawn from the Prometheus-sourced facts
+// that /labs already publishes. Those facts are single dated readings, not
+// time series (src/data/facts.ts holds one value and one date per figure; the
+// cluster is not reachable from CI, and nothing is fetched at build time). So
+// no sparkline here is invented:
+//
+//   - Talos nodes, Argo CD applications and Ceph raw capacity each show their
+//     one reading as a dot on a dashed baseline, the place a history line
+//     would run once the site keeps one.
+//   - Cores and RAM per node are real distributions across the six Proxmox
+//     nodes, drawn as bars. They compare nodes, not points in time.
+//
+// Every tile carries the date its figure was last checked.
+
+import { talosNodes, argoApplications, cephRawTiB, proxmoxNodes } from '../../data/facts';
+
+const fmtDate = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeZone: 'UTC' });
+const date = (iso: string) => fmtDate.format(new Date(iso));
+
+const readings = [
+  { label: 'Talos Kubernetes nodes', value: String(talosNodes.value), unit: '', fact: talosNodes },
+  { label: 'Argo CD applications', value: String(argoApplications.value), unit: '', fact: argoApplications },
+  { label: 'Ceph raw capacity', value: `~${cephRawTiB.value}`, unit: 'TiB', fact: cephRawTiB },
+];
+
+const nodes = proxmoxNodes.value;
+const bars = [
+  { label: 'Cores per Proxmox node', pick: (n: (typeof nodes)[number]) => n.cores, unit: 'cores' },
+  { label: 'Memory per Proxmox node', pick: (n: (typeof nodes)[number]) => n.ramGB, unit: 'GB' },
+].map((b) => {
+  const values = nodes.map((n) => ({ name: n.name, v: b.pick(n) }));
+  const max = Math.max(...values.map((x) => x.v));
+  return { ...b, values, max, total: values.reduce((s, x) => s + x.v, 0) };
+});
+
+const BAR_W = 14;
+const BAR_GAP = 6;
+const BAR_H = 36;
+const barsWidth = nodes.length * BAR_W + (nodes.length - 1) * BAR_GAP;
+---
+
+<figure class="pulse-fig proto">
+  <ul class="strip">
+    {
+      readings.map((r) => (
+        <li class="tile">
+          <p class="tile-label">{r.label}</p>
+          <p class="tile-value">{r.value}{r.unit && <small> {r.unit}</small>}</p>
+          <svg class="dot-line" viewBox="0 0 120 20" width="120" height="20" role="img" aria-label={`${r.label}: one reading, ${r.value} ${r.unit}, checked ${date(r.fact.verified)}. No history is kept, so there is no line.`}>
+            <line x1="2" y1="10" x2="104" y2="10" class="base" />
+            <circle cx="112" cy="10" r="3.5" class="mark" />
+            <circle cx="112" cy="10" r="3.5" class="ring" />
+          </svg>
+          <p class="tile-meta">One reading, not a series</p>
+          <time class="tile-date" datetime={r.fact.verified}>checked {date(r.fact.verified)}</time>
+        </li>
+      ))
+    }
+    {
+      bars.map((b) => (
+        <li class="tile">
+          <p class="tile-label">{b.label}</p>
+          <p class="tile-value">{b.total}<small> {b.unit} total</small></p>
+          <svg class="bars" viewBox={`0 0 ${barsWidth} ${BAR_H}`} width={barsWidth} height={BAR_H} role="img" aria-label={`${b.label}: ${b.values.map((x) => `${x.name} ${x.v}`).join(', ')}.`}>
+            {b.values.map((x, i) => {
+              const h = Math.max(2, Math.round((x.v / b.max) * (BAR_H - 2)));
+              return (
+                <rect x={i * (BAR_W + BAR_GAP)} y={BAR_H - h} width={BAR_W} height={h} rx="1.5">
+                  <title>{`${x.name}: ${x.v} ${b.unit}`}</title>
+                </rect>
+              );
+            })}
+          </svg>
+          <p class="tile-meta">Six nodes, left to right as Node 00 to Node 05</p>
+          <time class="tile-date" datetime={proxmoxNodes.verified}>checked {date(proxmoxNodes.verified)}</time>
+        </li>
+      ))
+    }
+  </ul>
+  <figcaption>
+    <p>
+      <strong>Readings, not history.</strong> The Prometheus figures published on the Labs page are single dated values, so the
+      first three tiles show one reading each, with its date, and no line. Each tile shows when its figure was last checked; Ceph's is older than the rest.
+      The two bar tiles compare the six nodes with each other, not one node over time.
+    </p>
+  </figcaption>
+</figure>
+
+<style>
+  .pulse-fig { margin: 0; }
+  .strip {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border: 1px solid var(--color-line);
+    border-radius: 4px;
+    background: var(--color-line);
+    overflow: hidden;
+  }
+  @media (min-width: 48rem) { .strip { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (min-width: 72rem) { .strip { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+  .tile {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    min-width: 0;
+    padding: 1.1rem 1.1rem 1rem;
+    background: var(--color-base);
+  }
+  @media (max-width: 47.99rem) { .tile:last-child:nth-child(odd) { grid-column: 1 / -1; } }
+  .tile p, .tile time { margin: 0; }
+  .tile-label { font: 400 12px/1.4 var(--font-mono); color: var(--color-ink-dim); }
+  .tile-value { font: 500 clamp(26px, 3vw, 34px)/1 var(--font-mono); color: var(--color-accent); letter-spacing: -0.02em; }
+  .tile-value small { font-size: 0.42em; letter-spacing: 0; color: var(--color-ink-dim); }
+  .tile-meta { font: 400 11px/1.4 var(--font-mono); color: var(--color-ink-dim); }
+  .tile-date { font: 400 12px var(--font-mono); color: var(--color-ink); }
+
+  .dot-line, .bars { display: block; max-width: 100%; height: auto; margin-top: 0.25rem; }
+  .base { stroke: var(--color-ink-dim); stroke-width: 1.5; stroke-dasharray: 3 4; }
+  .mark { fill: var(--color-accent); }
+  .ring { fill: none; stroke: var(--color-accent); stroke-width: 1.5; transform-origin: 112px 10px; animation: dot-ring 2.8s ease-out infinite; }
+  @keyframes dot-ring {
+    0% { transform: scale(1); opacity: 0.8; }
+    70%, 100% { transform: scale(2.6); opacity: 0; }
+  }
+  .bars rect { fill: var(--color-accent); }
+
+  figcaption p {
+    max-width: 46rem;
+    margin: 0.75rem 0 0;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--color-ink-dim);
+  }
+  figcaption strong { color: var(--color-ink); font-weight: 600; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ring { animation: none; opacity: 0; }
+  }
+  :global([data-motion='paused']) .ring { animation: none; opacity: 0; }
+</style>

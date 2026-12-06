@@ -1,0 +1,55 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import RackElevation from '../../components/proto/RackElevation.astro';
+import RequestPath from '../../components/proto/RequestPath.astro';
+import PulseStrip from '../../components/proto/PulseStrip.astro';
+
+// Prototype page: three figures that stand in for rack photographs until there
+// are some. It is noindex, left out of the sitemap (astro.config.mjs) and out
+// of the command palette (palette.json.ts), and nothing links to it.
+//
+// fullReload: the page script runs on a real page load and never has to
+// re-initialise after a view transition, the same choice /search makes.
+---
+
+<Layout
+  title="Rack figures, prototype · ProbablyFine"
+  description="Prototype figures that stand in for rack photographs: a rack diagram, a request path and a strip of lab readings."
+  noindex
+  fullReload
+>
+  <section class="wide pt-12 pb-6">
+    <p class="prompt">$ rack --prototype</p>
+    <h1 class="display display-2">Three stand-ins for rack photos.</h1>
+    <p class="lead text-pretty">
+      Prototypes for choosing between. Each figure uses only numbers already published on the Labs page and draws
+      nothing that names a machine, an address or a network. The lights blink for show and report nothing live.
+    </p>
+    <div class="btn-row">
+      <button type="button" class="btn btn-small" data-motion-toggle aria-pressed="false" hidden>Pause motion</button>
+    </div>
+  </section>
+
+  <section class="wide py-8" aria-labelledby="rack-title">
+    <h2 id="rack-title" class="hash">Animated rack diagram</h2>
+    <RackElevation />
+  </section>
+
+  <section class="wide py-8" aria-labelledby="path-title">
+    <h2 id="path-title" class="hash">Request path</h2>
+    <RequestPath />
+  </section>
+
+  <section class="wide py-8 pb-16" aria-labelledby="pulse-title">
+    <h2 id="pulse-title" class="hash">Pulse strip</h2>
+    <PulseStrip />
+  </section>
+
+  <script is:inline defer src="/js/rack-proto.js"></script>
+</Layout>
+
+<style>
+  /* .btn sets its own display, which would otherwise override the hidden
+     attribute that keeps this button away until the script has wired it. */
+  [data-motion-toggle][hidden] { display: none; }
+</style>
