@@ -14,7 +14,7 @@ already sitting on a shelf when a problem needed solving.
 
 ![A two-post open server rack in a basement holding three stacked HP small-form-factor PCs, rackmount chassis and patch cables, with a box fan beside it and a concrete block wall behind](./img/2025-basement-rack.jpg)
 
-*The whole cluster, in one corner of a basement. The 4U EPYC node sits under the switch, the three HP minis are stacked above, and pve-01 is the tower on the floor. It is probably fine.*
+*The whole cluster, in one corner of a basement. The 4U EPYC node sits under the switch, the three HP minis are stacked above, and Node 01 is the tower on the floor. It is probably fine.*
 
 ## Two tiers, on purpose
 
@@ -23,8 +23,8 @@ The cluster is five Proxmox nodes, and they are not equals.
 > [!NOTE]
 > Update, December 2026: it's six nodes now.
 
-Two of them do the heavy lifting. pve-00 is an EPYC 7282 with 256 GB of ECC memory in a 4U
-hot-swap chassis, and it is the closest thing the lab has to a real server. pve-01 is a
+Two of them do the heavy lifting. Node 00 is an EPYC 7282 with 256 GB of ECC memory in a 4U
+hot-swap chassis, and it is the closest thing the lab has to a real server. Node 01 is a
 Threadripper, which I will come back to because it has earned its own paragraph. Both run ECC
 and both have discrete GPUs passed through to Kubernetes.
 
@@ -39,7 +39,7 @@ nodes that need it and treats the rest as the commodity capacity they are.
 
 ## The machine that will not retire
 
-pve-01 is an ASRock Fatal1ty X399 board I bought in 2019 for a Threadripper workstation. Seven
+Node 01 is an ASRock Fatal1ty X399 board I bought in 2019 for a Threadripper workstation. Seven
 years later it is still running, now as a cluster node. The CPU went from a 1900X to a 2920X,
 the memory grew to 128 GB, and it picked up enterprise network cards along the way, but it is
 the same board sitting on the same silicon platform I started with. The GTX 1080 Ti I gamed on
@@ -52,13 +52,13 @@ architectural fad I have chased. It was a gaming rig, then a workstation, then a
 and it never once needed replacing to make the jump.
 
 It has outlived its own chassis, though. The X399 started in the 4U rackmount unit that now
-holds pve-00. When I needed ECC RDIMM memory and more PCIe lanes, the new EPYC parts took over
+holds Node 00. When I needed ECC RDIMM memory and more PCIe lanes, the new EPYC parts took over
 the 4U and the Threadripper moved into the tower case from my old gaming PC, which is the one
 now standing on the basement floor.
 
 ![An AMD Ryzen Threadripper CPU seated in an ASRock X399 motherboard socket, next to red memory sticks and a Noctua cooler](./img/2020-threadripper-cpu.jpg)
 
-*The Threadripper that is now pve-01. Same socket, same board, several lifetimes of workloads.*
+*The Threadripper that is now Node 01. Same socket, same board, several lifetimes of workloads.*
 
 ## Three GPU generations
 
