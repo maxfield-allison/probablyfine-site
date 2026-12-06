@@ -1,0 +1,77 @@
+---
+import Layout from '../layouts/Layout.astro';
+
+// The colophon. Same shape as /privacy: an opening section, then one ruled
+// block per heading. The copy is the approved text in full; change the words
+// only with a new approval.
+---
+
+<Layout title="Colophon · ProbablyFine" description="A colophon for both of my sites. maxfieldallison.com is my portfolio and probablyfine.dev is my blog.">
+  <section class="max-w-[var(--container-shell)] mx-auto px-6 pt-16 pb-8">
+    <h1 class="text-3xl font-bold">Colophon</h1>
+    <p class="text-[var(--color-ink-dim)] mt-3 leading-relaxed">
+      Both sites are mine. maxfieldallison.com is my portfolio and probablyfine.dev is my blog.
+    </p>
+  </section>
+
+  <section class="max-w-[var(--container-shell)] mx-auto px-6 pb-8">
+    <div class="py-5 border-t border-[var(--color-line)]">
+      <h2 class="font-mono text-sm text-[var(--color-accent)]">Built with</h2>
+      <p class="text-[var(--color-ink-dim)] mt-2 leading-relaxed">
+        Astro generates static pages. The fonts (Inter, JetBrains Mono and a few others) are
+        self-hosted, so no visitor request goes to a font service. The two sites keep their own
+        designs but share a set of build scripts and config files. The blog holds the master copy
+        and the portfolio syncs from it.
+      </p>
+    </div>
+
+    <div class="py-5 border-t border-[var(--color-line)]">
+      <h2 class="font-mono text-sm text-[var(--color-accent)]">Where they're served from</h2>
+      <p class="text-[var(--color-ink-dim)] mt-2 leading-relaxed">
+        Each site runs as a container on the Kubernetes cluster in my homelab, behind its ingress.
+        A copy of the same build sits on Cloudflare Pages as a failover. The footer on both sites
+        says "Served from the homelab" or "Served from the backup copy", depending on which one
+        answered.
+      </p>
+    </div>
+
+    <div class="py-5 border-t border-[var(--color-line)]">
+      <h2 class="font-mono text-sm text-[var(--color-accent)]">How a change ships</h2>
+      <p class="text-[var(--color-ink-dim)] mt-2 leading-relaxed">
+        GitHub holds the source. A push to main runs a deploy workflow that publishes to
+        Cloudflare Pages and builds the container image the cluster picks up. I also keep a
+        mirror of the repository that runs CI on every revision: a full build, a browser test in
+        headless Chromium and a secret scan.
+      </p>
+    </div>
+
+    <div class="py-5 border-t border-[var(--color-line)]">
+      <h2 class="font-mono text-sm text-[var(--color-accent)]">Security</h2>
+      <p class="text-[var(--color-ink-dim)] mt-2 leading-relaxed">
+        One policy file in each repository generates both the nginx headers and the Cloudflare
+        headers file, and the build fails if either one drifts from it. That covers
+        Content-Security-Policy, HSTS, frame protection, Referrer-Policy and Permissions-Policy.
+        Neither site loads third-party scripts. The only outside host the policy allows is
+        comments.probablyfine.dev, the self-hosted comments service on the blog.
+      </p>
+    </div>
+
+    <div class="py-5 border-t border-[var(--color-line)]">
+      <h2 class="font-mono text-sm text-[var(--color-accent)]">Privacy</h2>
+      <p class="text-[var(--color-ink-dim)] mt-2 leading-relaxed">
+        Analytics run on Umami, which I host myself. What the sites store is all on the
+        <a href="/privacy">privacy page</a>.
+      </p>
+    </div>
+
+    <div class="py-5 border-t border-[var(--color-line)]">
+      <h2 class="font-mono text-sm text-[var(--color-accent)]">Small features</h2>
+      <ul class="text-[var(--color-ink-dim)] mt-2 leading-relaxed list-disc pl-5 space-y-1">
+        <li>Ctrl+K (Cmd+K on a Mac) opens a command palette on both sites.</li>
+        <li>The backtick key opens a small terminal on the blog.</li>
+        <li>The blog has an RSS feed at /rss.xml and a JSON feed at /feed.json. The portfolio's notes have both too.</li>
+        <li>Replies to a post's Bluesky announcement are fetched when I build the site and shown under the post.</li>
+      </ul>
+    </div>
+  </section>
+</Layout>

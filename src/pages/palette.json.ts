@@ -38,6 +38,7 @@ const PAGES: Record<string, Omit<Item, 'u'>> = {
   '/ai': { t: 'Where AI enters the work', k: 'Page', g: ['ai policy', 'disclosure'] },
   '/accessibility': { t: 'Accessibility', k: 'Page', g: ['a11y'] },
   '/privacy': { t: 'Privacy', k: 'Page', g: ['analytics', 'cookies'] },
+  '/colophon': { t: 'Colophon', k: 'Page', g: ['built with', 'hosting', 'stack'] },
   '/support': { t: 'Support', k: 'Page', g: ['sponsor', 'donate'] },
 };
 
