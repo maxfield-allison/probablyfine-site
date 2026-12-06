@@ -20,6 +20,9 @@ already sitting on a shelf when a problem needed solving.
 
 The cluster is five Proxmox nodes, and they are not equals.
 
+> [!NOTE]
+> Update, December 2026: it's six nodes now.
+
 Two of them do the heavy lifting. pve-00 is an EPYC 7282 with 256 GB of ECC memory in a 4U
 hot-swap chassis, and it is the closest thing the lab has to a real server. pve-01 is a
 Threadripper, which I will come back to because it has earned its own paragraph. Both run ECC
