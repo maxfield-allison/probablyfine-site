@@ -46,6 +46,8 @@ document.addEventListener('astro:page-load', () => {
       return;
     }
     if (host === location.host) return;
+    // Workshop clicks aren’t tracked.
+    if (host === 'workshop.probablyfine.dev') return;
     a.setAttribute('data-umami-event', 'post-outbound');
     a.setAttribute('data-umami-event-href', host + new URL(a.href).pathname);
     a.setAttribute('data-umami-event-slug', slug);
