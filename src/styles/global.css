@@ -1198,6 +1198,8 @@ a.tag:hover { border-color: var(--color-accent); color: var(--color-accent); }
 .terminal-log { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 12px 16px 4px; }
 .terminal-line { margin: 0; overflow-wrap: anywhere; }
 .terminal-pre { white-space: pre; }
+/* The bundled mono face has no box-drawing or shade glyphs. Name faces whose box characters share its 0.6em advance ahead of the generic fallback, which can be a double-width CJK face that breaks the frame's alignment. */
+.terminal-rack { font-family: 'JetBrains Mono', ui-monospace, Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', monospace; }
 .terminal-dim, .terminal-pair .terminal-dim, .terminal-post .terminal-dim { color: var(--color-ink-dim); }
 .terminal-error { color: var(--color-accent); }
 .terminal-cmd, .terminal-prompt, .terminal-prompt-echo { color: var(--color-accent); }

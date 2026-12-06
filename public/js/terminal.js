@@ -14,13 +14,19 @@
   var DATA_URL = '/terminal.json';
   var PROMPT = 'visitor@probablyfine:~$';
   var LATEST = 10;
-  var COMMANDS = ['cat', 'clear', 'exit', 'help', 'history', 'ls', 'open', 'theme', 'uptime', 'whoami'];
+  // The rack drawing is this many columns wide inside its frame, which keeps the
+  // whole frame on a phone screen in the terminal's monospace face.
+  var RACK_INNER = 34;
+  var RACK_UNITS = 24;
+  var RACK_TEXT = 60;
+  var COMMANDS = ['cat', 'clear', 'exit', 'help', 'history', 'ls', 'open', 'rack', 'theme', 'uptime', 'whoami'];
   var HELP = [
     ['help', 'list the commands'],
     ['ls [posts]', 'list the sections, or the latest posts'],
     ['open <slug|number|section>', 'go to a post or section'],
     ['cat now', 'what is on the Now page'],
     ['uptime', 'the lab in three numbers'],
+    ['rack', 'the rack, front view'],
     ['whoami', 'who is asking'],
     ['theme [name]', 'list or switch themes'],
     ['history', 'commands typed this visit'],
@@ -59,7 +65,7 @@
   // Keep only what the commands can show; a link is only followed when it is a
   // path on this site.
   function clean(raw) {
-    var out = { sections: [], posts: [], now: [], facts: {} };
+    var out = { sections: [], posts: [], now: [], rack: [], facts: {} };
     if (!raw || typeof raw !== 'object') return out;
     (Array.isArray(raw.sections) ? raw.sections : []).forEach(function (s) {
       if (s && typeof s.name === 'string' && localPath(s.path)) out.sections.push({ name: s.name, path: s.path });
@@ -71,6 +77,24 @@
     });
     (Array.isArray(raw.now) ? raw.now : []).forEach(function (n) {
       if (n) out.now.push({ label: text(n.label), heading: text(n.heading) });
+    });
+    (Array.isArray(raw.rack) ? raw.rack : []).slice(0, RACK_UNITS).forEach(function (u) {
+      if (u && u.kind === 'blank') out.rack.push({ kind: 'blank' });
+      else if (u && u.kind === 'unit' && typeof u.name === 'string' && u.name) {
+        out.rack.push({
+          kind: 'unit',
+          name: u.name.slice(0, RACK_TEXT),
+          role: text(u.role).slice(0, RACK_TEXT),
+          specs: (Array.isArray(u.specs) ? u.specs : [])
+            .filter(function (spec) {
+              return typeof spec === 'string' && spec;
+            })
+            .slice(0, 6)
+            .map(function (spec) {
+              return spec.slice(0, RACK_TEXT);
+            }),
+        });
+      }
     });
     ['nodes', 'apps', 'tib'].forEach(function (key) {
       var f = raw.facts && raw.facts[key];
@@ -161,6 +185,75 @@
     return prefix.length === 1 ? prefix[0] : null;
   }
 
+  // ---- The rack drawing ---------------------------------------------------
+
+  // Break a string at spaces into lines of at most `width` characters; a word
+  // longer than that is cut, so no line can push the frame out of shape.
+  function wrap(value, width) {
+    var lines = [];
+    var current = '';
+    value.split(' ').forEach(function (word) {
+      while (word.length > width) {
+        if (current) lines.push(current);
+        lines.push(word.slice(0, width));
+        current = '';
+        word = word.slice(width);
+      }
+      if (current && current.length + 1 + word.length > width) {
+        lines.push(current);
+        current = word;
+      } else {
+        current = current ? current + ' ' + word : word;
+      }
+    });
+    if (current) lines.push(current);
+    return lines;
+  }
+
+  function framed(content) {
+    return '│ ' + content + ' '.repeat(RACK_INNER - 2 - content.length) + ' │';
+  }
+
+  // The front view as lines of text: one box, a rule between units, a shaded
+  // blanking panel where a unit is not. Each unit shows its role and specs.
+  function rackLines(units) {
+    var rule = '─'.repeat(RACK_INNER);
+    var label = ' blanking panel ';
+    var shade = '░'.repeat((RACK_INNER - label.length) / 2);
+    var out = ['┌' + rule + '┐'];
+    units.forEach(function (u, i) {
+      if (i) out.push('├' + rule + '┤');
+      if (u.kind === 'blank') {
+        out.push('│' + shade + label + shade + '│');
+        return;
+      }
+      wrap(u.role ? u.name + ' · ' + u.role : u.name, RACK_INNER - 2).forEach(function (row) {
+        out.push(framed(row));
+      });
+      u.specs.forEach(function (spec) {
+        wrap(spec, RACK_INNER - 4).forEach(function (row) {
+          out.push(framed('  ' + row));
+        });
+      });
+    });
+    out.push('└' + rule + '┘');
+    return out;
+  }
+
+  // The drawing is box characters, which a screen reader would read one by one;
+  // it is announced as a picture with the units spelled out instead.
+  function rackSummary(units) {
+    return (
+      'Front view of the rack, top to bottom: ' +
+      units
+        .map(function (u) {
+          if (u.kind === 'blank') return 'blanking panel';
+          return [u.name + (u.role ? ', ' + u.role : '')].concat(u.specs).join(', ');
+        })
+        .join('; ')
+    );
+  }
+
   // ---- Commands -----------------------------------------------------------
 
   var run = {
@@ -214,6 +307,19 @@
       line(f.apps.value + ' Argo apps (' + f.apps.verified + ')');
       line(f.tib.value + ' TiB of Ceph, raw (' + f.tib.verified + ')');
       line('Dates are when each figure was checked; nothing here is live.', 'terminal-dim');
+    },
+    rack: function () {
+      if (!data.rack.length) return fail('rack: no rack data available.');
+      var drawing = line(rackLines(data.rack).join('\n'), 'terminal-pre terminal-rack');
+      drawing.setAttribute('role', 'img');
+      drawing.setAttribute('aria-label', rackSummary(data.rack));
+      var f = data.facts;
+      var figures = [];
+      if (f.nodes) figures.push(f.nodes.value + ' Talos nodes (' + f.nodes.verified + ')');
+      if (f.apps) figures.push(f.apps.value + ' Argo apps (' + f.apps.verified + ')');
+      if (f.tib) figures.push(f.tib.value + ' TiB of Ceph, raw (' + f.tib.verified + ')');
+      if (figures.length) line(figures.join(' · '));
+      line('A stylised front view, in no real order. Dates are when each figure was checked; nothing here is live.', 'terminal-dim');
     },
     whoami: function () {
       line('a visitor');

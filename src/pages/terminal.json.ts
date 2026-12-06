@@ -1,13 +1,14 @@
 import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
-import { argoApplications, cephRawTiB, talosNodes } from '../data/facts';
+import { argoApplications, cephRawTiB, proxmoxNodes, talosNodes } from '../data/facts';
 import { focus } from '../data/now';
 import { listed } from '../lib/posts';
 
 // The data /js/terminal.js reads, built at build time into one small
 // same-origin file: the sections `ls` lists, every post (newest first, with
 // its date), the /now items, and the lab figures `uptime` quotes with the date
-// each was last checked. Nothing here is fetched live.
+// each was last checked, and the stylised rack `rack` draws. Nothing here is
+// fetched live.
 
 const SECTIONS = [
   { name: 'blog', path: '/blog' },
@@ -21,6 +22,38 @@ const SECTIONS = [
   { name: 'search', path: '/search' },
 ];
 
+// The rack, top to bottom, as the units `rack` draws. Compute units come from the
+// published Proxmox inventory, so they cannot drift from the Labs page; the rest
+// repeat what Labs and "A tour of the rack" already say about the firewalls, the
+// core switch and storage. Roles and specs only: no hostnames, addresses or
+// serials, and the order is for the picture, not the real positions.
+const BLANK = { kind: 'blank' };
+const unit = (name: string, role: string, specs: string[]) => ({ kind: 'unit', name, role, specs });
+const compute = (index: number) => {
+  const n = proxmoxNodes.value[index];
+  return unit(n.name, n.role, [
+    `${n.cpu}, ${n.cores}c/${n.threads}t`,
+    `${n.ramGB} GB${n.ecc ? ' ECC' : ''}`,
+    n.gpu,
+  ]);
+};
+const RACK = [
+  BLANK,
+  unit('Firewall A', 'HA pair', ['OPNsense, CARP failover']),
+  unit('Firewall B', 'HA pair', ['OPNsense, CARP failover']),
+  BLANK,
+  unit('Core switch', '10GbE core', ['Brocade ICX6610', 'jumbo frames']),
+  BLANK,
+  compute(2),
+  compute(3),
+  compute(4),
+  compute(1),
+  compute(5),
+  compute(0),
+  unit('Storage', 'Ceph across the nodes', ['HDD bulk, NVMe fast pool', 'Optane metadata', 'Proxmox Backup Server']),
+  BLANK,
+];
+
 export const GET: APIRoute = async () => {
   const posts = (await getCollection('posts', listed)).sort(
     (a, b) => b.data.date.getTime() - a.data.date.getTime(),
@@ -32,6 +65,7 @@ export const GET: APIRoute = async () => {
       title: post.data.title,
       date: post.data.date.toISOString().slice(0, 10),
     })),
+    rack: RACK,
     now: focus.map(({ label, heading }) => ({ label, heading })),
     facts: {
       nodes: { value: talosNodes.value, verified: talosNodes.verified },

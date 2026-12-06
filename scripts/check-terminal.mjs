@@ -114,7 +114,7 @@ try {
   await check('help lists the commands', async () => {
     await run(page, 'help');
     const out = await text(page);
-    for (const word of ['ls', 'open', 'theme', 'uptime', 'whoami', 'history', 'clear', 'exit']) {
+    for (const word of ['ls', 'open', 'rack', 'theme', 'uptime', 'whoami', 'history', 'clear', 'exit']) {
       assert.ok(out.includes(word), 'help does not mention ' + word);
     }
   });
@@ -156,6 +156,36 @@ try {
     await page.keyboard.press('Tab');
     assert.ok((await typed(page).inputValue()).startsWith('open ' + latest[0].slug.slice(0, 6)));
     await typed(page).fill('');
+  });
+
+  await check('rack draws an aligned front view from the data, with dated figures and no identifiers', async () => {
+    const units = data.rack.filter((unit) => unit.kind === 'unit');
+    assert.equal(units.filter((unit) => /^Node \d\d$/.test(unit.name)).length, 6, 'the rack lists six compute nodes');
+    assert.ok(units.some((unit) => /switch/i.test(unit.name)), 'the rack lists a core switch');
+    assert.equal(units.filter((unit) => /^Firewall /.test(unit.name)).length, 2, 'the rack lists a firewall pair');
+    assert.ok(units.some((unit) => unit.name === 'Storage'), 'the rack lists storage');
+    assert.ok(data.rack.some((unit) => unit.kind === 'blank'), 'the rack has blanking panels');
+    await page.evaluate(() => document.querySelector('.terminal-log').replaceChildren());
+    await run(page, 'rack');
+    const drawing = page.locator('.terminal-log .terminal-pre');
+    await drawing.waitFor();
+    const rows = (await drawing.textContent()).split('\n');
+    assert.ok(rows[0].startsWith('┌') && rows.at(-1).startsWith('└'), 'the drawing is a closed box');
+    assert.equal(new Set(rows.map((row) => [...row].length)).size, 1, 'every row of the drawing is the same width');
+    for (const unit of units) {
+      assert.ok(rows.some((row) => row.includes(unit.name)), 'the drawing lacks ' + unit.name);
+      for (const spec of unit.specs) {
+        assert.ok(rows.join(' ').replace(/\s*│\s*/g, ' ').includes(spec.split(' ')[0]), 'the drawing lacks the spec ' + spec);
+      }
+    }
+    assert.equal(rows.filter((row) => row.includes('blanking panel')).length, data.rack.filter((unit) => unit.kind === 'blank').length);
+    assert.equal(await drawing.getAttribute('role'), 'img');
+    assert.match(await drawing.getAttribute('aria-label'), /^Front view of the rack, top to bottom: /);
+    const out = await text(page);
+    assert.match(out, /\d+ Talos nodes \(\d{4}-\d\d-\d\d\) · \d+ Argo apps \(\d{4}-\d\d-\d\d\) · \d+ TiB of Ceph, raw \(\d{4}-\d\d-\d\d\)/);
+    assert.doesNotMatch(out, /\b(?:\d{1,3}\.){3}\d{1,3}\b|\bpve-\d|\.local\.|vmid/i, 'the rack output names a host, address or VMID');
+    assert.equal(await page.locator('.terminal-log .terminal-pre a, .terminal-log .terminal-pre *').count(), 0, 'rack output is plain text');
+    await page.evaluate(() => document.querySelector('.terminal-log').replaceChildren());
   });
 
   await check('theme lists names and switches the site theme through its selector', async () => {
@@ -236,10 +266,17 @@ try {
     const phone = await newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
     await phone.page.goto(origin + '/', { waitUntil: 'networkidle' });
     await phone.page.evaluate(() => window.pfTerminal.open());
+    await run(phone.page, 'rack');
+    await phone.page.locator('.terminal-rack').waitFor();
     await check('Phone: the terminal fits the screen', async () => {
       const box = await phone.page.locator('.terminal-panel').boundingBox();
       assert.ok(box.x >= 0 && box.x + box.width <= 390 && box.y >= 0 && box.y + box.height <= 844);
       assert.equal(await phone.page.evaluate(() => document.documentElement.scrollWidth <= 390), true);
+      // The rack drawing is the widest thing the terminal prints: all of it on screen, no sideways scroll.
+      assert.equal(await phone.page.evaluate(() => {
+        const log = document.querySelector('.terminal-log');
+        return log.scrollWidth <= log.clientWidth;
+      }), true, 'the rack drawing overflows the log at phone width');
     });
     assert.deepEqual(phone.problems, []);
     await phone.context.close();
