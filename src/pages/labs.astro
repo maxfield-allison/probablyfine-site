@@ -2,6 +2,8 @@
 import Layout from '../layouts/Layout.astro';
 import Topology from '../components/Topology.astro';
 import ScrollTable from '../components/ScrollTable.astro';
+import RackElevation from '../components/RackElevation.astro';
+import RequestPath from '../components/RequestPath.astro';
 import rack from '../content/posts/img/2025-basement-rack.jpg';
 import { Image } from 'astro:assets';
 import whitebox from '../content/posts/img/2017-whitebox.jpg';
@@ -96,6 +98,10 @@ const services = [
 ---
 
 <Layout title="This is what the hobby turned into. · ProbablyFine" description="A dated view of Maxfield Allison's home lab: Proxmox, Talos Kubernetes, Ceph, four GPU generations and the relationships between application and recovery tools." ogImage="/og/labs.png" ogAlt="The lab. A hobby with dependencies">
+  {/* The rack figures' behaviour. In the head slot so it loads once and keeps
+      working when the router shows this page again. */}
+  <script is:inline defer src="/js/rack-figures.js" slot="head"></script>
+
   {/* Hero: the claim on the left, the evidence on the right. The rack photo
       belongs above the fold because this page's whole job is making "I actually
       run this" undeniable, and a picture of the thing does that faster than any
@@ -181,6 +187,9 @@ const services = [
   <!-- Cluster -->
   <section class="reveal wide py-8">
     <h2 class="hash"># Compute underneath the cluster</h2>
+    <div class="mt-4 mb-8">
+      <RackElevation />
+    </div>
     <ScrollTable label="Cluster nodes table">
       <table class="w-full text-sm">
         <thead class="font-mono text-xs text-[var(--color-ink-dim)] border-b border-[var(--color-line)]">
@@ -267,6 +276,9 @@ const services = [
     <p class="text-[var(--color-ink-dim)] text-sm mt-3 max-w-2xl leading-relaxed">
       Cilium handles Kubernetes networking and BGP service advertisement. Traefik handles ingress. Technitium provides internal DNS and Cloudflare public DNS. dnsweaver grew from keeping those DNS views aligned with services.
     </p>
+    <div class="mt-6 mb-2">
+      <RequestPath />
+    </div>
     <p class="text-[var(--color-ink-dim)] text-sm mt-4 max-w-2xl leading-relaxed">
       The per-node 10GbE cards are a museum of whatever was good and cheap at the time: Intel
       X550, Mellanox ConnectX-3 Pro and ConnectX-5, and Chelsio T320. They all do the same job. Edge

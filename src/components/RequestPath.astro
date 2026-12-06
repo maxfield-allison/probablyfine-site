@@ -1,13 +1,14 @@
 ---
-// Prototype: the two ways a page request can reach a visitor. The homelab path
-// runs visitor, Cloudflare, the OPNsense HA pair, Traefik ingress, then the
-// site's container in Kubernetes. The backup path ends at the copy of the same
-// build on Cloudflare Pages. Both are described on the Colophon and Labs pages.
+// The two ways a page request can reach a visitor. The homelab path runs
+// visitor, Cloudflare, the OPNsense firewall VMs (an HA pair, so not a box in
+// the rack), Traefik ingress, then the site's container in Kubernetes. The
+// backup path ends at the copy of the same build on Cloudflare Pages. Both are
+// described on the Colophon and Labs pages.
 //
 // Which one is lit comes from /served.json, the same answer the footer's
 // "served from" line uses (see public/js/served-from.js): nginx on the homelab
 // replies {"from":"homelab"} and the Pages copy ships {"from":"pages"}.
-// /js/rack-proto.js reads it and sets data-served on the figure.
+// /js/rack-figures.js reads it and sets data-served on the figure.
 //
 // Without JavaScript, or when the answer is missing or not one of those two
 // values, the figure carries no data-served attribute: both paths are drawn
@@ -26,7 +27,7 @@ const lanes: { id: 'homelab' | 'pages'; title: string; hops: Hop[] }[] = [
     hops: [
       { name: 'Visitor', note: 'a browser' },
       { name: 'Cloudflare', note: 'DNS and proxied edge' },
-      { name: 'Firewall', note: 'OPNsense HA pair' },
+      { name: 'OPNsense VMs', note: 'the firewall, an HA pair' },
       { name: 'Ingress', note: 'Traefik on Kubernetes' },
       { name: 'Pod', note: 'the site, in an nginx container' },
     ],
@@ -43,7 +44,7 @@ const lanes: { id: 'homelab' | 'pages'; title: string; hops: Hop[] }[] = [
 ];
 ---
 
-<figure class="path-fig proto" data-path-figure>
+<figure class="path-fig" data-path-figure>
   <p class="path-status" data-path-status></p>
   <div class="lanes">
     {
@@ -72,8 +73,9 @@ const lanes: { id: 'homelab' | 'pages'; title: string; hops: Hop[] }[] = [
     <p>
       <strong>Which path served this page.</strong> The lit path is the one that answered this request, read from the same
       file the footer's "served from" line uses. With scripts off, or if that answer is missing, both paths stay
-      equal and nothing moves. A stand-in for a diagram that will name each hop with a photograph.
+      equal and nothing moves.
     </p>
+    <button type="button" class="btn btn-small" data-motion-toggle aria-pressed="false" hidden>Pause motion</button>
   </figcaption>
 </figure>
 
@@ -236,9 +238,14 @@ const lanes: { id: 'homelab' | 'pages'; title: string; hops: Hop[] }[] = [
   }
   figcaption strong { color: var(--color-ink); font-weight: 600; }
 
-  /* Reduced motion and the pause button: the lit lane stays lit, no pulse. */
+  /* Reduced motion and Still mode (class response-still on <html>): the lit
+     lane stays lit, no pulse. */
   @media (prefers-reduced-motion: reduce) {
     .pulse { display: none !important; }
   }
-  :global([data-motion='paused']) .pulse { display: none !important; }
+  :global(.response-still) .pulse { display: none !important; }
+  /* .btn sets its own display, which would otherwise override the hidden
+     attribute that keeps this button away until the script has wired it. */
+  [data-motion-toggle][hidden] { display: none; }
+  figcaption .btn { margin-top: 0.75rem; }
 </style>
