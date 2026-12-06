@@ -194,7 +194,7 @@ Probably fine.
 
 *Related: the [dnsweaver case study](https://maxfieldallison.com/projects/dnsweaver) on the how and why of the build.*
 
-[See it explained in the Workshop](https://workshop.probablyfine.dev/dnsweaver.html)
+[How dnsweaver manages DNS records](https://workshop.probablyfine.dev/dnsweaver.html)
 
 ---
 

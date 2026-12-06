@@ -174,7 +174,7 @@ For now, that is the arc. A $75 firewall to a Kubernetes cluster, one evolution 
 
 It's probably fine.
 
-[See it explained in the Workshop](https://workshop.probablyfine.dev/homelab.html)
+[How the lab fits together](https://workshop.probablyfine.dev/homelab.html)
 
 ---
 
