@@ -32,8 +32,6 @@ export default defineConfig({
       if (draftPaths.has(path)) return false;
       // /search is noindex: a results page has nothing of its own to rank.
       if (path === '/search') return false;
-      // Prototype pages are noindex and unlinked: nothing under /prototypes is sitemap material.
-      if (path === '/prototypes' || path.startsWith('/prototypes/')) return false;
       return path !== '/integrations' && !path.startsWith('/integrations/');
     },
   })],
