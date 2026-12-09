@@ -83,7 +83,9 @@ try {
   assert.equal(await plainTable.locator('.table-scroll-buttons').isVisible(), false);
   await plainTable.locator('.table-viewport').focus();
   await plain.keyboard.press('ArrowRight');
-  await plain.waitForFunction(() => document.querySelectorAll('#version-comparison .table-viewport')[1].scrollLeft > 0);
+  // Poll on a timer: rAF polling needs frames, and a page with reduced motion and no animation
+  // produces none, so the wait hung though the table had scrolled.
+  await plain.waitForFunction(() => document.querySelectorAll('#version-comparison .table-viewport')[1].scrollLeft > 0, undefined, { polling: 100 });
   await plainCtx.close();
   if (artifactDir) writeFileSync(`${artifactDir}/responsive-results.json`, JSON.stringify({ browser: browser.version(), results, failures }, null, 2));
   assert.deepEqual(failures, []);
