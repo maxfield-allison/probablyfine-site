@@ -33,7 +33,7 @@ assert.ok(csp?.includes("script-src 'self'"), 'no CSP found in public/_headers')
 const data = await (await fetch(origin + '/palette.json')).json();
 const target = data.items.find((item) => item.k === 'Post' || item.k === 'Project');
 assert.ok(target, 'palette.json lists no post or project');
-const themeKey = portfolio ? 'mfa-theme' : 'pf-theme';
+const themeKey = portfolio ? 'mfa-theme' : 'arcology-theme';
 
 const browser = await chromium.launch({
   executablePath: browserPath,

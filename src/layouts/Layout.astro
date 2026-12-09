@@ -3,6 +3,7 @@ import '../styles/global.css';
 import { ClientRouter } from 'astro:transitions';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
+import LivingHeader from '../components/LivingHeader.astro';
 import SiteResponse from '../components/SiteResponse.astro';
 import '../styles/response.css';
 import shareCards from '../data/share-cards.json';
@@ -91,6 +92,14 @@ const siteLd = {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="dark light" />
     <meta name="theme-color" content="#0a0e12" />
+    {/* Theme before first paint, ahead of every stylesheet. Arcology Time
+        0.3.0 is vendored unchanged in public/arcology-time/ (pinned; the
+        commit that added it records each file's sha256). theme-boot.js
+        translates the old pf-theme choice first, so the module finds it.
+        Static files: the CSP allows only same-origin scripts. */}
+    <script is:inline src="/js/theme-boot.js"></script>
+    <script is:inline src="/arcology-time/arcology-time.js"></script>
+    <link rel="stylesheet" href="/arcology-time/arcology-time.css" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
@@ -142,9 +151,9 @@ const siteLd = {
         namespace, so internal links keep their view transition — see the
         header comment in public/js/interactions.js. */}
     <script is:inline defer src="/js/interactions.js"></script>
-    {/* Theme before first paint; motion after. Static files: the CSP allows
-        only same-origin scripts. */}
-    <script is:inline src="/js/theme.js"></script>
+    {/* The Theme select and Pause motion, then motion, once the page is
+        parsed. Static files, as above. */}
+    <script is:inline defer src="/js/theme-site.js"></script>
     <script is:inline defer src="/js/motion.js"></script>
     {/* Fills the footer's "served from" line; same-origin, so no CSP change. */}
     <script is:inline defer src="/js/served-from.js"></script>
@@ -169,6 +178,7 @@ const siteLd = {
           </div>
           <a href="#main-content" class="skip-link" data-track="skip-link">Skip to content</a>
           <Nav />
+          <LivingHeader />
           <main id="main-content" tabindex="-1" class="flex-1">
             <slot />
           </main>
