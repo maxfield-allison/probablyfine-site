@@ -3,11 +3,13 @@
 // paint. Static file: the CSP allows only same-origin scripts.
 //
 // 1. The theme choice moved from `pf-theme` to the shared key `arcology-theme`.
-//    Dark, OLED, Light and Twilight keep their meaning. The old value is kept
-//    under `arcology-theme-legacy` for one release, so a revert can read it
-//    back, and the old key is removed. Any other old value (the long-retired
-//    "whimsical", which meant today's Twilight) is not carried over: the
-//    visitor lands on Auto and the old value stays in the legacy key.
+//    Dark, OLED, Light and Twilight keep their meaning, and the long-retired
+//    "whimsical", which the old code showed as Twilight, becomes Twilight. Any
+//    other old value is not carried over and the visitor lands on Auto. The
+//    old key is removed; its value is kept under `arcology-theme-legacy` for
+//    one release as a record only. Nothing reads it: a plain revert of this
+//    change brings back code that reads only `pf-theme`, so saved choices
+//    reset to Dark until the visitor picks again.
 // 2. Two classes the stylesheet waits for: `theme-ready` shows the theme
 //    controls (a page without script shows none it cannot use), and
 //    `motion-ready` enables entrance animations only when motion is welcome,
@@ -18,14 +20,16 @@
   var KEY = 'arcology-theme';
   var LEGACY_KEY = 'arcology-theme-legacy';
   var MOTION_KEY = 'arcology-motion';
-  var CARRIED = { dark: true, oled: true, light: true, twilight: true };
+  // Old value -> new value. Old "whimsical" was shown as Twilight.
+  var CARRIED = { dark: 'dark', oled: 'oled', light: 'light', twilight: 'twilight', whimsical: 'twilight' };
 
   function migrate() {
     try {
       var old = localStorage.getItem(OLD_KEY);
       if (old === null) return;
       // A choice already made under the new key is newer than the old one.
-      if (CARRIED[old] === true && localStorage.getItem(KEY) === null) localStorage.setItem(KEY, old);
+      var carried = Object.prototype.hasOwnProperty.call(CARRIED, old) ? CARRIED[old] : null;
+      if (carried && localStorage.getItem(KEY) === null) localStorage.setItem(KEY, carried);
       localStorage.setItem(LEGACY_KEY, old);
       localStorage.removeItem(OLD_KEY);
     } catch (storageBlocked) {
