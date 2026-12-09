@@ -9,7 +9,9 @@
 //   - Restores the theme and motion attributes after the router swaps <html>.
 //   - Keeps one motion setting: Pause motion, the footer's Still mode and the
 //     Labs figures' Pause buttons all show and change the same state, which
-//     the module stores under `arcology-motion`.
+//     the module stores under `arcology-motion`. The choice is also held here
+//     for the visit, so it survives client-routed navigation when storage is
+//     blocked and the module cannot read it back.
 (function () {
   if (window.__arcologySiteBound) return;
   window.__arcologySiteBound = true;
@@ -18,6 +20,10 @@
   if (!AT) return; // The head script failed to load: the page keeps its fallback look.
   var root = document.documentElement;
   var labelWatch = null;
+  // Pause motion as chosen during this visit: null until the visitor presses
+  // the button, then true or false. Storage is the record across visits; this
+  // is the record across client-routed pages when storage is blocked.
+  var visitPaused = null;
 
   function paused() {
     return root.getAttribute('data-motion') === 'paused';
@@ -77,20 +83,37 @@
     if (button && !button.hasAttribute('data-at-mounted')) {
       button.setAttribute('data-at-mounted', '');
       AT.mountMotionToggle(button);
+      // The module set the button from storage; a choice made this visit wins.
+      if (visitPaused !== null && visitPaused !== paused()) applyPaused(button, visitPaused);
       // Registered after the module's own handler, so the new state is set.
-      button.addEventListener('click', syncStill);
+      button.addEventListener('click', function () {
+        visitPaused = paused();
+        syncStill();
+      });
     }
     syncStill();
   }
 
+  // Sets the same state the module's own click handler sets.
+  function applyPaused(button, want) {
+    if (want) root.setAttribute('data-motion', 'paused');
+    else root.removeAttribute('data-motion');
+    if (button) button.setAttribute('aria-pressed', String(want));
+  }
+
   function restoreAfterSwap() {
-    var stored = false;
-    try {
-      stored = localStorage.getItem(AT.MOTION_KEY) === 'paused';
-    } catch (storageBlocked) {
-      // Blocked storage: motion runs, as the module itself assumes.
+    var want = visitPaused;
+    if (want === null) {
+      want = false;
+      try {
+        want = localStorage.getItem(AT.MOTION_KEY) === 'paused';
+      } catch (storageBlocked) {
+        // Blocked storage and no choice yet this visit: motion runs.
+      }
     }
-    if (stored) root.setAttribute('data-motion', 'paused');
+    applyPaused(null, want);
+    // theme-boot.js decided motion-ready from storage alone.
+    if (want) root.classList.remove('motion-ready');
     AT.apply(root);
   }
 
