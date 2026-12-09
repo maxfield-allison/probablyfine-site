@@ -53,9 +53,10 @@ import Layout from '../layouts/Layout.astro';
 //     opens the admin UI profile page, whose "Delete my account" calls
 //     DELETE /api/auth/profile. The strings are in the live admin bundle.
 //     Not exercised end to end: that would mean creating an account in prod.
-//   - server logs: Traefik access logs for the public routers show Cloudflare
-//     edge addresses as the client; the cluster's log store keeps them for
-//     14 days, read from its live retention setting.
+//   - server logs: the cluster's log store keeps them for 14 days, read from its live retention
+//     setting. On 2026-09-23 the access logs showed Cloudflare edge addresses as the client; a
+//     live check on 2026-12-09 found visitors' own addresses (none of 40 sampled lines was from a
+//     Cloudflare range), since Traefik now trusts Cloudflare's forwarded headers. v1.12 says so.
 // The runbook for access and erasure requests is kept privately.
 //
 // If you change what is collected, change this page in the same commit, and add
@@ -71,7 +72,7 @@ const log = [
     version: 'v1.12',
     date: '2026-12-09',
     body:
-      'Added who is responsible for these sites, why each kind of data is kept and on what legal basis, who receives it, how long it is kept, and your rights, including the right to complain to a data protection authority.' +
+      'Added who runs these sites, the legal basis for each kind of data, who else sees it, how long it\'s kept, what happens to backups, and your rights, including complaining to a data protection authority.' +
       (commentIpRetentionEnforced ? ' IP addresses saved with comments and sign-ups are now erased after 30 days.' : ''),
   },
   { version: 'v1.11', date: '2026-12-06', body: 'Added the Workshop at workshop.probablyfine.dev, which counts page views with the same self-hosted analytics.' },
@@ -152,8 +153,8 @@ const log = [
     <div class="py-5 border-t border-[var(--color-line)]">
       <h2 class="font-mono text-sm text-[var(--color-accent)]"># Who is responsible</h2>
       <p class="text-[var(--color-ink-dim)] mt-2 leading-relaxed">
-        I am. These sites are run by Maxfield Allison, one person, and under GDPR that makes me
-        the controller of what's described on this page. To reach me about any of it, email{' '}
+        I am. I'm Maxfield Allison, one person running both sites, and under GDPR that makes me
+        the controller of what's described here. To reach me about any of it, email{' '}
         <a href="mailto:hello@maxfieldallison.com" data-umami-event="email-click" class="hover:text-[var(--color-ink)]">hello@maxfieldallison.com</a>.
       </p>
     </div>
@@ -325,9 +326,9 @@ const log = [
       <h2 class="font-mono text-sm text-[var(--color-accent)]"># server logs</h2>
       <p class="text-[var(--color-ink-dim)] mt-2 leading-relaxed">
         The web servers in my cluster log each request: the address it came from, the page, the
-        referrer and the browser. For visits from the internet that address is Cloudflare's rather
-        than yours, because Cloudflare sits in front of the site. The logs are kept for 14 days and
-        are used to find faults.
+        referrer and the browser. For visits from the internet that address is yours: Cloudflare
+        passes it on and my cluster records it. The logs are kept for 14 days and are used to find
+        faults and abuse.
       </p>
     </div>
 
@@ -354,30 +355,23 @@ const log = [
     <div class="py-5 border-t border-[var(--color-line)]">
       <h2 class="font-mono text-sm text-[var(--color-accent)]"># Why I keep it, and who gets it</h2>
       <p class="text-[var(--color-ink-dim)] mt-2 leading-relaxed">
-        GDPR asks me to name a lawful basis for each thing I keep. Here that's either legitimate
-        interest (Article 6(1)(f)) or, for an account, that I need it to give you what you asked
-        for (Article 6(1)(b)). Nothing on this page rests on your consent, which is why there's no
-        cookie banner.
+        GDPR asks me to name a lawful basis for each thing I keep. Nothing on this page rests on
+        your consent, and nothing stored in your browser needs it, so there's no cookie banner.
       </p>
       <p class="text-[var(--color-ink-dim)] mt-3 leading-relaxed">
-        Visits and interactions: legitimate interest. I want to know what gets read and which pages
-        are slow. Nothing is stored on your device and no IP address is written down, so the
-        intrusion is small.
+        Apart from the account below, all of it rests on legitimate interest (Article 6(1)(f)):
+        knowing what gets read and which pages are slow, publishing the comment you wrote under the
+        name you picked, catching spam and abuse with the shortened IP address and country, finding
+        faults and abuse in the server logs, letting signed-in users see their sessions, seeing
+        which posts with comments get read, giving you an avatar, and showing the replies that were
+        published in reply to my posts on Bluesky. The analytics store nothing on your device and
+        write down no IP address, so what I get is about the pages, not about you.
+        You can have a Bluesky reply removed, as described above.
       </p>
       <p class="text-[var(--color-ink-dim)] mt-3 leading-relaxed">
-        A comment and the name you chose for it: legitimate interest. You wrote it to be published,
-        under a name you picked. An account's email address, display name and password: Article
-        6(1)(b), because you asked for an account and the email is your login. I don't use it for
-        anything else. You can comment without an account, so you only give an email address if you
-        want one.
-      </p>
-      <p class="text-[var(--color-ink-dim)] mt-3 leading-relaxed">
-        The shortened IP address and country kept with comments, sign-ups and login sessions:
-        legitimate interest, in spam and abuse. The browser and operating system kept with login
-        sessions, and the comment server's own page-view counts: legitimate interest, so signed-in
-        users can see their sessions and I can see the comment server's own statistics. The hashed
-        email address sent to Gravatar: legitimate interest, to give you an avatar. The server
-        logs: legitimate interest, in finding faults and abuse.
+        An account's email address, display name and password rest on Article 6(1)(b), because you
+        asked for an account and the email is your login. I don't use it for anything else. You can
+        comment without an account, so you only give me an email address if you want an account.
       </p>
       <p class="text-[var(--color-ink-dim)] mt-3 leading-relaxed">
         The cookie, the local storage and the arcade saves under "Choices saved in your browser" are
@@ -385,20 +379,21 @@ const log = [
         your consent either.
       </p>
       <p class="text-[var(--color-ink-dim)] mt-3 leading-relaxed">
-        Nobody receives any of this from me for their own use, and none of it is sold or shared for
-        advertising. The outside services that touch it are the ones named above: Cloudflare, in
-        front of the site, and Gravatar, which gets the hashed email address once at sign-up. The
-        rest stays on my own hardware.
+        I don't hand any of this to anyone else to use, and none of it is sold or shared for
+        advertising. Cloudflare sees every request, because it sits in front of the site, and
+        handles that under its own terms. It is a US company, and every request to these sites
+        passes through it. Gravatar gets the hashed email address once, at sign-up. Bluesky gets
+        nothing about you. The rest stays on my own hardware.
       </p>
     </div>
 
     <div class="py-5 border-t border-[var(--color-line)]">
       <h2 class="font-mono text-sm text-[var(--color-accent)]"># Retention and requests</h2>
       <p class="text-[var(--color-ink-dim)] mt-2 leading-relaxed">
-        How long I keep things. Comments and accounts stay until you or I delete them. Login
-        sessions on the comment server expire after 28 days, its own page-view counts are deleted
-        after 31 days, and the server logs after 14. The analytics counts have no deletion date:
-        they hold no IP address, and I keep them while they're useful.
+        Comments and accounts stay until you or I delete them. Login sessions on the comment
+        server expire after 28 days, its own page-view counts are deleted after 31 days, and the
+        server logs after 14. The analytics have no deletion date. They hold no IP address and
+        nothing that names you, and I keep them while they're useful.
       </p>
       {
         commentIpRetentionEnforced && (
@@ -409,9 +404,9 @@ const log = [
         )
       }
       <p class="text-[var(--color-ink-dim)] mt-3 leading-relaxed">
-        When I delete something it leaves the live system at once. Backup copies of the comment
-        database expire on their own schedule, and I don't restore them into use. If I ever
-        restore one, I run the deletion again.
+        When I delete something at your request, it comes out of the live database straight away.
+        Backup copies of the comment database expire on their own schedule. If I ever have to
+        restore one, I run your deletion again first.
       </p>
       <p class="text-[var(--color-ink-dim)] mt-3 leading-relaxed">
         Email me at{' '}
