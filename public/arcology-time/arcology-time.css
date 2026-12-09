@@ -1,0 +1,196 @@
+/*
+ * Arcology Time 0.2.0 reference tokens, contract revision d4 (approved 2026-12-07).
+ * Neutral starting values: a site maps its own names onto --at-* and may repaint every
+ * colour within the contract's floors (section 7). Not allowed to change: OLED canvas
+ * #000000, OLED surfaces no lighter than #121212, the attribute names, the token names.
+ * tests/contrast.test.js reads this file, so keep one declaration per line and the
+ * selector forms below.
+ */
+
+/* Radius and easing do not vary by theme here; a site may vary them per theme. */
+:root {
+  --at-radius: 8px;
+  --at-ease: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Light: warm paper grey. Also the fallback when the script does not run. */
+:root,
+:root[data-theme="light"] {
+  --at-canvas: #ebe8e2;
+  --at-surface: #f4f2ed;
+  --at-raised: #fdfcfa;
+  --at-line: #76726a;
+  --at-ink: #1c1b19;
+  --at-muted: #53504a;
+  --at-accent: #2d5a87;
+  --at-on-accent: #ffffff;
+  --at-focus: #1a55b0;
+  --at-signal-ok: #2b6a38;
+  --at-signal-warn: #8a5600;
+  --at-signal-info: #1d5d8c;
+}
+
+/* Twilight: the blue hour. */
+:root[data-theme="twilight"] {
+  --at-canvas: #1a1c3a;
+  --at-surface: #23264a;
+  --at-raised: #2d3158;
+  --at-line: #8a91c4;
+  --at-ink: #eceefb;
+  --at-muted: #b9bde0;
+  --at-accent: #a9bcff;
+  --at-on-accent: #10132c;
+  --at-focus: #ffd479;
+  --at-signal-ok: #86d9a6;
+  --at-signal-warn: #f3c874;
+  --at-signal-info: #93c8ff;
+}
+
+/* Dark: charcoal. */
+:root[data-theme="dark"] {
+  --at-canvas: #1b1c1e;
+  --at-surface: #242628;
+  --at-raised: #2d2f32;
+  --at-line: #7f8388;
+  --at-ink: #e9e9e7;
+  --at-muted: #b1b3b6;
+  --at-accent: #93bbe9;
+  --at-on-accent: #0f1317;
+  --at-focus: #ffd479;
+  --at-signal-ok: #84d19b;
+  --at-signal-warn: #ecc16a;
+  --at-signal-info: #8fc3f2;
+}
+
+/* OLED: black canvas, only what carries meaning is lit. */
+:root[data-theme="oled"] {
+  --at-canvas: #000000;
+  --at-surface: #0b0b0b;
+  --at-raised: #121212;
+  --at-line: #7a7a7a;
+  --at-ink: #f0f0f0;
+  --at-muted: #a9a9a9;
+  --at-accent: #93bbe9;
+  --at-on-accent: #000000;
+  --at-focus: #ffd479;
+  --at-signal-ok: #84d19b;
+  --at-signal-warn: #ecc16a;
+  --at-signal-info: #8fc3f2;
+}
+
+/* Whimsical: a violet world with four forms, one per sun phase (data-whimsy). */
+:root[data-theme="whimsical"][data-whimsy="day"] {
+  --at-canvas: #f0eaf8;
+  --at-surface: #faf5ec;
+  --at-raised: #ffffff;
+  --at-line: #7a6ba3;
+  --at-ink: #251d3d;
+  --at-muted: #54497a;
+  --at-accent: #ffcf7a;
+  --at-on-accent: #251d3d;
+  --at-focus: #5a3fb0;
+  --at-signal-ok: #2b6a3d;
+  --at-signal-warn: #8a5400;
+  --at-signal-info: #2c5aa0;
+}
+
+:root[data-theme="whimsical"][data-whimsy="twilight"] {
+  --at-canvas: #3a1f48;
+  --at-surface: #482a58;
+  --at-raised: #583668;
+  --at-line: #d79fc6;
+  --at-ink: #fff2f7;
+  --at-muted: #f0d3e4;
+  --at-accent: #ffcf7a;
+  --at-on-accent: #2a1a08;
+  --at-focus: #ffcf7a;
+  --at-signal-ok: #9be0b0;
+  --at-signal-warn: #ffd98a;
+  --at-signal-info: #a9d2ff;
+}
+
+:root[data-theme="whimsical"][data-whimsy="dark"] {
+  --at-canvas: #17132b;
+  --at-surface: #201a3b;
+  --at-raised: #2a2350;
+  --at-line: #8e84cc;
+  --at-ink: #f2edff;
+  --at-muted: #c0b8e8;
+  --at-accent: #ffcf7a;
+  --at-on-accent: #241a05;
+  --at-focus: #ffcf7a;
+  --at-signal-ok: #8fe0aa;
+  --at-signal-warn: #ffd98a;
+  --at-signal-info: #a3ceff;
+}
+
+/* Whimsical night keeps the OLED rules: black canvas, surfaces no lighter than #121212. */
+:root[data-theme="whimsical"][data-whimsy="night"] {
+  --at-canvas: #000000;
+  --at-surface: #0d0b14;
+  --at-raised: #120f1c;
+  --at-line: #8e84cc;
+  --at-ink: #f2edff;
+  --at-muted: #bdb5e4;
+  --at-accent: #ffcf7a;
+  --at-on-accent: #241a05;
+  --at-focus: #ffcf7a;
+  --at-signal-ok: #8fe0aa;
+  --at-signal-warn: #ffd98a;
+  --at-signal-info: #a3ceff;
+}
+
+/* Page defaults a site normally replaces with its own rules. */
+body {
+  background: var(--at-canvas);
+  color: var(--at-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--at-focus);
+  outline-offset: 2px;
+}
+
+/* A theme the visitor picks changes within 200 ms; the sun's change fades over ~1.5 s. */
+:root[data-theme-transition="choice"],
+:root[data-theme-transition="choice"] *,
+:root[data-theme-transition="choice"] *::before,
+:root[data-theme-transition="choice"] *::after {
+  transition: background-color 150ms var(--at-ease), color 150ms var(--at-ease), border-color 150ms var(--at-ease);
+}
+
+:root[data-theme-transition="sun"],
+:root[data-theme-transition="sun"] *,
+:root[data-theme-transition="sun"] *::before,
+:root[data-theme-transition="sun"] *::after {
+  transition: background-color 1.5s var(--at-ease), color 1.5s var(--at-ease), border-color 1.5s var(--at-ease);
+}
+
+/* Reduced motion and Pause motion: no ambient animation, instant theme changes, still scenes. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+:root[data-motion="paused"] *,
+:root[data-motion="paused"] *::before,
+:root[data-motion="paused"] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+/* Forced colours keep the device's palette: decorative scenes go. */
+:root[data-forced-colors="true"] .at-scene {
+  display: none;
+}
+
+@media (forced-colors: active) {
+  .at-scene {
+    display: none;
+  }
+}
