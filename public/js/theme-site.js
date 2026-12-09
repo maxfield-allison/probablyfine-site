@@ -111,7 +111,10 @@
         // Blocked storage and no choice yet this visit: motion runs.
       }
     }
-    applyPaused(null, want);
+    // The new page's button arrives as the server wrote it (not pressed) and is
+    // mounted only on astro:page-load; set its state now so it never shows
+    // the wrong state in between.
+    applyPaused(document.querySelector('[data-arcology-motion]'), want);
     // theme-boot.js decided motion-ready from storage alone.
     if (want) root.classList.remove('motion-ready');
     AT.apply(root);
