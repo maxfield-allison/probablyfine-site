@@ -35,9 +35,6 @@ import Layout from '../layouts/Layout.astro';
 //     comment server (not in dry-run). While it is false, the page carries no 30-day IP sentence and
 //     the v1.12 log entry leaves that claim out. To publish the claim, set it to true in the same
 //     change that confirms the job ran. Nothing else on the page depends on it.
-//   - The backup sentence ("about five weeks") uses the longest backup age from the database
-//     backup configuration defaults, not read live; the VM backup schedule was not checked.
-//     Confirm both before publishing, or soften the sentence.
 //
 // RE-CHECKED 2026-09-23 for v1.5. The DB was not queried;
 // these come from the running pod and the upstream source for its exact tag:
@@ -413,8 +410,8 @@ const log = [
       }
       <p class="text-[var(--color-ink-dim)] mt-3 leading-relaxed">
         When I delete something it leaves the live system at once. Backup copies of the comment
-        database age out on their normal schedule, within about five weeks, and I don't restore
-        them into use. If I ever did, I'd delete again whatever you'd asked me to.
+        database expire on their own schedule, and I don't restore them into use. If I ever
+        restore one, I run the deletion again.
       </p>
       <p class="text-[var(--color-ink-dim)] mt-3 leading-relaxed">
         Email me at{' '}
