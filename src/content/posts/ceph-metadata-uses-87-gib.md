@@ -1,6 +1,6 @@
 ---
 title: "I reserved 2,887 GiB for metadata. Ceph uses 87."
-description: "I sized BlueStore metadata for nineteen spinning-disk OSDs at 4% and reserved 2,887 GiB. They use 87.2 GiB, and the benchmark I was about to publish turned out to be a benchmark of my own VM."
+description: "BlueStore database partitions for nineteen spinning-disk OSDs reserve 2,887 GiB, within the documented 1% to 2% range for RBD. They use 87.2 GiB, and the benchmark I was about to publish turned out to be a benchmark of my own VM."
 date: 2026-09-01
 tags: ["ceph", "storage", "homelab", "measurement"]
 aiRole: drafted
@@ -13,13 +13,13 @@ So I moved it to NVMe. That part worked. The warnings cleared, slow ops went awa
 
 Then I counted the space.
 
-I sized each database partition at 4% of its hard drive, the conservative end of the Reef-era guidance I was working from. Across two nodes, those partitions total 2,887 GiB of enterprise NVMe. Nineteen OSDs are using 87.2 GiB of it.
+The database partitions reserve 1.47% of the HDD capacity on the twelve-disk node and 1.99% on the seven-disk node. That's inside the 1% to 2% the Reef-era guidance gives for RBD. Across two nodes, those partitions total 2,887 GiB of enterprise NVMe. Nineteen OSDs are using 87.2 GiB of it.
 
 That is three percent.
 
-[Ceph's current sizing notes](https://docs.ceph.com/en/latest/rados/configuration/bluestore-config-ref/#sizing) put `block.db` at a 2.5% floor in general, then explain why the workload and release matter. On releases before Squid, 4% was recommended for RGW while RBD usually needed 1% to 2%. This cluster is on Reef. I used 4% for every disk anyway.
+[Ceph's current sizing notes](https://docs.ceph.com/en/latest/rados/configuration/bluestore-config-ref/#sizing) put `block.db` at a 2.5% floor in general, then explain why the workload and release matter. On releases before Squid, 4% was recommended for RGW while RBD usually needed 1% to 2%. At the time, the cluster was on Reef and served RBD and CephFS, with no RGW.
 
-The docs weren't wrong. I'd taken the conservative number for one workload and treated it like a measurement of mine.
+The RBD guidance is twenty to forty times what this cluster uses. Metadata use depends on object count, which a percentage of the data device doesn't capture.
 
 | | disks | reserved | actually used | spilled back to HDD |
 |---|---:|---:|---:|---:|
@@ -27,7 +27,7 @@ The docs weren't wrong. I'd taken the conservative number for one workload and t
 | second node | 7 | 1,517 GiB | 40.4 GiB | 0 |
 | total | 19 | 2,887 GiB | 87.2 GiB | 0 |
 
-The OSDs sit between 2.3% and 4.4% of their own reserved space. Nothing's spilling back onto a hard disk. The plan also capped one NVMe at ten HDD OSDs. [Ceph's current hardware guide](https://docs.ceph.com/en/latest/start/hardware-recommendations/#storage-drives) allows up to fifteen; ten was our blast-radius choice, not a product limit. The twelve-disk node's database is using 47 GiB. One enterprise NVMe isn't having a hard time with that.
+The OSDs sit between 2.3% and 4.4% of their own reserved space. Nothing's spilling back onto a hard disk. The plan also capped one NVMe at ten HDD OSDs and incorrectly called that Ceph's documented limit. The twelve-disk node's database is using 47 GiB. One enterprise NVMe isn't having a hard time with that.
 
 There's a real downside. Losing that NVMe now loses twelve OSDs rather than ten. It isn't data loss, because the pool has three replicas and host-level failure domains, but rebuilding twelve OSDs means moving roughly 23 TiB around spinning disks while the cluster is degraded. I took that trade because leaving two disks out on a rule the measurements didn't support was worse.
 
