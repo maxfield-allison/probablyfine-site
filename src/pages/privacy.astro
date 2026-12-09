@@ -65,13 +65,14 @@ import Layout from '../layouts/Layout.astro';
 //
 // If you change what is collected, change this page in the same commit, and add
 // a log entry at the bottom. The old entries stay.
-const version = 'v1.12';
+const version = 'v1.13';
 const updated = '2026-12-09';
 
 // Held back until the 30-day IP clean-up job is enforcing; see the v1.12 note above.
 const commentIpRetentionEnforced = false;
 
 const log = [
+  { version: 'v1.13', date: '2026-12-09', body: 'This site now saves its theme choice under a new name, shared with the other themed sites, and moves an earlier choice across once. Auto saves nothing and does not use your location. Added Pause motion, which this browser remembers, and Still mode now follows it.' },
   {
     version: 'v1.12',
     date: '2026-12-09',
@@ -315,13 +316,16 @@ const log = [
       </p>
       <p class="text-[var(--color-ink-dim)] mt-3 leading-relaxed">
         Both sites save your theme choice in this browser. Each site remembers its own choice,
-        and it isn't sent to a server. If your browser blocks storage, the choice lasts for this page view.
+        and it isn't sent to a server. On this site, Auto saves nothing: it chooses from your
+        device's light or dark setting and the sun over a fixed place in western Norway, never
+        from your location. Pause motion saves that you paused, in this browser too. If your
+        browser blocks storage, a choice lasts until the page reloads.
       </p>
       <p class="text-[var(--color-ink-dim)] mt-3 leading-relaxed">
         Chronochasm keeps a temporary path through the moments and sources you open. If you
         choose “Save my reading path,” it saves their public identifiers and your
         last moment. “Clear saved path” removes that saved path. This is separate from the
-        existing Chronochasm event counters described above. Still mode does not save a preference.
+        existing Chronochasm event counters described above. Still mode is the same setting as Pause motion.
       </p>
       <p class="text-[var(--color-ink-dim)] mt-3 leading-relaxed">
         The arcade can keep saved games and disk changes in your browser's storage for
