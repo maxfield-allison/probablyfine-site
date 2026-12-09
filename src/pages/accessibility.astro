@@ -39,7 +39,7 @@ const log = [
   {
     version: 'v1.2',
     date: '2026-12-09',
-    body: 'Closed two of the gaps v1.1 left open. On a phone, the tag and label links under post titles are now at least 24 by 24 pixels, measured in a headless browser at 390 pixels wide on the blog index, the tag pages and one post. Markdown tables, including the one in the Ceph metadata post, can now take keyboard focus and be scrolled from a keyboard. The Chronochasm timeline markers are still under 24 pixels and remain listed under known limits. This was not a new audit of the whole site.',
+    body: 'Closed two of the gaps v1.1 left open. On a phone, the tag and label links under post titles are now at least 24 by 24 pixels, measured in a headless browser at 390 pixels wide on the blog index, the tag pages and one post. Markdown tables, including the one in the Ceph metadata post, can now take keyboard focus and be scrolled from a keyboard. Other small text links on a phone, and the Chronochasm timeline markers, are still under 24 pixels and remain listed under known limits. This was not a new audit of the whole site.',
   },
   {
     version: 'v1.1',
@@ -116,6 +116,10 @@ const log = [
         The markers on the Chronochasm timeline are under 24 pixels. Every moment they open
         can also be reached from its card or from the list of all moments, both of which are full
         size.
+      </p>
+      <p class="text-[var(--color-ink-dim)] mt-3 leading-relaxed">
+        On a phone, some plain text links are still smaller than that 24 pixel target: the links in
+        the footer, the "all posts" link, and the post titles on tag pages.
       </p>
     </div>
 
