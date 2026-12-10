@@ -198,7 +198,9 @@
 .site-switch:hover .site-switch-side:not(.is-here), .site-switch:focus-visible .site-switch-side:not(.is-here) { color: var(--color-ink); }
 .site-switch-name { font: 650 12px var(--font-sans); }
 .site-switch-host { font: 400 11px var(--font-mono); }
-@media (max-width: 26rem) {
+/* The 140px halves stay until the full 176px switch and both theme controls
+   (40px plus a 6px margin each side) fit: 354 + 2 x 46 = 446px, so below 28rem. */
+@media (max-width: 28rem) {
   .site-switch { grid-template-columns: 140px 140px; }
   .site-switch-host { display: none; }
 }
@@ -211,8 +213,9 @@
    Auto, what Auto chose and the fjord's clock); the real control is the
    native select laid over it, so the platform's own picker opens. Their
    borders use --at-line, the contract's 3:1 boundary colour. Both stay hidden
-   until the head scripts set theme-ready, so a page without script shows no
-   control that cannot work. */
+   until /js/theme-site.js has mounted them and sets theme-ready, so a page
+   without script, or where that script fails, shows no control that cannot
+   work. */
 .site-switch { grid-row: 1; }
 .theme-controls { grid-column: 3; grid-row: 1; justify-self: start; display: none; align-items: center; gap: 6px; min-width: 0; max-width: calc(100% - 10px); margin-left: 10px; }
 .theme-ready .theme-controls { display: inline-flex; }
