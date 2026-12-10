@@ -88,3 +88,23 @@
   .arcade-player-actions button { flex: 1; min-height: 42px; }
 }
 @media (prefers-reduced-motion: reduce) { .arcade-card { transition: none; } .arcade-card:hover { transform: none; } }
+
+/* Light canvases (Light theme and Whimsical day). The rules above were written for a dark
+   page; here the page text, borders and panels follow the theme tokens instead. The game
+   screens and the player stay dark, as a monitor does. Each game's own colour is darkened
+   so its year and link keep 4.5:1 on the light surface. */
+:root:is([data-theme='light'], [data-whimsy='day']) .arcade-shell {
+  --game-ink: color-mix(in oklab, var(--game-color) 40%, #000);
+}
+:root:is([data-theme='light'], [data-whimsy='day']) .arcade-shell a:focus-visible,
+:root:is([data-theme='light'], [data-whimsy='day']) .arcade-shell button:focus-visible { outline-color: var(--at-focus); }
+:root:is([data-theme='light'], [data-whimsy='day']) :is(.arcade-intro-secondary, .arcade-status, .arcade-card-subtitle, .arcade-card-description, .arcade-disc-section > p:not(.arcade-eyebrow), .arcade-disc-links small, .arcade-footnotes, .arcade-game-header > p:last-child, .arcade-game-notes p, .arcade-game-notes li) { color: var(--color-ink-dim); }
+:root:is([data-theme='light'], [data-whimsy='day']) :is(.arcade-game-header .arcade-game-subtitle, .arcade-disc-links a) { color: var(--color-ink); }
+:root:is([data-theme='light'], [data-whimsy='day']) .arcade-filters button { color: var(--color-ink-dim); border-color: var(--color-control-line); }
+:root:is([data-theme='light'], [data-whimsy='day']) .arcade-filters button[aria-pressed=true] { color: var(--color-on-accent); border-color: var(--color-accent); background: var(--color-accent); }
+:root:is([data-theme='light'], [data-whimsy='day']) :is(.arcade-card, .arcade-card-screen) { border-color: var(--color-line); }
+:root:is([data-theme='light'], [data-whimsy='day']) :is(.arcade-card-year, .arcade-card-link) { color: var(--game-ink); }
+:root:is([data-theme='light'], [data-whimsy='day']) .arcade-disc-section { background: var(--color-surface); }
+:root:is([data-theme='light'], [data-whimsy='day']) .arcade-disc-links a { border-color: var(--color-control-line); background: var(--color-raised); }
+:root:is([data-theme='light'], [data-whimsy='day']) .arcade-disc-links a:hover { background: var(--color-base); }
+:root:is([data-theme='light'], [data-whimsy='day']) .arcade-disc-links a > span:first-child { color: var(--color-ink-dim); }

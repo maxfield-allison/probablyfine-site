@@ -15,16 +15,29 @@ const other = 'https://maxfieldallison.com/?utm_source=probablyfine&utm_medium=s
     <span class="site-switch-side"><span class="site-switch-name">Max's work &amp; experience</span><span class="site-switch-host">maxfieldallison.com</span></span>
     <span class="site-switch-side is-here"><span class="site-switch-name">Writing and lab</span><span class="site-switch-host">probablyfine.dev</span></span>
   </a>
-  {/* Theme: a native select under a small label, so it opens the platform's
-      own picker and works with a keyboard. Hidden until /js/theme.js runs. */}
-  <label class="theme-select">
-    <span class="theme-select-icon" aria-hidden="true"></span>
-    <span class="theme-select-text" data-theme-label aria-hidden="true">Dark</span>
-    <select data-theme-select aria-label="Choose a color theme">
-      <option value="light">Light</option>
-      <option value="twilight">Twilight</option>
-      <option value="dark" selected>Dark</option>
-      <option value="oled">OLED</option>
-    </select>
-  </label>
+  {/* Arcology Time's Theme select and Pause motion. The select is native
+      under a small label, so it opens the platform's own picker and works with
+      a keyboard; the options and their order are the shared contract's. On
+      Auto the module rewrites the first option to say what Auto chose, and
+      /js/theme-site.js copies it to the label. Both controls stay hidden until
+      /js/theme-site.js has mounted them (the theme-ready class). On a narrow phone,
+      Pause motion takes the matching slot left of the switch. */}
+  <div class="theme-controls">
+    <label class="theme-select">
+      <span class="theme-select-icon" aria-hidden="true"></span>
+      <span class="theme-select-text" data-theme-label aria-hidden="true">Auto</span>
+      <select data-theme-select aria-label="Theme">
+        <option value="auto" selected>Auto</option>
+        <option value="light">Light</option>
+        <option value="twilight">Twilight</option>
+        <option value="dark">Dark</option>
+        <option value="oled">OLED</option>
+        <option value="whimsical">Whimsical</option>
+      </select>
+    </label>
+    <button type="button" class="motion-toggle" data-arcology-motion aria-pressed="false" title="Pause motion">
+      <span class="motion-toggle-icon" aria-hidden="true"></span>
+      <span class="motion-toggle-text">Pause motion</span>
+    </button>
+  </div>
 </div>

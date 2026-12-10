@@ -1,0 +1,158 @@
+---
+// The Whimsical theme's living header: the Arcology at the fjord drawn as
+// phosphor line art. A concrete tower and a long glass hall stand on a
+// forested ridge above the water, under glaciated peaks. Every line is
+// currentColor, so the stylesheet sets the phosphor for each time of day
+// (green by day, amber at dusk, cyan in the dark, cyan-white at night), and
+// the shapes are filled with the page colour so nearer lines hide farther
+// ones, as on a vector display.
+//
+// Arcology Time decides what shows: data-whimsy picks the time form,
+// data-season the season layer and data-occasion the occasion layer, all on
+// <html>. Nothing here runs script. Decoration only: aria-hidden, no text, no
+// controls, and the .at-scene class lets forced-colours mode remove it.
+//
+// The geometry is computed at build time from fixed numbers and a seeded
+// generator, so every build draws the same scene. The long paths are not in
+// this markup: src/lib/living-header-art.ts serves them from one cached file
+// and each is drawn here with <use>.
+
+import {
+  H, W, WATER, art, brightStars, birchTrunks, fins, flag, flicker, far, fx, fy, hall, hill, line,
+  mast, mid, mullions, rect, ridge, tower,
+} from '../lib/living-header-art';
+---
+
+<div class="living-header at-scene" aria-hidden="true" data-pagefind-ignore>
+  <svg class="lh" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMax slice" focusable="false">
+    <defs>
+      <clipPath id="lh-dusk-sun"><circle cx="1232" cy="84" r="31" /></clipPath>
+    </defs>
+
+    {/* Sky, back to front. Each form shows its own sky. */}
+    <g class="lh-sky-day">
+      <g class="lh-glow"><circle cx="1188" cy="40" r="15" /><path d="M1188 16v-6M1188 64v6M1164 40h-6M1212 40h6M1171 23l-4-4M1205 57l4 4M1171 57l-4 4M1205 23l4-4" /></g>
+      <g class="lh-clouds"><path d="M120 34h120M150 40h150M880 26h90M840 32h170M1290 52h110M1270 58h80" /></g>
+    </g>
+    <g class="lh-sky-twilight">
+      <g class="lh-glow" clip-path="url(#lh-dusk-sun)">
+        <circle cx="1232" cy="84" r="30" />
+        <path d="M1196 66h72M1196 74h72M1196 81h72M1196 87h72M1196 92h72M1196 96h72" />
+      </g>
+      <path class="lh-glow lh-star-bright" d="M300 26h6M303 23v6" />
+      <g class="lh-clouds"><path d="M520 58h140M560 64h160M960 44h110M930 50h150" /></g>
+    </g>
+    <g class="lh-sky-dark">
+      <g class="lh-stars-a lh-glow"><use href={art['stars-a']} /></g>
+      <path class="lh-glow" d="M1200 28a14 14 0 1 0 14 18a11 11 0 1 1 -14 -18Z" />
+    </g>
+    <g class="lh-sky-night">
+      <g class="lh-aurora"><use class="lh-aurora-a" href={art['aurora-a']} /><use class="lh-aurora-b" href={art['aurora-b']} /></g>
+      <g class="lh-stars-a lh-glow"><use href={art['stars-a']} /></g>
+      <g class="lh-stars-b lh-glow"><use href={art['stars-b']} /></g>
+      <g class="lh-stars-c lh-glow"><use href={art['stars-c']} /></g>
+      <path class="lh-glow" d={brightStars} />
+      <g class="lh-glow lh-moon"><circle cx="1210" cy="38" r="13" /><circle cx="1205" cy="34" r="2.5" /><circle cx="1215" cy="43" r="1.8" /><circle cx="1212" cy="31" r="1.2" /></g>
+    </g>
+
+    {/* Season layers that sit in the sky. */}
+    <g class="lh-season lh-s-spring"><g class="lh-birds"><path d="M640 34l8 5l8-5M676 24l6 4l6-4M700 40l6 4l6-4M820 20l8 5l8-5M850 32l6 4l6-4" /></g></g>
+
+    {/* Occasions that sit in the sky. Each draws in all four forms. */}
+    <g class="lh-occ lh-o-new-year">
+      <g class="lh-burst lh-burst-a"><path d="M466 42l0-22M466 42l16-16M466 42l22 0M466 42l16 16M466 42l0 22M466 42l-16 16M466 42l-22 0M466 42l-16-16" /></g>
+      <g class="lh-burst lh-burst-b"><path d="M900 30l0-16M900 30l11-11M900 30l16 0M900 30l11 11M900 30l0 16M900 30l-11 11M900 30l-16 0M900 30l-11-11" /></g>
+      <g class="lh-burst lh-burst-c"><path d="M1320 26l0-18M1320 26l13-13M1320 26l18 0M1320 26l13 13M1320 26l0 18M1320 26l-13 13M1320 26l-18 0M1320 26l-13-13" /></g>
+    </g>
+    <g class="lh-occ lh-o-summer-solstice">
+      <path d="M140 160C300 -10 1140 -10 1300 160" stroke-dasharray="3 9" />
+      <g class="lh-glow"><circle cx="720" cy="34" r="12" /></g>
+      <path class="lh-glow" d="M1294 156h12M1300 150v12" />
+    </g>
+    <g class="lh-occ lh-o-winter-solstice">
+      <path d="M540 120C620 92 820 92 900 120" stroke-dasharray="3 9" />
+      <path class="lh-glow" d={`M${tower.x + 20} ${tower.y - 20}l3 7l7 0l-5 5l2 7l-7-4l-7 4l2-7l-5-5l7 0z`} />
+    </g>
+    <g class="lh-occ lh-o-pi-day">
+      <path class="lh-glow" d="M420 16h56M436 16v34M462 16v28q0 6 7 6" stroke-dasharray="2 5" />
+      <path class="lh-glow lh-node" d="M420 16h0.01M476 16h0.01M436 50h0.01M469 50h0.01M449 16h0.01" />
+      <circle cx="1100" cy="40" r="18" /><path d="M1082 40h36" />
+    </g>
+    <g class="lh-occ lh-o-star-wars-day">
+      <g class="lh-glow"><circle cx="458" cy="58" r="15" /><circle cx="498" cy="70" r="9" /></g>
+    </g>
+    <g class="lh-occ lh-o-earth-day">
+      <g class="lh-glow"><circle cx="1108" cy="44" r="20" /><path d="M1088 44h40M1108 24v40M1108 24c-12 10-12 30 0 40M1108 24c12 10 12 30 0 40M1092 34h32M1092 54h32" /></g>
+    </g>
+    <g class="lh-occ lh-o-halloween">
+      <g class="lh-bats"><path d="M820 40q4-5 8 0q4-4 8 0q-4 2-8 1q-4 1-8-1M860 28q3-4 6 0q3-3 6 0q-3 2-6 1q-3 1-6-1M890 46q3-4 6 0q3-3 6 0q-3 2-6 1q-3 1-6-1" /></g>
+    </g>
+
+    {/* The land. Night dims it: only what glows stays bright. */}
+    <g class="lh-land">
+      <path class="lh-mask" d={ridge(far)} />
+      <path d={line(far)} />
+      <use class="lh-snow" href={art['caps-far']} />
+      <use class="lh-season lh-s-winter" href={art['caps-winter']} />
+      <path class="lh-mask" d={ridge(mid)} />
+      <path d={line(mid)} />
+      <path class="lh-mask" d={ridge(hill)} />
+      <path d={line(hill)} />
+      <use class="lh-fill lh-trees" href={art.forest} />
+      <g class="lh-season lh-s-autumn lh-s-summer"><path d={birchTrunks} /></g>
+      <path class="lh-water" d={`M0 ${WATER}H${W}`} />
+      <g class="lh-ripple-a"><use href={art['ripples-a']} /></g>
+      <g class="lh-ripple-b"><use href={art['ripples-b']} /></g>
+
+      {/* The Arcology. */}
+      <path class="lh-fill" d={`M${tower.x} ${tower.base}V${tower.y}h${tower.w}V${tower.base}Z`} />
+      <path d={`M${tower.x - 3} ${tower.y}h${tower.w + 6}M${tower.x + 4} ${tower.y}v-6h${tower.w - 8}v6${fins}`} />
+      <path class="lh-fill" d={`M${hall.x} ${hall.base}V${hall.y}h${hall.w + 36}l-4 6H${hall.x + hall.w + 30}V${hall.base}Z`} />
+      <path d={`M${hall.x} ${hall.y + 8}H${hall.x + hall.w + 30}M${hall.x} ${hall.y + 22}H${hall.x + hall.w + 30}${mullions}M${hall.x + hall.w + 10} ${hall.base}l18 18M${tower.x - 6} ${tower.base + 1}H${hall.x + hall.w - 6}`} />
+      <use class="lh-panes" href={art.panes} />
+    </g>
+    <g class="lh-lit">
+      <use href={art.lit} />
+      {flicker && <path class="lh-flicker" d={rect(flicker)} />}
+      <use class="lh-reflect" href={art.reflect} />
+    </g>
+
+    {/* Season and occasion layers in front of the land. */}
+    <g class="lh-season lh-s-autumn lh-s-summer lh-crowns"><use href={art.crowns} /></g>
+    <g class="lh-season lh-s-winter"><g class="lh-fall lh-snowfall"><use href={art.snow} /></g></g>
+    <g class="lh-season lh-s-autumn"><g class="lh-fall lh-leaffall"><use class="lh-warm" href={art.leaves} /></g></g>
+    <g class="lh-season lh-s-spring"><path d="M1252 112v6M1251 122v5M1253 131v6M1252 141v5M1253 150v6M1252 160v5M1252 169v5" /><path class="lh-warm" d="M120 172l2-3l2 3l-2 1zM160 170l2-3l2 3l-2 1zM196 173l2-3l2 3l-2 1zM1290 172l2-3l2 3l-2 1zM1330 170l2-3l2 3l-2 1z" /></g>
+    <g class="lh-season lh-s-summer"><g class="lh-sail"><path class="lh-fill" d="M1240 196h34l-5 6h-24zM1256 194v-26l14 24zM1254 194v-20l-10 18z" /></g></g>
+    <g class="lh-occ lh-o-spring-equinox lh-o-autumn-equinox">
+      <path class="lh-fill lh-glow" d="M206 176a26 26 0 0 1 52 0z" />
+      <path class="lh-glow" d="M206 176a26 26 0 0 0 52 0M188 176h88M220 166h24M220 186h24" />
+    </g>
+    <g class="lh-occ lh-o-midsummer">
+      <path d="M236 176l22-10M280 176l-22-10M244 176h28" />
+      <g class="lh-flame lh-glow"><path d="M258 170c-17-12-11-28 0-46c3 13 13 13 10 28c6-3 7-10 7-14c11 14 3 29-17 32z" /><path d="M258 166c-6-6-4-12 0-18c2 6 6 7 4 13" /></g>
+      <path class="lh-glow lh-reflect" d="M246 184h24M250 191h16M253 198h10M255 205h6" />
+    </g>
+    <g class="lh-occ lh-o-halloween">
+      <path class="lh-fill" d="M280 176c-18 0-20-22 0-24h14c20 2 18 24 0 24z" />
+      <path d="M287 152c0-5 2-7 5-8M276 162l4 4l4-4M292 162l4 4l4-4M278 170l4-2l4 2l4-2l4 2l4-2l4 2" />
+    </g>
+    <g class="lh-occ lh-o-pirate-day">
+      <g class="lh-ship">
+        <path class="lh-fill" d="M180 196h90l-12 12h-68zM205 194v-50M232 194v-58M255 194v-40M205 150h22l-2 28h-20zM232 142h24l-3 34h-21zM255 160h18l-2 22h-16z" />
+        <path d="M232 136h18v-10h-18" />
+        <path class="lh-glow" d="M239 131h0.01M244 131h0.01M240 134h4" />
+      </g>
+    </g>
+    <g class="lh-occ lh-o-earth-day">
+      <path d="M300 176v-10M296 170l4-4l4 4M318 176v-8M315 171l3-3l3 3M336 176v-12M332 168l4-4l4 4" />
+    </g>
+    <g class="lh-occ lh-o-first-winter lh-o-first-spring lh-o-first-summer lh-o-first-autumn">
+      <path d={mast} />
+      <path class="lh-fill" d={flag} />
+    </g>
+    <path class="lh-occ lh-o-first-winter" d={`M${fx} ${fy - 5}v10M${fx - 5} ${fy}h10M${fx - 4} ${fy - 4}l8 8M${fx + 4} ${fy - 4}l-8 8`} />
+    <path class="lh-occ lh-o-first-spring" d={`M${fx} ${fy + 5}v-8M${fx} ${fy - 1}c-5 0-6-4-6-5c4 0 6 2 6 5c0-3 2-5 6-5c0 1-1 5-6 5`} />
+    <path class="lh-occ lh-o-first-summer" d={`M${fx - 3} ${fy}a3 3 0 1 0 6 0a3 3 0 1 0 -6 0M${fx} ${fy - 7}v2M${fx} ${fy + 5}v2M${fx - 7} ${fy}h2M${fx + 5} ${fy}h2`} />
+    <path class="lh-occ lh-o-first-autumn lh-warm" d={`M${fx} ${fy - 6}c5 3 5 9 0 12c-5-3-5-9 0-12M${fx} ${fy + 6}v2`} />
+  </svg>
+</div>

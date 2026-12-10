@@ -10,7 +10,7 @@ if (artifactDir) mkdirSync(artifactDir, { recursive: true });
 const routes = readdirSync('dist', { recursive: true })
   .filter(file => file.endsWith('.html') && readFileSync(`dist/${file}`, 'utf8').includes('name="generator" content="Astro'))
   .map(file => '/' + file.replace(/index\.html$/, '').replace(/\.html$/, ''));
-const widths = [320, 375, 640, 768, 1024, 1440];
+const widths = [320, 375, 420, 640, 768, 1024, 1440];
 const browser = await chromium.launch({ headless: true });
 const results = [];
 const failures = [];
@@ -36,6 +36,8 @@ try {
       await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
       const state = await page.evaluate(() => ({
         pageWidth: document.documentElement.scrollWidth,
+        // A control pushed past the left edge is not scrollable, so scrollWidth cannot see it.
+        offscreen: [...document.querySelectorAll('.theme-select, .motion-toggle')].filter(el => el.checkVisibility()).map(el => el.getBoundingClientRect()).filter(box => box.left < -0.5 || box.right > innerWidth + 0.5).length,
         tables: [...document.querySelectorAll('scroll-table')].filter(el => el.checkVisibility()).map(el => {
           const viewport = el.querySelector('.table-viewport');
           return { width: viewport.clientWidth, content: viewport.scrollWidth, focusable: viewport.tabIndex === 0, controls: !el.querySelector('.table-scroll-buttons').hidden };
@@ -43,6 +45,7 @@ try {
       }));
       results.push({ route, width, ...state });
       if (state.pageWidth > width + 1) failures.push(`${route} at ${width}px: page width ${state.pageWidth}`);
+      if (state.offscreen) failures.push(`${route} at ${width}px: ${state.offscreen} theme control(s) outside the viewport`);
       for (const table of state.tables) {
         if (table.content > table.width + 1 && (!table.focusable || !table.controls)) failures.push(`${route} at ${width}px: unreachable table`);
       }
@@ -83,7 +86,9 @@ try {
   assert.equal(await plainTable.locator('.table-scroll-buttons').isVisible(), false);
   await plainTable.locator('.table-viewport').focus();
   await plain.keyboard.press('ArrowRight');
-  await plain.waitForFunction(() => document.querySelectorAll('#version-comparison .table-viewport')[1].scrollLeft > 0);
+  // Poll on a timer: rAF polling needs frames, and a page with reduced motion and no animation
+  // produces none, so the wait hung though the table had scrolled.
+  await plain.waitForFunction(() => document.querySelectorAll('#version-comparison .table-viewport')[1].scrollLeft > 0, undefined, { polling: 100 });
   await plainCtx.close();
   if (artifactDir) writeFileSync(`${artifactDir}/responsive-results.json`, JSON.stringify({ browser: browser.version(), results, failures }, null, 2));
   assert.deepEqual(failures, []);

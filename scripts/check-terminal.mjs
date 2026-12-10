@@ -33,7 +33,7 @@ assert.ok(csp?.includes("script-src 'self'"), 'no CSP found in public/_headers')
 const data = await (await fetch(origin + '/terminal.json')).json();
 assert.ok(data.posts.length > 0, 'terminal.json lists no posts');
 const latest = data.posts.slice(0, 10);
-const themeKey = 'pf-theme';
+const themeKey = 'arcology-theme';
 
 const browser = await chromium.launch({
   executablePath: browserPath,

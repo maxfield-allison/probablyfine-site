@@ -198,7 +198,9 @@
 .site-switch:hover .site-switch-side:not(.is-here), .site-switch:focus-visible .site-switch-side:not(.is-here) { color: var(--color-ink); }
 .site-switch-name { font: 650 12px var(--font-sans); }
 .site-switch-host { font: 400 11px var(--font-mono); }
-@media (max-width: 26rem) {
+/* The 140px halves stay until the full 176px switch and both theme controls
+   (40px plus a 6px margin each side) fit: 354 + 2 x 46 = 446px, so below 28rem. */
+@media (max-width: 28rem) {
   .site-switch { grid-template-columns: 140px 140px; }
   .site-switch-host { display: none; }
 }
@@ -206,24 +208,55 @@
    still fits beside the switch. Same sizes on both sites. */
 @media (max-width: 23.5rem) { .site-switch { grid-template-columns: 118px 118px; } }
 
-/* Theme selector: sits just right of the switch, which stays centred. A label
-   shows the current theme; the real control is the native select laid over
-   it, so the platform's own picker opens. Same place and size on both sites. */
-.theme-select { grid-column: 3; justify-self: start; position: relative; display: none; align-items: center; gap: 8px; height: 40px; margin-left: 10px; padding: 0 14px; border: 1px solid var(--color-line); border-radius: 999px; background: var(--color-surface); color: var(--color-ink-dim); font: 400 12px var(--font-mono); cursor: pointer; transition: color .15s, border-color .15s; }
-.theme-ready .theme-select { display: inline-flex; }
-.theme-select:hover { color: var(--color-ink); border-color: var(--color-accent); }
+/* Theme controls: Arcology Time's Theme select and Pause motion, just right
+   of the switch, which stays centred. A label shows the current choice (on
+   Auto, what Auto chose and the fjord's clock); the real control is the
+   native select laid over it, so the platform's own picker opens. Their
+   borders use --at-line, the contract's 3:1 boundary colour. Both stay hidden
+   until /js/theme-site.js has mounted them and sets theme-ready, so a page
+   without script, or where that script fails, shows no control that cannot
+   work. */
+.site-switch { grid-row: 1; }
+.theme-controls { grid-column: 3; grid-row: 1; justify-self: start; display: none; align-items: center; gap: 6px; min-width: 0; max-width: calc(100% - 10px); margin-left: 10px; }
+.theme-ready .theme-controls { display: inline-flex; }
+.theme-select, .motion-toggle { position: relative; display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border: 1px solid var(--at-line); border-radius: 999px; background: var(--color-surface); color: var(--color-ink-dim); font: 400 12px var(--font-mono); cursor: pointer; transition: color .15s, border-color .15s, background-color .15s; }
+.theme-select { flex: 0 1 auto; min-width: 0; }
+.theme-select:hover, .motion-toggle:hover { color: var(--color-ink); border-color: var(--color-accent); }
 .theme-select:has(select:focus-visible) { outline: 2px solid var(--color-accent); outline-offset: 2px; color: var(--color-ink); }
 .theme-select-icon { flex: none; width: 14px; height: 14px; border: 1.5px solid currentColor; border-radius: 50%; background: linear-gradient(90deg, currentColor 50%, transparent 50%); }
-.theme-select-text::after { content: ''; display: inline-block; width: 6px; height: 6px; margin: 0 0 3px 8px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg); }
+.theme-select-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.theme-select::after { content: ''; flex: none; width: 6px; height: 6px; margin: 0 0 3px 0; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg); }
 .theme-select select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 16px; }
 /* The open list is drawn by the platform; give it this theme's own colours
    so its text never inherits pale ink onto a white list. */
 .theme-select select, .theme-select option { background-color: var(--color-surface); color: var(--color-ink); }
-@media (max-width: 40rem) {
-  .theme-select { width: 40px; margin-left: 6px; padding: 0; justify-content: center; }
-  .theme-select-text { display: none; }
+/* Pause motion: a toggle (aria-pressed) whose name stays "Pause motion"; when
+   pressed it is filled, like the side of the switch you are on. */
+.motion-toggle { flex: none; }
+.motion-toggle-icon { flex: none; width: 10px; height: 12px; border-inline: 3px solid currentColor; }
+.motion-toggle[aria-pressed='true'] { border-color: var(--color-accent); background: var(--color-accent); color: var(--color-on-accent); }
+/* The label text needs room: icons only on a narrow screen, and Pause motion
+   keeps its name for assistive technology when its text is not shown. */
+@media (max-width: 71.99rem) {
+  .motion-toggle { width: 40px; padding: 0; justify-content: center; }
+  .motion-toggle-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
-@media (max-width: 23.5rem) { .theme-select { width: 34px; margin-left: 5px; } }
+@media (max-width: 48rem) {
+  .theme-select { width: 40px; padding: 0; justify-content: center; }
+  .theme-select-text, .theme-select::after { display: none; }
+}
+/* A narrow phone has no room for both beside the switch: Pause motion takes
+   the matching slot on the other side, so the switch stays centred. */
+@media (max-width: 34rem) {
+  .theme-ready .theme-controls { display: contents; }
+  .theme-select { grid-column: 3; grid-row: 1; justify-self: start; margin-left: 6px; }
+  .motion-toggle { grid-column: 1; grid-row: 1; justify-self: end; margin-right: 6px; }
+}
+@media (max-width: 23.5rem) {
+  .theme-select, .motion-toggle { width: 34px; }
+  .theme-select { margin-left: 5px; }
+  .motion-toggle { margin-right: 5px; }
+}
 @media print { .site-switch-strip { display: none; } }
 
 /* Blinking terminal cursor for the hero prompt. Reduced-motion users get a
@@ -830,23 +863,68 @@ scroll-table {
    building; this site is square, flat and set in a terminal.
    --------------------------------------------------------------------------- */
 
-/* Themes. Dark is the default above. The choice is made in the footer and
-   applied by /js/theme.js before first paint. */
-:root { --color-on-accent: #06130a; }
-:root[data-theme='oled'] { --color-base: #000; --color-surface: #080b0e; --color-line: #1c242c; }
+/* Themes: Arcology Time's five. /arcology-time/arcology-time.js picks one
+   before first paint (a saved choice, an occasion, the device, then the sun
+   over the fjord) and sets data-theme, plus data-whimsy for Whimsical's time
+   of day. Dark is the default above and the look without script.
+
+   Every value below meets the contract's floors, measured: text 4.5:1 and
+   --at-line and focus 3:1 against canvas, surface and raised. Three tokens
+   exist only for that mapping: --color-raised (the contract's raised
+   surface), --color-control-line (control boundaries; the site's
+   --color-line stays a quiet decorative hairline) and --color-info. */
+:root {
+  --color-on-accent: #06130a;
+  --color-raised: #171e26;
+  --color-control-line: #64717d;
+  --color-info: #56c8d8;
+}
+/* The site's names mapped onto the contract's. The selector list matches
+   every theme and every Whimsical form at the same weight as the reference
+   stylesheet's palettes, which load first, so these win. */
+:root,
+:root[data-theme],
+:root[data-theme][data-whimsy] {
+  --at-canvas: var(--color-base);
+  --at-surface: var(--color-surface);
+  --at-raised: var(--color-raised);
+  --at-line: var(--color-control-line);
+  --at-ink: var(--color-ink);
+  --at-muted: var(--color-ink-dim);
+  --at-accent: var(--color-accent);
+  --at-on-accent: var(--color-on-accent);
+  --at-focus: var(--color-accent);
+  --at-signal-ok: var(--color-accent);
+  --at-signal-warn: var(--color-warn);
+  --at-signal-info: var(--color-info);
+  --at-radius: 3px;
+  --at-ease: cubic-bezier(.2, .8, .2, 1);
+}
+/* OLED: Dark's green on a true black canvas. */
+:root[data-theme='oled'] { --color-base: #000; --color-surface: #080b0e; --color-raised: #0f1112; --color-line: #1c242c; --color-control-line: #5f6a75; }
+/* Light: a paper terminal, dark ink on warm paper; the type stays monospace
+   where it was. */
 :root[data-theme='light'] {
   color-scheme: light;
-  --color-ink: #10161c;
-  --color-ink-dim: #4b5762;
-  --color-base: #f4f6f3;
-  --color-surface: #e9ede8;
-  --color-line: #c9d1c9;
+  --color-ink: #1b1813;
+  --color-ink-dim: #544d41;
+  --color-base: #f5f1e8;
+  --color-surface: #ebe5d8;
+  --color-raised: #fbf8f1;
+  --color-line: #d6cdbb;
+  --color-control-line: #857c6b;
   --color-accent: #116329;
-  --color-on-accent: #f4f6f3;
+  --color-on-accent: #f5f1e8;
   --color-warn: #8a5a00;
-  --color-code-comment: #5c6670;
+  --color-info: #0b5f73;
+  --color-code-comment: #5d5649;
   --color-code-arg: #8a5a00;
   --color-code-string: #116329;
+}
+/* On a wide screen the rack rails become the paper's tractor-feed edges. */
+@media (min-width: 86rem) {
+  :root[data-theme='light'] .rail::before { left: 6px; width: 12px; background: radial-gradient(circle, var(--color-base) 0 3.5px, transparent 4px) 0 4px / 12px 20px repeat-y; }
+  :root[data-theme='light'] .rail i { display: none; }
 }
 /* Twilight here is an amber phosphor tube. */
 :root[data-theme='twilight'] {
@@ -854,10 +932,13 @@ scroll-table {
   --color-ink-dim: #c49a5c;
   --color-base: #140d04;
   --color-surface: #1f1507;
+  --color-raised: #291c0b;
   --color-line: #46331a;
+  --color-control-line: #8a6a3c;
   --color-accent: #ffb000;
   --color-on-accent: #1a1002;
   --color-warn: #ff7a45;
+  --color-info: #ffe7b3;
   --color-code-comment: #a5814b;
   --color-code-arg: #ffd166;
   --color-code-string: #ffe7b3;
@@ -871,6 +952,194 @@ scroll-table {
   background: repeating-linear-gradient(0deg, rgb(0 0 0 / .16) 0 1px, transparent 1px 3px);
 }
 @media print { :root[data-theme='twilight'] body::after { display: none; } }
+
+/* Whimsical: the terminal's own playful world, in four forms that follow the
+   sun. Its phosphor is green on pale paper by day, amber at dusk, cyan in the
+   dark and cyan-white on true black at night; the living header below draws
+   the Arcology at the fjord in the same light. */
+:root[data-theme='whimsical'][data-whimsy='day'] {
+  --color-ink: #0d1f12;
+  --color-ink-dim: #3b5141;
+  --color-base: #edf3e6;
+  --color-surface: #e1eadb;
+  --color-raised: #f7faf3;
+  --color-line: #c6d4c1;
+  --color-control-line: #6c8571;
+  --color-accent: #0f6a2b;
+  --color-on-accent: #edf3e6;
+  --color-warn: #875200;
+  --color-info: #0b5c70;
+  --color-code-comment: #4d6152;
+  --color-code-arg: #875200;
+  --color-code-string: #0f6a2b;
+  --lh-glow: #0f6a2b;
+  --lh-warm: #8a5a00;
+}
+:root[data-theme='whimsical'][data-whimsy='twilight'] {
+  --color-ink: #ffe2bf;
+  --color-ink-dim: #d9a77a;
+  --color-base: #1b0d12;
+  --color-surface: #27141b;
+  --color-raised: #311b23;
+  --color-line: #4a2a30;
+  --color-control-line: #94684f;
+  --color-accent: #ffb43c;
+  --color-on-accent: #1b0d12;
+  --color-warn: #ff8f6b;
+  --color-info: #ffd4f0;
+  --color-code-comment: #b98c6e;
+  --color-code-arg: #ffd27a;
+  --color-code-string: #ffeccc;
+  --lh-glow: #ffc35e;
+  --lh-warm: #ffd27a;
+}
+:root[data-theme='whimsical'][data-whimsy='dark'] {
+  --color-ink: #d8f3ff;
+  --color-ink-dim: #8fb6c6;
+  --color-base: #05121a;
+  --color-surface: #0a1b25;
+  --color-raised: #0f2430;
+  --color-line: #1a3442;
+  --color-control-line: #4f7a8c;
+  --color-accent: #5fd4ff;
+  --color-on-accent: #04121a;
+  --color-warn: #ffc266;
+  --color-info: #b5ecff;
+  --color-code-comment: #7fa3b3;
+  --color-code-arg: #ffd98a;
+  --color-code-string: #a9f0ff;
+  --lh-glow: #9fe6ff;
+  --lh-warm: #ffd98a;
+}
+/* Night keeps the OLED rules: black canvas, surfaces no lighter than #121212. */
+:root[data-theme='whimsical'][data-whimsy='night'] {
+  --color-ink: #e8fbff;
+  --color-ink-dim: #9cc2cf;
+  --color-base: #000;
+  --color-surface: #080b0d;
+  --color-raised: #0f1112;
+  --color-line: #18262d;
+  --color-control-line: #557583;
+  --color-accent: #bff3ff;
+  --color-on-accent: #000;
+  --color-warn: #ffc266;
+  --color-info: #9fe7ff;
+  --color-code-comment: #86a8b5;
+  --color-code-arg: #ffd98a;
+  --color-code-string: #bff3ff;
+  --lh-glow: #e8fbff;
+  --lh-warm: #ffd98a;
+}
+
+/* ---------------------------------------------------------------------------
+   Living header (Whimsical only): the Arcology at the fjord as phosphor line
+   art, drawn by src/components/LivingHeader.astro. Lines take the accent;
+   shapes are filled with the canvas so nearer lines hide farther ones. The
+   scanline texture stays, still, under reduced motion and Pause motion; the
+   rest of the motion is ambient, slow, and only transform and opacity. With
+   motion off every layer rests on a composed frame.
+   --------------------------------------------------------------------------- */
+.living-header { display: none; }
+:root[data-theme='whimsical'] .living-header { position: relative; display: block; overflow: hidden; border-bottom: 1px solid var(--color-line); background: var(--color-base); color: var(--color-accent); }
+.living-header .lh { display: block; width: 100%; max-width: 1760px; height: clamp(120px, 15vw, 240px); margin-inline: auto; -webkit-mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); }
+.lh * { fill: none; stroke: currentColor; stroke-width: 1.25; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.lh .lh-fill { fill: var(--color-base); }
+.lh .lh-mask { fill: var(--color-base); stroke: none; }
+.lh .lh-glow { stroke: var(--lh-glow); }
+.lh .lh-warm, :root[data-season='autumn'] .lh .lh-crowns :is(path, use) { stroke: var(--lh-warm); }
+.lh :is([class*='lh-stars'], .lh-crowns) :is(path, use), .lh :is(.lh-snowfall :is(path, use), .lh-node) { stroke-width: 2.2; }
+.lh .lh-snow, .lh .lh-clouds { opacity: .7; }
+.lh .lh-water { opacity: .8; }
+.lh :is(.lh-ripple-a, .lh-ripple-b) { opacity: .45; }
+.lh .lh-panes { opacity: .55; }
+.lh .lh-lit :is(path, use) { fill: var(--lh-glow); stroke: var(--lh-glow); }
+.lh .lh-reflect { opacity: .5; }
+.lh .lh-aurora :is(path, use) { stroke: var(--lh-glow); stroke-width: 1.5; }
+.lh .lh-aurora-a { opacity: .5; }
+.lh .lh-aurora-b { opacity: .25; }
+.lh .lh-moon circle:first-child { fill: var(--color-base); }
+/* One time form at a time; lit windows and their reflections only once the
+   sun is down. */
+.lh :is(.lh-sky-day, .lh-sky-twilight, .lh-sky-dark, .lh-sky-night, .lh-lit) { display: none; }
+:root[data-whimsy='day'] .lh .lh-sky-day,
+:root[data-whimsy='twilight'] .lh .lh-sky-twilight,
+:root[data-whimsy='dark'] .lh .lh-sky-dark,
+:root[data-whimsy='night'] .lh .lh-sky-night,
+:root:is([data-whimsy='twilight'], [data-whimsy='dark'], [data-whimsy='night']) .lh .lh-lit { display: inline; }
+/* Night: a true black sky where only stars, aurora, moon and lit windows
+   glow; the land is a faint memory of its lines (dimmed by colour, so its
+   shapes still hide what is behind them). No aurora in summer. */
+:root[data-whimsy='night'] .lh .lh-land { color: color-mix(in srgb, var(--color-accent) 32%, var(--color-base)); }
+:root[data-whimsy='night'][data-season='summer'] .lh .lh-aurora { display: none; }
+:root[data-whimsy='dark'] .lh .lh-land { color: color-mix(in srgb, var(--color-accent) 78%, var(--color-base)); }
+/* Seasons and occasions, from data-season and data-occasion. */
+.lh :is(.lh-season, .lh-occ) { display: none; }
+:root[data-season='winter'] .lh .lh-s-winter,
+:root[data-season='spring'] .lh .lh-s-spring,
+:root[data-season='summer'] .lh .lh-s-summer,
+:root[data-season='autumn'] .lh .lh-s-autumn,
+:root[data-occasion='new-year'] .lh .lh-o-new-year,
+:root[data-occasion='midsummer'] .lh .lh-o-midsummer,
+:root[data-occasion='halloween'] .lh .lh-o-halloween,
+:root[data-occasion='spring-equinox'] .lh .lh-o-spring-equinox,
+:root[data-occasion='summer-solstice'] .lh .lh-o-summer-solstice,
+:root[data-occasion='autumn-equinox'] .lh .lh-o-autumn-equinox,
+:root[data-occasion='winter-solstice'] .lh .lh-o-winter-solstice,
+:root[data-occasion='first-winter'] .lh .lh-o-first-winter,
+:root[data-occasion='first-spring'] .lh .lh-o-first-spring,
+:root[data-occasion='first-summer'] .lh .lh-o-first-summer,
+:root[data-occasion='first-autumn'] .lh .lh-o-first-autumn,
+:root[data-occasion='pi-day'] .lh .lh-o-pi-day,
+:root[data-occasion='star-wars-day'] .lh .lh-o-star-wars-day,
+:root[data-occasion='pirate-day'] .lh .lh-o-pirate-day,
+:root[data-occasion='earth-day'] .lh .lh-o-earth-day { display: inline; }
+/* Scanlines over the scene, and the slow roll of a tube's refresh. */
+.living-header::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, rgb(0 0 0 / .2) 0 1px, transparent 1px 3px); }
+:root[data-whimsy='day'] .living-header::after { background: repeating-linear-gradient(0deg, rgb(15 106 43 / .07) 0 1px, transparent 1px 3px); }
+.living-header::before { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0; background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--lh-glow) 9%, transparent) 50%, transparent); transform: translateY(-100%); }
+.lh :is(.lh-burst, .lh-flame) { transform-box: fill-box; transform-origin: 50% 50%; }
+.lh .lh-flame { transform-origin: 50% 100%; }
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion='paused']):not(.response-still) {
+    & .living-header::before { animation: lh-roll 9s linear infinite; }
+    & .lh .lh-stars-a { animation: lh-twinkle 5.3s ease-in-out infinite; }
+    & .lh .lh-stars-b { animation: lh-twinkle 7.1s ease-in-out -2s infinite; }
+    & .lh .lh-stars-c { animation: lh-twinkle 9.7s ease-in-out -5s infinite; }
+    & .lh .lh-aurora { animation: lh-aurora 22s ease-in-out infinite alternate; }
+    & .lh .lh-clouds { animation: lh-drift 48s ease-in-out infinite alternate; }
+    & .lh .lh-ripple-a { animation: lh-shimmer 3.4s ease-in-out infinite; }
+    & .lh .lh-ripple-b { animation: lh-shimmer 3.4s ease-in-out -1.7s infinite; }
+    & .lh .lh-flicker { animation: lh-window 13s steps(1) infinite; }
+    & .lh .lh-snowfall { animation: lh-fall 26s linear infinite; }
+    & .lh .lh-leaffall { animation: lh-leaves 34s linear infinite; }
+    & .lh .lh-birds { animation: lh-fly 60s linear infinite; }
+    & .lh .lh-bats { animation: lh-fly 40s linear infinite reverse; }
+    & .lh .lh-sail { animation: lh-sail 70s ease-in-out infinite alternate; }
+    & .lh .lh-ship { animation: lh-sail 90s ease-in-out infinite alternate; }
+    & .lh .lh-burst-a { animation: lh-burst 3.6s ease-out infinite; }
+    & .lh .lh-burst-b { animation: lh-burst 3.6s ease-out -1.2s infinite; }
+    & .lh .lh-burst-c { animation: lh-burst 3.6s ease-out -2.4s infinite; }
+    & .lh .lh-flame { animation: lh-flame 1.4s ease-in-out infinite alternate; }
+  }
+}
+@keyframes lh-roll { 0% { opacity: 1; transform: translateY(-100%); } 100% { opacity: 1; transform: translateY(100%); } }
+@keyframes lh-twinkle { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+@keyframes lh-aurora { from { opacity: .7; transform: translateX(-24px); } to { opacity: 1; transform: translateX(24px); } }
+@keyframes lh-drift { from { transform: translateX(-40px); } to { transform: translateX(40px); } }
+@keyframes lh-shimmer { 0%, 100% { opacity: 1; } 50% { opacity: .3; } }
+@keyframes lh-window { 0%, 61% { opacity: 1; } 62%, 70% { opacity: .15; } 71% { opacity: 1; } }
+@keyframes lh-fall { from { transform: translateY(0); } to { transform: translateY(220px); } }
+@keyframes lh-leaves { from { transform: translate(0, 0); } to { transform: translate(60px, 220px); } }
+@keyframes lh-fly { from { transform: translateX(-900px); } to { transform: translateX(900px); } }
+@keyframes lh-sail { from { transform: translateX(-120px); } to { transform: translateX(120px); } }
+@keyframes lh-burst { 0% { opacity: 0; transform: scale(.3); } 25% { opacity: 1; } 70%, 100% { opacity: 0; transform: scale(1); } }
+@keyframes lh-flame { from { opacity: .8; transform: scaleY(.92); } to { opacity: 1; transform: scaleY(1.06); } }
+/* Forced colours keep the device's palette and drop the scene. The reference
+   stylesheet says the same for .at-scene, but the Whimsical rule above
+   outranks it. */
+:root[data-forced-colors='true'] .living-header { display: none; }
+@media (forced-colors: active) { .living-header { display: none !important; } }
+@media print { .living-header { display: none !important; } }
 
 
 /* Frame and type. */
@@ -904,7 +1173,7 @@ scroll-table {
 .btn-primary { border-color: var(--color-accent); background: var(--color-accent); color: var(--color-on-accent); }
 .btn-primary:hover { background: transparent; color: var(--color-accent); }
 .btn-small { min-height: 36px; padding: 7px 12px; font-size: 13px; }
-.btn-host { font-weight: 400; font-size: 12px; opacity: .75; }
+.btn-host { font-weight: 400; font-size: 12px; }
 .btn-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
 
 /* Links in running text are defined tags, never coloured words. */
@@ -1061,8 +1330,8 @@ a.tag:hover { border-color: var(--color-accent); color: var(--color-accent); }
 
 /* Print: a command types itself, then its output arrives a line at a time,
    each line lit for a moment as it lands. In place; nothing travels. The
-   hiding rules apply only under html.motion-ready (set by /js/theme.js when
-   motion is welcome), so the page is complete without script. /js/motion.js
+   hiding rules apply only under html.motion-ready (set by /js/theme-boot.js
+   when motion is welcome), so the page is complete without script. /js/motion.js
    sets --n (characters to type) and --i (line); the timing lives here. */
 .motion-ready [data-print] [data-type] { display: inline-block; overflow: hidden; white-space: nowrap; vertical-align: bottom; width: 0; }
 [data-print] { --type-char: 45ms; --type-delay: 0s; }
@@ -1080,7 +1349,7 @@ a.tag:hover { border-color: var(--color-accent); color: var(--color-accent); }
 
 /* Phosphor: the accent type glows a little on the dark themes, the way a
    tube does. */
-:root:not([data-theme='light']) :is(.prompt, .hash, .readout-value, .path-name) { text-shadow: 0 0 18px color-mix(in srgb, var(--color-accent) 38%, transparent); }
+:root:not([data-theme='light'], [data-whimsy='day']) :is(.prompt, .hash, .readout-value, .path-name) { text-shadow: 0 0 18px color-mix(in srgb, var(--color-accent) 38%, transparent); }
 
 /* Backdrop: the lab behind the page. A field of character cells, strongest
    toward the edges; block cursors run its rows and columns like traffic on a
@@ -1120,7 +1389,7 @@ a.tag:hover { border-color: var(--color-accent); color: var(--color-accent); }
   .motion-ready .rail i { animation: rail-blink var(--blink) steps(1) infinite; }
 }
 @keyframes rail-blink { 0%, 100% { opacity: .35; } 41% { opacity: 1; } 44% { opacity: .35; } 47% { opacity: 1; } 52% { opacity: .35; } }
-:root[data-theme='light'] .wire i { box-shadow: none; }
+:root:is([data-theme='light'], [data-whimsy='day']) .wire i { box-shadow: none; }
 .response-still .wire i, .response-still .rail i { animation: none !important; }
 @media (prefers-reduced-motion: reduce) { .wire i, .rail i { animation: none !important; } }
 @media print { .backdrop { display: none; } }
