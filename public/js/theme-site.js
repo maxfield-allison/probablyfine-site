@@ -3,7 +3,14 @@
 // site's markup. Deferred static file: the CSP allows only same-origin scripts.
 //
 //   - Mounts the Theme select and the Pause motion button in the site switch
-//     strip, and again on each page Astro's client router shows.
+//     strip, and again on each page Astro's client router shows. The controls
+//     are revealed (the theme-ready class) only once their values, states and
+//     handlers are in place, so they are never visible but inert; if this file
+//     fails to run they stay hidden.
+//   - Keeps one Theme select for the whole visit and moves it into each new
+//     page. The module keeps every select it mounts and refreshes it each
+//     minute, so mounting a fresh one per page would keep every earlier page's
+//     select alive.
 //   - Keeps the visible label on the select in step with the select's value,
 //     including the module's "Auto: Dark at the fjord, 16:05" text.
 //   - Restores the theme and motion attributes after the router swaps <html>.
@@ -20,6 +27,8 @@
   if (!AT) return; // The head script failed to load: the page keeps its fallback look.
   var root = document.documentElement;
   var labelWatch = null;
+  // The one Theme select the module knows about; null until the first mount.
+  var picker = null;
   // Pause motion as chosen during this visit: null until the visitor presses
   // the button, then true or false. Storage is the record across visits; this
   // is the record across client-routed pages when storage is blocked.
@@ -44,8 +53,22 @@
     if (labelWatch) labelWatch.disconnect();
     labelWatch = new MutationObserver(function () { showLabel(select); });
     labelWatch.observe(select, { childList: true, subtree: true, characterData: true });
-    select.addEventListener('change', function () { showLabel(select); });
     showLabel(select);
+  }
+
+  // Mounts the page's Theme select with the module once, then moves that same
+  // select into each later page in place of the one the server wrote.
+  function mountPicker() {
+    var slot = document.querySelector('select[data-theme-select]');
+    if (!slot) return;
+    if (picker === null) {
+      picker = slot;
+      AT.mountPicker(picker);
+      picker.addEventListener('change', function () { showLabel(picker); });
+    } else if (slot !== picker) {
+      slot.replaceWith(picker);
+    }
+    watchLabel(picker);
   }
 
   // The footer's Still mode checkbox owns the site's own animations
@@ -60,7 +83,9 @@
       root.classList.toggle('response-still', want);
     }
     var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (want || reduced) root.classList.remove('motion-ready');
+    // Entrance animations run only while motion is welcome, and return when
+    // Pause motion is released.
+    root.classList.toggle('motion-ready', !want && !reduced);
   }
 
   // Still mode changed from the footer or a Labs figure: carry it to the
@@ -72,13 +97,10 @@
     if (button) button.click();
   }
 
-  function mount() {
-    var select = document.querySelector('select[data-theme-select]');
-    if (select && !select.hasAttribute('data-at-mounted')) {
-      select.setAttribute('data-at-mounted', '');
-      AT.mountPicker(select);
-      watchLabel(select);
-    }
+  // Everything the controls need, then the reveal. Idempotent: the router
+  // swap and the page-load event both call it.
+  function mountControls() {
+    mountPicker();
     var button = document.querySelector('[data-arcology-motion]');
     if (button && !button.hasAttribute('data-at-mounted')) {
       button.setAttribute('data-at-mounted', '');
@@ -91,6 +113,11 @@
         syncStill();
       });
     }
+    root.classList.add('theme-ready');
+  }
+
+  function mount() {
+    mountControls();
     syncStill();
   }
 
@@ -118,6 +145,11 @@
     // theme-boot.js decided motion-ready from storage alone.
     if (want) root.classList.remove('motion-ready');
     AT.apply(root);
+    // The swap replaced <html>'s attributes, theme-ready among them. Mount
+    // the new page's controls now, before it paints; the footer's Still mode is
+    // synced on page-load, once its own handlers exist.
+    mountControls();
+    setCommentScheme(currentScheme());
   }
 
   document.addEventListener('astro:after-swap', restoreAfterSwap);
@@ -126,10 +158,19 @@
   document.addEventListener('response:still', followStill);
   // The comment widget draws its own palette; tell it when the site turns
   // between a light and a dark scheme.
-  document.addEventListener('arcologytime:change', function (event) {
-    var scheme = event.detail && event.detail.colorScheme === 'light' ? 'light' : 'dark';
+  // A new page's widget arrives marked dark, and a swap that keeps the theme
+  // sends no change event, so the swap sets it too.
+  function currentScheme() {
+    return root.style.colorScheme === 'light' ? 'light' : 'dark';
+  }
+
+  function setCommentScheme(scheme) {
     var widgets = document.querySelectorAll('comentario-comments');
     for (var i = 0; i < widgets.length; i++) widgets[i].setAttribute('theme', scheme);
+  }
+
+  document.addEventListener('arcologytime:change', function (event) {
+    setCommentScheme(event.detail && event.detail.colorScheme === 'light' ? 'light' : 'dark');
   });
   if (document.readyState !== 'loading') mount();
 })();
