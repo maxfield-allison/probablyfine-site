@@ -179,4 +179,5 @@ test('refuses a removal list that is not a list of at:// post URIs', () => {
   assert.throws(() => parseRemoved({}));
   assert.throws(() => parseRemoved({ uris: ['https://bsky.app/profile/x/post/y'] }));
   assert.throws(() => parseRemoved({ uris: [42] }));
+  assert.throws(() => parseRemoved({ uris: ['at://someone.bsky.social/app.bsky.feed.post/3kq2abc'] }), /did-based/);
 });

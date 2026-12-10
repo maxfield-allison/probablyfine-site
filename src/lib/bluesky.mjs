@@ -157,8 +157,13 @@ export function summariseThread(thread, removed = new Set()) {
  */
 export function parseRemoved(json) {
   const list = json?.uris;
-  if (!Array.isArray(list) || !list.every((u) => typeof u === 'string' && /^at:\/\/did:(?:plc:[a-z0-9]+|web:[a-z0-9.%-]+)\/app\.bsky\.feed\.post\/[A-Za-z0-9._:~-]+$/.test(u))) {
-    throw new Error('bluesky-removed.json must be {"uris": [at:// post URIs]}');
+  if (!Array.isArray(list)) throw new Error('bluesky-removed.json must be {"uris": [at:// post URIs]}');
+  const canonical = /^at:\/\/did:(?:plc:[a-z0-9]+|web:[a-z0-9.%-]+)\/app\.bsky\.feed\.post\/[A-Za-z0-9._:~-]+$/;
+  for (const u of list) {
+    if (typeof u === 'string' && canonical.test(u)) continue;
+    // A handle-based at:// URI is valid on Bluesky but stops matching when the
+    // author changes handle, so it is refused here rather than stored.
+    throw new Error(`bluesky-removed.json: ${JSON.stringify(u)} is not a did-based at:// post URI; record the reply's post.uri from the thread, not one built from a handle`);
   }
   return new Set(list);
 }
