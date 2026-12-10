@@ -6,7 +6,7 @@ function trackChronochasm(name, properties) {
 const $=id=>document.getElementById(id);
 const viewport=$('viewport'), timeline=$('timeline'), marks=$('marks');
 const mobile=matchMedia('(max-width:600px)'), narrow=matchMedia('(max-width:1199px)'), reduced=matchMedia('(prefers-reduced-motion:reduce)');
-let data, level=0, selected=null, opened=false, filter='all', motionPaused=false, frame=0, lastFrame=0;
+let data, level=0, selected=null, opened=false, filter='all', motionPaused=document.documentElement.getAttribute('data-motion')==='paused', frame=0, lastFrame=0;
 // Opening a passage pushes a history entry so the phone Back gesture closes the reader instead of leaving the page (probablyfine-site#13).
 let historyPushed=false, historyBase='';
 const phone=matchMedia('(max-width:700px)');
@@ -40,6 +40,9 @@ function syncGraphMotion(){
   for(const path of leaderElements){const id=path.dataset.moment,card=$('event-'+id);if(card?.classList.contains('engaged'))path.setAttribute('d',leaderPath(visualPosition(id),card));}
 }
 function startMotion(){if(frame)cancelAnimationFrame(frame);frame=0;lastFrame=0;if(reduced.matches||motionPaused){for(const state of driftStates.values())state.x=0;for(const b of bars){b.style.setProperty('--dx','0px');b.style.setProperty('--dy','0px');b.style.setProperty('--tilt','0deg');}syncGraphMotion();}else if(!document.hidden)frame=requestAnimationFrame(animateFloat);}
+// The saved Pause motion choice (data-motion on <html>, set by Arcology Time before this script runs) and a click share one path; only the click is counted.
+function syncMotionControl(){const button=$('motion-toggle');button.setAttribute('aria-pressed',String(motionPaused));button.setAttribute('aria-label',motionPaused?'Resume floating motion':'Pause floating motion');button.textContent=motionPaused?'▷':'Ⅱ';}
+function setMotionPaused(next){motionPaused=next;syncMotionControl();startMotion();document.dispatchEvent(new Event('chronochasm:motion'));}
 const DAY=86400000;
 const SCALES=[192,2304,9216];
 let foldedTime=true, timeSegments=[], expandAllGaps=false;
@@ -415,7 +418,7 @@ function bind(){
   let resizeFrame;window.addEventListener('resize',()=>{cancelAnimationFrame(resizeFrame);resizeFrame=requestAnimationFrame(()=>render({anchor:anchorAtCurrentPosition()}));});
   $('close-reader').addEventListener('click',closeStory);$('close-source').addEventListener('click',()=>$('source').close());
   $('zoom-out').addEventListener('click',()=>zoom(level-1));$('zoom-in').addEventListener('click',()=>zoom(level+1));document.querySelectorAll('[data-level]').forEach(b=>b.addEventListener('click',()=>zoom(+b.dataset.level)));
-  $('motion-toggle').addEventListener('click',()=>{motionPaused=!motionPaused;trackChronochasm('chronochasm-control',{control:'motion',paused:motionPaused});$('motion-toggle').setAttribute('aria-pressed',String(motionPaused));$('motion-toggle').setAttribute('aria-label',motionPaused?'Resume floating motion':'Pause floating motion');$('motion-toggle').textContent=motionPaused?'▷':'Ⅱ';startMotion();document.dispatchEvent(new Event('chronochasm:motion'));});
+  $('motion-toggle').addEventListener('click',()=>{trackChronochasm('chronochasm-control',{control:'motion',paused:!motionPaused});setMotionPaused(!motionPaused);});
   $('thread-filter').addEventListener('change',e=>{if(opened)closeStory();filter=e.target.value;trackChronochasm('chronochasm-control',{control:'thread',thread:filter});selected=null;render();viewport.scrollTop=0;$('announcement').textContent=filter==='all'?'Showing all threads':'Showing '+thread(filter).name+', '+shownMoments().length+' moments';});
   marks.addEventListener('pointerover',e=>engage(e,true));marks.addEventListener('pointerout',e=>engage(e,false));marks.addEventListener('focusin',e=>engage(e,true));marks.addEventListener('focusout',e=>engage(e,false));
   for(const id of ['source','moment-index'])$(id).addEventListener('click',e=>{if(e.target!==$(id))return;const r=$(id).getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)$(id).close();});
@@ -429,7 +432,7 @@ function bind(){
 }
 let resolveReady;
 window.chronochasm={ready:new Promise(resolve=>{resolveReady=resolve;})};
-async function init(){const response=await fetch('/chronochasm/content.json',{cache:'no-store'});if(!response.ok)throw Error('The selected history could not be loaded.');data=await response.json();for(const l of data.lanes){const key=element('span','lane-key',l.name);key.style.setProperty('--lane',l.color);key.title=l.description;$('lane-legend').append(key);}for(const t of data.threads){const o=element('option','',t.name);o.value=t.id;o.textContent=t.name+' ('+data.moments.filter(m=>m.thread===t.id).length+')';$('thread-filter').append(o);}$('edition-meta').textContent=data.threads.length+' threads · '+data.moments.length+' moments · August 18–September 14, 2026';bind();render();resolveReady({data,renderPassage,getSelected:()=>selected,openMoment:id=>openStory(id,{travel:true}),motionPaused:()=>motionPaused});const id=location.hash.slice(1);if(moment(id))openStory(id,{travel:true});}
+async function init(){const response=await fetch('/chronochasm/content.json',{cache:'no-store'});if(!response.ok)throw Error('The selected history could not be loaded.');data=await response.json();for(const l of data.lanes){const key=element('span','lane-key',l.name);key.style.setProperty('--lane',l.color);key.title=l.description;$('lane-legend').append(key);}for(const t of data.threads){const o=element('option','',t.name);o.value=t.id;o.textContent=t.name+' ('+data.moments.filter(m=>m.thread===t.id).length+')';$('thread-filter').append(o);}$('edition-meta').textContent=data.threads.length+' threads · '+data.moments.length+' moments · August 18–September 14, 2026';syncMotionControl();bind();render();resolveReady({data,renderPassage,getSelected:()=>selected,openMoment:id=>openStory(id,{travel:true}),motionPaused:()=>motionPaused});const id=location.hash.slice(1);if(moment(id))openStory(id,{travel:true});}
 init().catch(error=>{$('edition-meta').textContent=error.message;$('marks').append(element('p','load-error','Refresh the page to try loading the history again.'));$('zoom-in').disabled=true;$('zoom-out').disabled=true;});
 
 window.addEventListener('pagehide',()=>{cancelAnimationFrame(frame);frame=0;});
