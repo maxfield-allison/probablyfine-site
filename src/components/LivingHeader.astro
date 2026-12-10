@@ -12,182 +12,15 @@
 // <html>. Nothing here runs script. Decoration only: aria-hidden, no text, no
 // controls, and the .at-scene class lets forced-colours mode remove it.
 //
-// The geometry is computed here at build time from fixed numbers and a
-// seeded generator, so every build draws the same scene.
+// The geometry is computed at build time from fixed numbers and a seeded
+// generator, so every build draws the same scene. The long paths are not in
+// this markup: src/lib/living-header-art.ts serves them from one cached file
+// and each is drawn here with <use>.
 
-const W = 1440;
-const H = 220;
-const WATER = 176; // the fjord's surface
-
-// mulberry32: a small seeded generator, so stars and trees are scattered
-// the same way on every build.
-function seeded(seed: number) {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-const n = (v: number) => Math.round(v * 10) / 10;
-type Pt = [number, number];
-const line = (pts: Pt[]) => 'M' + pts.map(([x, y]) => `${n(x)} ${n(y)}`).join('L');
-// A ridge closed down to the water, so its fill hides what stands behind it.
-const ridge = (pts: Pt[]) => `${line(pts)}L${W} ${H}L0 ${H}Z`;
-
-// Far range: glaciated peaks.
-const far: Pt[] = [
-  [0, 112], [52, 92], [96, 104], [150, 66], [196, 90], [238, 78], [300, 46], [352, 82], [404, 70],
-  [462, 100], [520, 84], [582, 56], [636, 80], [690, 68], [752, 36], [812, 76], [872, 62], [930, 94],
-  [990, 70], [1052, 42], [1112, 82], [1172, 68], [1232, 98], [1292, 58], [1352, 86], [1404, 72], [1440, 80],
-];
-// Snowfields: a cap under each peak, its lower edge jagged like a snow line.
-function caps(pts: Pt[], depth: number): string {
-  let d = '';
-  for (let i = 1; i < pts.length - 1; i++) {
-    const [px, py] = pts[i];
-    const [lx, ly] = pts[i - 1];
-    const [rx, ry] = pts[i + 1];
-    if (py >= ly || py >= ry) continue;
-    const a: Pt = [px + (lx - px) * 0.4, py + (ly - py) * 0.4];
-    const b: Pt = [px + (rx - px) * 0.4, py + (ry - py) * 0.4];
-    const k = Math.min(depth, (Math.min(ly, ry) - py) * 0.5);
-    d += line([a, [px - 6, py + k * 0.7], [px - 1, py + k * 0.45], [px + 4, py + k * 0.8], b]);
-    d += line([[px - 2, py + 3], [px - 8, py + k * 0.95]]); // an ice tongue down the face
-  }
-  return d;
-}
-// Mid range: lower, rounder shoulders, cut by the fjord.
-const mid: Pt[] = [
-  [0, 150], [70, 128], [130, 138], [196, 112], [262, 134], [318, 120], [378, 142], [430, 132],
-  [1060, 136], [1120, 118], [1186, 130], [1250, 110], [1318, 132], [1384, 122], [1440, 134],
-];
-// The forested ridge the Arcology stands on.
-const hill: Pt[] = [
-  [360, WATER], [420, 166], [470, 156], [520, 151], [1010, 150], [1060, 156], [1120, 166], [1200, WATER],
-];
-
-// Conifers: layered tiers, one path for the whole forest, written with
-// relative steps to keep the page light. h is the height.
-function tree(x: number, y: number, h: number): string {
-  const w = h * 0.38;
-  const steps: Pt[] = [
-    [w * 0.5, h * 0.42], [-w * 0.22, 0], [w * 0.5, h * 0.34], [-w * 0.28, 0], [w * 0.5, h * 0.24],
-    [-w * 2, 0], [w * 0.5, -h * 0.24], [-w * 0.28, 0], [w * 0.5, -h * 0.34], [-w * 0.22, 0],
-  ];
-  return `M${n(x)} ${n(y - h)}l` + steps.map(([dx, dy]) => `${n(dx)} ${n(dy)}`).join(' ') + 'z';
-}
-const rand = seeded(61207100);
-let forest = '';
-// The near shore below the ridge, and the slopes either side of the buildings.
-for (let x = 372; x < 1196; x += 13 + rand() * 9) {
-  if (x > 552 && x < 1004) continue; // the buildings' footprint stays clear
-  const top = x < 520 ? 166 - (x - 372) * 0.1 : 160 + (x - 1004) * 0.08;
-  forest += tree(x, Math.min(WATER, top + 6 + rand() * 6), 14 + rand() * 12);
-}
-for (let x = 548; x < 1010; x += 11 + rand() * 8) forest += tree(x, 176 - rand() * 6, 10 + rand() * 9);
-// Far shores, left and right, small with distance.
-for (let x = 8; x < 352; x += 9 + rand() * 8) forest += tree(x, 168 + rand() * 6, 7 + rand() * 7);
-for (let x = 1210; x < W; x += 9 + rand() * 8) forest += tree(x, 168 + rand() * 6, 7 + rand() * 7);
-
-// The Arcology: the concrete tower with its fins and crown, the long
-// bronze-and-glass hall with a glass band, and the cantilever at its end.
-const tower = { x: 566, y: 58, w: 40, base: 151 };
-const hall = { x: 606, y: 116, w: 372, base: 150 };
-let fins = '';
-for (let x = tower.x + 5; x < tower.x + tower.w; x += 5) fins += `M${x} ${tower.y + 8}V${tower.base - 4}`;
-let mullions = '';
-for (let x = hall.x + 10; x < hall.x + hall.w + 30; x += 12) mullions += `M${x} ${hall.y + 9}V${hall.y + 21}`;
-// Windows: lit at dusk and after dark, some left dark.
-const windowRand = seeded(70);
-const windows: { x: number; y: number; w: number; h: number; on: boolean }[] = [];
-for (let row = 0; row < 9; row++) {
-  for (let col = 0; col < 3; col++) {
-    windows.push({ x: tower.x + 7 + col * 10, y: tower.y + 14 + row * 9, w: 6, h: 4, on: windowRand() > 0.35 });
-  }
-}
-for (let x = hall.x + 14; x < hall.x + hall.w + 24; x += 24) {
-  windows.push({ x, y: hall.y + 11, w: 16, h: 8, on: windowRand() > 0.3 });
-}
-const lit = windows.filter((w) => w.on);
-const rect = (w: { x: number; y: number; w: number; h: number }) => `M${n(w.x)} ${n(w.y)}h${w.w}v${w.h}h-${w.w}Z`;
-const windowPath = windows.map(rect).join('');
-const litPath = lit.slice(1).map(rect).join('');
-const flicker = lit[0];
-// Their reflections in the water, as short dashes under the hall.
-const reflections = lit
-  .filter((w) => w.y > hall.y)
-  .map((w) => `M${n(w.x + 2)} ${WATER + 6}h${w.w - 4}M${n(w.x + 4)} ${WATER + 13}h${w.w - 8}`)
-  .join('');
-
-// Stars in three groups that twinkle out of step, more of them at night.
-const starRand = seeded(18);
-const stars: string[] = ['', '', ''];
-for (let i = 0; i < 90; i++) {
-  const x = starRand() * W;
-  const y = 6 + starRand() * 96;
-  stars[i % 3] += `M${n(x)} ${n(y)}h0.01`;
-}
-const brightStars = [[212, 22], [940, 18], [1340, 30], [690, 12], [420, 30]]
-  .map(([x, y]) => `M${x - 3} ${y}h6M${x} ${y - 3}v6`)
-  .join('');
-
-// Aurora: curtains of short vertical strokes hanging from two slow waves.
-function curtain(x0: number, x1: number, y0: number, amp: number, len: number): string {
-  let d = '';
-  for (let x = x0; x <= x1; x += 5) {
-    const t = (x - x0) / (x1 - x0);
-    const y = y0 + Math.sin(t * Math.PI * 2.2) * amp;
-    const l = len * (0.45 + 0.55 * Math.sin(t * Math.PI));
-    d += `M${x} ${n(y)}v${n(l)}`;
-  }
-  return d;
-}
-const aurora = [curtain(120, 640, 44, 12, 34), curtain(360, 900, 30, 9, 26)];
-
-// The water: long dashes that shimmer by turns.
-const waterRand = seeded(5);
-const ripples: string[] = ['', ''];
-for (let y = WATER + 5, i = 0; y < H; y += 7, i++) {
-  for (let x = waterRand() * 60; x < W; x += 40 + waterRand() * 90) {
-    ripples[i % 2] += `M${n(x)} ${y}h${n(10 + waterRand() * 34)}`;
-  }
-}
-
-// Falling things loop by moving a field twice the band's height down by one
-// band; the still frame (motion off) is the field where it was drawn.
-function field(seed: number, count: number, mark: (x: number, y: number) => string): string {
-  const r = seeded(seed);
-  let d = '';
-  for (let i = 0; i < count; i++) {
-    const x = r() * W;
-    const y = r() * H;
-    d += mark(x, y) + mark(x, y - H);
-  }
-  return d;
-}
-const snow = field(12, 70, (x, y) => `M${n(x)} ${n(y)}h0.01`);
-const leaves = field(9, 26, (x, y) => `M${n(x)} ${n(y)}l3 -2l2 3z`);
-
-// Birches for autumn and summer: white trunks with marks, then a crown.
-const birchXs = [330, 452, 1040, 1150, 1262];
-const birchTrunks = birchXs.map((x) => `M${x} ${WATER - 2}V${WATER - 34}M${x - 1} ${WATER - 12}h2M${x} ${WATER - 22}h2`).join('');
-const birchCrowns = birchXs
-  .map((x) => {
-    const r = seeded(x);
-    let d = '';
-    for (let i = 0; i < 14; i++) d += `M${n(x - 9 + r() * 18)} ${n(WATER - 44 + r() * 18)}h0.01`;
-    return d;
-  })
-  .join('');
-
-// A flag on a mast above the tower: the first day of each season flies its own.
-const mast = `M${tower.x + 20} ${tower.y - 2}V${tower.y - 30}`;
-const flag = `M${tower.x + 20} ${tower.y - 30}h26v15h-26`;
-const fx = tower.x + 33;
-const fy = tower.y - 22.5;
+import {
+  H, W, WATER, art, brightStars, birchTrunks, fins, flag, flicker, far, fx, fy, hall, hill, line,
+  mast, mid, mullions, rect, ridge, tower,
+} from '../lib/living-header-art';
 ---
 
 <div class="living-header at-scene" aria-hidden="true" data-pagefind-ignore>
@@ -210,14 +43,14 @@ const fy = tower.y - 22.5;
       <g class="lh-clouds"><path d="M520 58h140M560 64h160M960 44h110M930 50h150" /></g>
     </g>
     <g class="lh-sky-dark">
-      <g class="lh-stars-a lh-glow"><path d={stars[0]} /></g>
+      <g class="lh-stars-a lh-glow"><use href={art['stars-a']} /></g>
       <path class="lh-glow" d="M1200 28a14 14 0 1 0 14 18a11 11 0 1 1 -14 -18Z" />
     </g>
     <g class="lh-sky-night">
-      <g class="lh-aurora"><path class="lh-aurora-a" d={aurora[0]} /><path class="lh-aurora-b" d={aurora[1]} /></g>
-      <g class="lh-stars-a lh-glow"><path d={stars[0]} /></g>
-      <g class="lh-stars-b lh-glow"><path d={stars[1]} /></g>
-      <g class="lh-stars-c lh-glow"><path d={stars[2]} /></g>
+      <g class="lh-aurora"><use class="lh-aurora-a" href={art['aurora-a']} /><use class="lh-aurora-b" href={art['aurora-b']} /></g>
+      <g class="lh-stars-a lh-glow"><use href={art['stars-a']} /></g>
+      <g class="lh-stars-b lh-glow"><use href={art['stars-b']} /></g>
+      <g class="lh-stars-c lh-glow"><use href={art['stars-c']} /></g>
       <path class="lh-glow" d={brightStars} />
       <g class="lh-glow lh-moon"><circle cx="1210" cy="38" r="13" /><circle cx="1205" cy="34" r="2.5" /><circle cx="1215" cy="43" r="1.8" /><circle cx="1212" cy="31" r="1.2" /></g>
     </g>
@@ -259,35 +92,35 @@ const fy = tower.y - 22.5;
     <g class="lh-land">
       <path class="lh-mask" d={ridge(far)} />
       <path d={line(far)} />
-      <path class="lh-snow" d={caps(far, 22)} />
-      <path class="lh-season lh-s-winter" d={caps(far, 40)} />
+      <use class="lh-snow" href={art['caps-far']} />
+      <use class="lh-season lh-s-winter" href={art['caps-winter']} />
       <path class="lh-mask" d={ridge(mid)} />
       <path d={line(mid)} />
       <path class="lh-mask" d={ridge(hill)} />
       <path d={line(hill)} />
-      <path class="lh-fill lh-trees" d={forest} />
+      <use class="lh-fill lh-trees" href={art.forest} />
       <g class="lh-season lh-s-autumn lh-s-summer"><path d={birchTrunks} /></g>
       <path class="lh-water" d={`M0 ${WATER}H${W}`} />
-      <g class="lh-ripple-a"><path d={ripples[0]} /></g>
-      <g class="lh-ripple-b"><path d={ripples[1]} /></g>
+      <g class="lh-ripple-a"><use href={art['ripples-a']} /></g>
+      <g class="lh-ripple-b"><use href={art['ripples-b']} /></g>
 
       {/* The Arcology. */}
       <path class="lh-fill" d={`M${tower.x} ${tower.base}V${tower.y}h${tower.w}V${tower.base}Z`} />
       <path d={`M${tower.x - 3} ${tower.y}h${tower.w + 6}M${tower.x + 4} ${tower.y}v-6h${tower.w - 8}v6${fins}`} />
       <path class="lh-fill" d={`M${hall.x} ${hall.base}V${hall.y}h${hall.w + 36}l-4 6H${hall.x + hall.w + 30}V${hall.base}Z`} />
       <path d={`M${hall.x} ${hall.y + 8}H${hall.x + hall.w + 30}M${hall.x} ${hall.y + 22}H${hall.x + hall.w + 30}${mullions}M${hall.x + hall.w + 10} ${hall.base}l18 18M${tower.x - 6} ${tower.base + 1}H${hall.x + hall.w - 6}`} />
-      <path class="lh-panes" d={windowPath} />
+      <use class="lh-panes" href={art.panes} />
     </g>
     <g class="lh-lit">
-      <path d={litPath} />
+      <use href={art.lit} />
       {flicker && <path class="lh-flicker" d={rect(flicker)} />}
-      <path class="lh-reflect" d={reflections} />
+      <use class="lh-reflect" href={art.reflect} />
     </g>
 
     {/* Season and occasion layers in front of the land. */}
-    <g class="lh-season lh-s-autumn lh-s-summer lh-crowns"><path d={birchCrowns} /></g>
-    <g class="lh-season lh-s-winter"><g class="lh-fall lh-snowfall"><path d={snow} /></g></g>
-    <g class="lh-season lh-s-autumn"><g class="lh-fall lh-leaffall"><path class="lh-warm" d={leaves} /></g></g>
+    <g class="lh-season lh-s-autumn lh-s-summer lh-crowns"><use href={art.crowns} /></g>
+    <g class="lh-season lh-s-winter"><g class="lh-fall lh-snowfall"><use href={art.snow} /></g></g>
+    <g class="lh-season lh-s-autumn"><g class="lh-fall lh-leaffall"><use class="lh-warm" href={art.leaves} /></g></g>
     <g class="lh-season lh-s-spring"><path d="M1252 112v6M1251 122v5M1253 131v6M1252 141v5M1253 150v6M1252 160v5M1252 169v5" /><path class="lh-warm" d="M120 172l2-3l2 3l-2 1zM160 170l2-3l2 3l-2 1zM196 173l2-3l2 3l-2 1zM1290 172l2-3l2 3l-2 1zM1330 170l2-3l2 3l-2 1z" /></g>
     <g class="lh-season lh-s-summer"><g class="lh-sail"><path class="lh-fill" d="M1240 196h34l-5 6h-24zM1256 194v-26l14 24zM1254 194v-20l-10 18z" /></g></g>
     <g class="lh-occ lh-o-spring-equinox lh-o-autumn-equinox">

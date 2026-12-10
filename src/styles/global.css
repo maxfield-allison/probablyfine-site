@@ -1046,15 +1046,15 @@ scroll-table {
 .lh .lh-fill { fill: var(--color-base); }
 .lh .lh-mask { fill: var(--color-base); stroke: none; }
 .lh .lh-glow { stroke: var(--lh-glow); }
-.lh .lh-warm, :root[data-season='autumn'] .lh .lh-crowns path { stroke: var(--lh-warm); }
-.lh :is([class*='lh-stars'], .lh-crowns) path, .lh :is(.lh-snowfall path, .lh-node) { stroke-width: 2.2; }
+.lh .lh-warm, :root[data-season='autumn'] .lh .lh-crowns :is(path, use) { stroke: var(--lh-warm); }
+.lh :is([class*='lh-stars'], .lh-crowns) :is(path, use), .lh :is(.lh-snowfall :is(path, use), .lh-node) { stroke-width: 2.2; }
 .lh .lh-snow, .lh .lh-clouds { opacity: .7; }
 .lh .lh-water { opacity: .8; }
 .lh :is(.lh-ripple-a, .lh-ripple-b) { opacity: .45; }
 .lh .lh-panes { opacity: .55; }
-.lh .lh-lit path { fill: var(--lh-glow); stroke: var(--lh-glow); }
+.lh .lh-lit :is(path, use) { fill: var(--lh-glow); stroke: var(--lh-glow); }
 .lh .lh-reflect { opacity: .5; }
-.lh .lh-aurora path { stroke: var(--lh-glow); stroke-width: 1.5; }
+.lh .lh-aurora :is(path, use) { stroke: var(--lh-glow); stroke-width: 1.5; }
 .lh .lh-aurora-a { opacity: .5; }
 .lh .lh-aurora-b { opacity: .25; }
 .lh .lh-moon circle:first-child { fill: var(--color-base); }
