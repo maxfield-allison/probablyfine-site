@@ -126,9 +126,9 @@ import { aiRoleLabel, aiRoleColor } from '../../lib/aiRole';
         )}
         <span>{mins} min read</span>
         {tags.map((t) => (
-          <a href={`/blog/tags/${tagSlug(t)}`} data-track="post-tag" data-track-tag={t} data-track-where="post" class="no-underline hover:no-underline hover:text-[var(--color-accent)] transition-colors">#{t}</a>
+          <a href={`/blog/tags/${tagSlug(t)}`} data-track="post-tag" data-track-tag={t} data-track-where="post" class="no-underline hover:no-underline hover:text-[var(--color-accent)] transition-colors max-sm:inline-flex max-sm:items-center max-sm:justify-center max-sm:min-h-[24px] max-sm:min-w-[24px]">#{t}</a>
         ))}
-        <a href="/ai" style={`color: ${aiRoleColor(aiRole)}`} class="no-underline hover:underline" data-track="ai-role-chip" data-track-role={aiRole} data-track-where="post-header">{aiRoleLabel(aiRole)}</a>
+        <a href="/ai" style={`color: ${aiRoleColor(aiRole)}`} class="no-underline hover:underline max-sm:inline-flex max-sm:items-center max-sm:justify-center max-sm:min-h-[24px] max-sm:min-w-[24px]" data-track="ai-role-chip" data-track-role={aiRole} data-track-where="post-header">{aiRoleLabel(aiRole)}</a>
       </div>
     </header>
 

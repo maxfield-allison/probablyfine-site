@@ -41,12 +41,12 @@ import { aiRoleLabel, aiRoleColor } from '../lib/aiRole';
           data-track="post-tag"
           data-track-tag={t}
           data-track-where={where}
-          class="no-underline hover:no-underline text-[var(--color-ink-dim)] hover:text-[var(--color-accent)] transition-colors max-sm:inline-flex max-sm:items-center max-sm:justify-center max-sm:min-h-6 max-sm:min-w-6"
+          class="no-underline hover:no-underline text-[var(--color-ink-dim)] hover:text-[var(--color-accent)] transition-colors max-sm:inline-flex max-sm:items-center max-sm:justify-center max-sm:min-h-[24px] max-sm:min-w-[24px]"
         >
           #{t}
         </a>
       ))}
-      <a href="/ai" style={`color: ${aiRoleColor(aiRole)}`} class="no-underline hover:underline max-sm:inline-flex max-sm:items-center max-sm:justify-center max-sm:min-h-6 max-sm:min-w-6" data-track="ai-role-chip" data-track-role={aiRole} data-track-where="card">{aiRoleLabel(aiRole)}</a>
+      <a href="/ai" style={`color: ${aiRoleColor(aiRole)}`} class="no-underline hover:underline max-sm:inline-flex max-sm:items-center max-sm:justify-center max-sm:min-h-[24px] max-sm:min-w-[24px]" data-track="ai-role-chip" data-track-role={aiRole} data-track-where="card">{aiRoleLabel(aiRole)}</a>
     </div>
   </div>
   <div class="hidden sm:block font-mono text-[11px] text-[var(--color-ink-dim)] whitespace-nowrap">
