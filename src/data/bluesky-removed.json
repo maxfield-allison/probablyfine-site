@@ -1,0 +1,4 @@
+{
+  "_readme": "at:// URIs of replies taken off the site on their author's request. refresh-bluesky.mjs leaves these out, so a reply that is still on Bluesky does not come back. Record the reply's post.uri from the saved thread (it starts at://did:), never a URI built from a handle, because handles change. Keep only the URI here, with no name, handle or text.",
+  "uris": []
+}

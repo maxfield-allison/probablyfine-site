@@ -27,6 +27,19 @@ import Layout from '../layouts/Layout.astro';
 // adds the base tracker tag, no data-umami-event) and the homelab-gitops nginx proxy on the public
 // Workshop server. Re-check it against the live host once that proxy is deployed.
 //
+// v1.12 (2026-12-09): the GDPR Article 13 statements: who is responsible, why each kind of data
+// is kept and on what legal basis, how long, who receives it, and the rights and complaint route.
+// The basis per kind of data and the retention periods come from the private request runbook.
+//   - HOLD-BACK SWITCH: `commentIpRetentionEnforced` below must stay false until the job that erases
+//     comment and sign-up IP addresses 30 days after they were written is running for real on the
+//     comment server (not in dry-run). While it is false, the page carries no 30-day IP sentence and
+//     the v1.12 log entry leaves that claim out. To publish the claim, set it to true in the same
+//     change that confirms the job ran. Nothing else on the page depends on it.
+//   - The backup sentence gives no period on purpose. The database backups rotate out within weeks
+//     (role defaults, not read live), but the VM backups of the database hosts follow a longer
+//     rotation that was read from a dated runbook note, not from live configuration. Name a period
+//     only after reading both live.
+//
 // RE-CHECKED 2026-09-23 for v1.5. The DB was not queried;
 // these come from the running pod and the upstream source for its exact tag:
 //   - comentario v3.18.0 (image tag, and the version its embed API reports).
@@ -44,17 +57,28 @@ import Layout from '../layouts/Layout.astro';
 //     opens the admin UI profile page, whose "Delete my account" calls
 //     DELETE /api/auth/profile. The strings are in the live admin bundle.
 //     Not exercised end to end: that would mean creating an account in prod.
-//   - server logs: Traefik access logs for the public routers show Cloudflare
-//     edge addresses as the client; the cluster's log store keeps them for
-//     14 days, read from its live retention setting.
+//   - server logs: the cluster's log store keeps them for 14 days, read from its live retention
+//     setting. On 2026-09-23 the access logs showed Cloudflare edge addresses as the client; a
+//     live check on 2026-12-09 found visitors' own addresses (none of 40 sampled lines was from a
+//     Cloudflare range), since Traefik now trusts Cloudflare's forwarded headers. v1.12 says so.
 // The runbook for access and erasure requests is kept privately.
 //
 // If you change what is collected, change this page in the same commit, and add
 // a log entry at the bottom. The old entries stay.
-const version = 'v1.11';
-const updated = '2026-12-06';
+const version = 'v1.12';
+const updated = '2026-12-09';
+
+// Held back until the 30-day IP clean-up job is enforcing; see the v1.12 note above.
+const commentIpRetentionEnforced = false;
 
 const log = [
+  {
+    version: 'v1.12',
+    date: '2026-12-09',
+    body:
+      'Added who runs these sites, the legal basis for each kind of data, who else sees it, how long it\'s kept, what happens to backups, and your rights, including complaining to a data protection authority. Corrected the server logs section, which said they hold Cloudflare\'s address: when a request reaches my servers, they hold your own IP address for 14 days. Corrected how Bluesky replies get into the site: I run a script that saves them, and builds use the saved copy.' +
+      (commentIpRetentionEnforced ? ' IP addresses saved with comments and sign-ups are now erased after 30 days.' : ''),
+  },
   { version: 'v1.11', date: '2026-12-06', body: 'Added the Workshop at workshop.probablyfine.dev, which counts page views with the same self-hosted analytics.' },
   { version: 'v1.10', date: '2026-12-05', body: 'Added replies from Bluesky, copied into posts when I build the site.' },
   { version: 'v1.9', date: '2026-12-04', body: 'Added the theme choice saved separately by each site in your browser. Reading bookmarks stay on this site. The portfolio no longer offers reading bookmarks.' },
@@ -131,6 +155,15 @@ const log = [
     </div>
 
     <div class="py-5 border-t border-[var(--color-line)]">
+      <h2 class="font-mono text-sm text-[var(--color-accent)]"># Who is responsible</h2>
+      <p class="text-[var(--color-ink-dim)] mt-2 leading-relaxed">
+        I am. I'm Maxfield Allison, one person running both sites, and under GDPR that makes me
+        the controller of what's described here. To reach me about any of it, email{' '}
+        <a href="mailto:hello@maxfieldallison.com" data-umami-event="email-click" class="hover:text-[var(--color-ink)]">hello@maxfieldallison.com</a>.
+      </p>
+    </div>
+
+    <div class="py-5 border-t border-[var(--color-line)]">
       <h2 class="font-mono text-sm text-[var(--color-accent)]"># Visits and interactions</h2>
       <p class="text-[var(--color-ink-dim)] mt-2 leading-relaxed">
         I use Umami, self-hosted on my own cluster. It's served from this domain at
@@ -145,8 +178,8 @@ const log = [
       <p class="text-[var(--color-ink-dim)] mt-3 leading-relaxed">
         For each page view it records the URL, the referrer that sent you, your browser, OS and
         device type, your screen size, your language, and an approximate location worked out from
-        your IP address. That location goes down to city level. The IP address itself is never
-        written to the database, and there's no column in it that could hold one.
+        your IP address. That location goes down to city level. Umami has no separate field for
+        your connection's IP address.
       </p>
       <p class="text-[var(--color-ink-dim)] mt-3 leading-relaxed">
         It also records page timing numbers, the kind that tell me whether the site is slow: how
@@ -235,7 +268,7 @@ const log = [
         Avatars come from Gravatar. If you make an account, my server sends a hashed copy of your
         email address to Gravatar once, and whatever picture you've got there becomes your avatar.
         The image is then stored here and served from this domain, so your browser never talks to
-        them. That hash is the one piece of anything that leaves my hardware, and if you've never
+        them. That hash is the only thing the comment server sends to anyone else, and if you've never
         set up a Gravatar there's nothing on the other end to find.
       </p>
       <p class="text-[var(--color-ink-dim)] mt-3 leading-relaxed">
@@ -249,13 +282,17 @@ const log = [
     <div class="py-5 border-t border-[var(--color-line)]">
       <h2 class="font-mono text-sm text-[var(--color-accent)]"># Replies from Bluesky</h2>
       <p class="text-[var(--color-ink-dim)] mt-2 leading-relaxed">
-        Some posts show replies from Bluesky. I fetch them when I build the site, not when you
-        visit. The fetch goes to Bluesky's public API and sends it the handle of my account and the
-        identifiers of the posts, and nothing about you. The site keeps each reply's name, handle,
-        text and date, and no profile pictures. Replies are shown as people published them. Your
-        browser never contacts Bluesky unless you click a link to it. To have a reply removed,
-        delete it on Bluesky or email me at <a href="mailto:hello@maxfieldallison.com" data-umami-event="email-click" class="hover:text-[var(--color-ink)]">hello@maxfieldallison.com</a>, and it
-        disappears from here the next time I build the site.
+        Some posts show replies from Bluesky. A script saves the replies in the site's source, and
+        each build uses that saved copy. Nothing is fetched when you visit. The script goes to
+        Bluesky's public API and sends it the handle of my account and the identifiers of the
+        posts, and nothing about you. The saved copy has each reply's name, handle, text and date,
+        and no profile pictures. Replies are shown as people published them. Your browser never
+        contacts Bluesky unless you click a link to it. If you delete your reply on Bluesky, it
+        comes off this site the next time the replies are saved and the site is published. You can
+        also email me at <a href="mailto:hello@maxfieldallison.com" data-umami-event="email-click" class="hover:text-[var(--color-ink)]">hello@maxfieldallison.com</a>.
+        I'll take the reply off the site and keep it off, even if it stays on Bluesky. To do that I
+        keep the reply's identifier in the site's public source. Each time the replies are saved,
+        the script skips that reply and the replies beneath it.
       </p>
     </div>
 
@@ -297,9 +334,11 @@ const log = [
       <h2 class="font-mono text-sm text-[var(--color-accent)]"># server logs</h2>
       <p class="text-[var(--color-ink-dim)] mt-2 leading-relaxed">
         The web servers in my cluster log each request: the address it came from, the page, the
-        referrer and the browser. For visits from the internet that address is Cloudflare's rather
-        than yours, because Cloudflare sits in front of the site. The logs are kept for 14 days and
-        are used to find faults.
+        referrer and the browser. When your visit reaches them, that address is your own, because
+        Cloudflare passes it on. The logs are kept for 14 days and are used to find faults and
+        abuse. If my cluster is down and the standby copy on Cloudflare Pages answers, the request
+        may never reach my servers. Cloudflare handles it then under its own terms, as described
+        below.
       </p>
     </div>
 
@@ -318,14 +357,71 @@ const log = [
       <p class="text-[var(--color-ink-dim)] mt-2 leading-relaxed">
         Everything the page loads comes from this domain. No Google Fonts, no CDN, no third-party
         scripts. The fonts are copied into the build. The one exception is described under
-        comments, and it happens on my server rather than in your browser. Replies from Bluesky are copied in
-        when I build the site.
+        comments, and it happens on my server rather than in your browser. Replies from Bluesky are
+        saved into the site ahead of time.
+      </p>
+    </div>
+
+    <div class="py-5 border-t border-[var(--color-line)]">
+      <h2 class="font-mono text-sm text-[var(--color-accent)]"># Why I keep it, and who gets it</h2>
+      <p class="text-[var(--color-ink-dim)] mt-2 leading-relaxed">
+        GDPR asks me to name a lawful basis for each thing I keep. Nothing on this page rests on
+        your consent, and nothing stored in your browser needs it, so there's no cookie banner.
+      </p>
+      <p class="text-[var(--color-ink-dim)] mt-3 leading-relaxed">
+        Apart from the account below, all of it rests on legitimate interest (Article 6(1)(f)):
+        knowing what gets read and which pages are slow, publishing the comment you wrote under the
+        name you picked, catching spam and abuse with the shortened IP address and country, finding
+        faults and abuse in the server logs, letting signed-in users see their sessions, seeing
+        which posts with comments get read, giving you an avatar, and showing the replies that were
+        published in reply to my posts on Bluesky. The analytics store nothing on your device. They
+        record the address of each page you visit, including any query string, and use your IP
+        address to estimate where you are without saving it. You can have a Bluesky reply
+        removed, as described above.
+      </p>
+      <p class="text-[var(--color-ink-dim)] mt-3 leading-relaxed">
+        An account's email address, display name and password rest on Article 6(1)(b), because you
+        asked for an account and the email is your login. At sign-up my server also sends Gravatar
+        a hash of that address, as described under comments. You can comment without an account,
+        so you only give me an email address if you want an account.
+      </p>
+      <p class="text-[var(--color-ink-dim)] mt-3 leading-relaxed">
+        The cookie, the local storage and the arcade saves under "Choices saved in your browser" are
+        either needed for the feature you're using or saved because you asked, so they don't need
+        your consent either.
+      </p>
+      <p class="text-[var(--color-ink-dim)] mt-3 leading-relaxed">
+        I don't hand any of this to anyone else to use, and none of it is sold or shared for
+        advertising. Cloudflare, a US company, sees every request, because it sits in front of
+        these sites, and handles that under its own terms. Gravatar gets the hashed email address once, at sign-up. Bluesky gets
+        nothing about you. I host the analytics and the comment database myself. Public replies
+        from Bluesky are copied into the site's source and into the copy on Cloudflare Pages.
       </p>
     </div>
 
     <div class="py-5 border-t border-[var(--color-line)]">
       <h2 class="font-mono text-sm text-[var(--color-accent)]"># Retention and requests</h2>
       <p class="text-[var(--color-ink-dim)] mt-2 leading-relaxed">
+        Comments and accounts stay until you or I delete them. Login sessions on the comment
+        server expire after 28 days, its own page-view counts are deleted after 31 days, and the
+        server logs after 14. The analytics have no deletion date. They keep the page URL, including its query
+        string, and an estimated location. They have no separate field for your connection's IP
+        address. I keep them while they're useful.
+      </p>
+      {
+        commentIpRetentionEnforced && (
+          <p class="text-[var(--color-ink-dim)] mt-3 leading-relaxed" data-hold-back="comment-ip-retention">
+            The shortened IP address and country saved with a comment or a sign-up are erased 30 days
+            after they were written. The comment or account stays, without them.
+          </p>
+        )
+      }
+      <p class="text-[var(--color-ink-dim)] mt-3 leading-relaxed">
+        When I delete something at your request, it comes out of the live database straight away.
+        A deleted comment can stay in a database or machine backup until newer backups replace
+        the last copy that holds it. If I ever restore one, I run your deletion again first.
+      </p>
+      <p class="text-[var(--color-ink-dim)] mt-3 leading-relaxed">
         Email me at{' '}
         <a href="mailto:hello@maxfieldallison.com" data-umami-event="email-click" class="hover:text-[var(--color-ink)]">hello@maxfieldallison.com</a>
         {' '}and I'll delete it. A comment, your account, everything attached to it, your choice.
@@ -343,6 +439,15 @@ const log = [
       <p class="text-[var(--color-ink-dim)] mt-3 leading-relaxed">
         Same address if you think something on this page is wrong, or if you want to know what's
         stored against you before deciding.
+      </p>
+      <p class="text-[var(--color-ink-dim)] mt-3 leading-relaxed">
+        Beyond deletion, you can ask me to correct what I hold, to limit how I use it, or for a
+        copy in a format you can take elsewhere. Where I rely on legitimate interest, you can
+        object to it. I answer within a month.
+      </p>
+      <p class="text-[var(--color-ink-dim)] mt-3 leading-relaxed">
+        If you think I've handled your data badly, you can complain to the data protection
+        authority in the country where you live or work. You don't have to contact me first.
       </p>
     </div>
 
