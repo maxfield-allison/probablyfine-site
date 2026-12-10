@@ -1,6 +1,6 @@
 ---
 title: "I reserved 2,887 GiB for metadata. Ceph uses 87."
-description: "BlueStore database partitions for nineteen spinning-disk OSDs reserve 2,887 GiB, within the documented 1% to 2% range for RBD. They use 87.2 GiB, and the benchmark I was about to publish turned out to be a benchmark of my own VM."
+description: "On Reef, BlueStore database partitions for nineteen spinning-disk OSDs reserve 2,887 GiB, within the documented 1% to 2% range for RBD. They use 87.2 GiB, and the benchmark I was about to publish turned out to be a benchmark of my own VM."
 date: 2026-09-01
 tags: ["ceph", "storage", "homelab", "measurement"]
 aiRole: drafted

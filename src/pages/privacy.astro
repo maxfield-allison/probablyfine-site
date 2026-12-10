@@ -35,6 +35,10 @@ import Layout from '../layouts/Layout.astro';
 //     comment server (not in dry-run). While it is false, the page carries no 30-day IP sentence and
 //     the v1.12 log entry leaves that claim out. To publish the claim, set it to true in the same
 //     change that confirms the job ran. Nothing else on the page depends on it.
+//   - The backup sentence gives no period on purpose. The database backups rotate out within weeks
+//     (role defaults, not read live), but the VM backups of the database hosts follow a longer
+//     rotation that was read from a dated runbook note, not from live configuration. Name a period
+//     only after reading both live.
 //
 // RE-CHECKED 2026-09-23 for v1.5. The DB was not queried;
 // these come from the running pod and the upstream source for its exact tag:
@@ -72,7 +76,7 @@ const log = [
     version: 'v1.12',
     date: '2026-12-09',
     body:
-      'Added who runs these sites, the legal basis for each kind of data, who else sees it, how long it\'s kept, what happens to backups, and your rights, including complaining to a data protection authority.' +
+      'Added who runs these sites, the legal basis for each kind of data, who else sees it, how long it\'s kept, what happens to backups, and your rights, including complaining to a data protection authority. Corrected the server logs section, which said they hold Cloudflare\'s address: when a request reaches my servers, they hold your own IP address for 14 days. Corrected how Bluesky replies get into the site: I run a script that saves them, and builds use the saved copy.' +
       (commentIpRetentionEnforced ? ' IP addresses saved with comments and sign-ups are now erased after 30 days.' : ''),
   },
   { version: 'v1.11', date: '2026-12-06', body: 'Added the Workshop at workshop.probablyfine.dev, which counts page views with the same self-hosted analytics.' },
@@ -264,7 +268,7 @@ const log = [
         Avatars come from Gravatar. If you make an account, my server sends a hashed copy of your
         email address to Gravatar once, and whatever picture you've got there becomes your avatar.
         The image is then stored here and served from this domain, so your browser never talks to
-        them. That hash is the one piece of anything that leaves my hardware, and if you've never
+        them. That hash is the only thing the comment server sends to anyone else, and if you've never
         set up a Gravatar there's nothing on the other end to find.
       </p>
       <p class="text-[var(--color-ink-dim)] mt-3 leading-relaxed">
@@ -278,13 +282,15 @@ const log = [
     <div class="py-5 border-t border-[var(--color-line)]">
       <h2 class="font-mono text-sm text-[var(--color-accent)]"># Replies from Bluesky</h2>
       <p class="text-[var(--color-ink-dim)] mt-2 leading-relaxed">
-        Some posts show replies from Bluesky. I fetch them when I build the site, not when you
-        visit. The fetch goes to Bluesky's public API and sends it the handle of my account and the
-        identifiers of the posts, and nothing about you. The site keeps each reply's name, handle,
-        text and date, and no profile pictures. Replies are shown as people published them. Your
-        browser never contacts Bluesky unless you click a link to it. To have a reply removed,
-        delete it on Bluesky or email me at <a href="mailto:hello@maxfieldallison.com" data-umami-event="email-click" class="hover:text-[var(--color-ink)]">hello@maxfieldallison.com</a>, and it
-        disappears from here the next time I build the site.
+        Some posts show replies from Bluesky. I fetch them with a script I run myself, not when you
+        visit, and save the result in the site's source. Builds use that saved copy. The fetch goes
+        to Bluesky's public API and sends it the handle of my account and the identifiers of the
+        posts, and nothing about you. The saved copy has each reply's name, handle, text and date,
+        and no profile pictures. Replies are shown as people published them. Your browser never
+        contacts Bluesky unless you click a link to it. If you delete your reply on Bluesky, it
+        comes off this site the next time I run that script and publish the result. You can also
+        email me at <a href="mailto:hello@maxfieldallison.com" data-umami-event="email-click" class="hover:text-[var(--color-ink)]">hello@maxfieldallison.com</a>
+        and I'll take it out and publish the site again.
       </p>
     </div>
 
@@ -326,9 +332,11 @@ const log = [
       <h2 class="font-mono text-sm text-[var(--color-accent)]"># server logs</h2>
       <p class="text-[var(--color-ink-dim)] mt-2 leading-relaxed">
         The web servers in my cluster log each request: the address it came from, the page, the
-        referrer and the browser. For visits from the internet that address is yours: Cloudflare
-        passes it on and my cluster records it. The logs are kept for 14 days and are used to find
-        faults and abuse.
+        referrer and the browser. When your visit reaches them, that address is your own, because
+        Cloudflare passes it on. The logs are kept for 14 days and are used to find faults and
+        abuse. If my cluster is down and the standby copy on Cloudflare Pages answers, the request
+        may never reach my servers. Cloudflare handles it then under its own terms, as described
+        below.
       </p>
     </div>
 
@@ -347,8 +355,8 @@ const log = [
       <p class="text-[var(--color-ink-dim)] mt-2 leading-relaxed">
         Everything the page loads comes from this domain. No Google Fonts, no CDN, no third-party
         scripts. The fonts are copied into the build. The one exception is described under
-        comments, and it happens on my server rather than in your browser. Replies from Bluesky are copied in
-        when I build the site.
+        comments, and it happens on my server rather than in your browser. Replies from Bluesky are
+        saved into the site ahead of time.
       </p>
     </div>
 
@@ -364,14 +372,16 @@ const log = [
         name you picked, catching spam and abuse with the shortened IP address and country, finding
         faults and abuse in the server logs, letting signed-in users see their sessions, seeing
         which posts with comments get read, giving you an avatar, and showing the replies that were
-        published in reply to my posts on Bluesky. The analytics store nothing on your device and
-        write down no IP address, so what I get is about the pages, not about you.
-        You can have a Bluesky reply removed, as described above.
+        published in reply to my posts on Bluesky. The analytics store nothing on your device. They
+        record the address of each page you visit, including any query string, and use your IP
+        address to estimate where you are without saving it. You can have a Bluesky reply
+        removed, as described above.
       </p>
       <p class="text-[var(--color-ink-dim)] mt-3 leading-relaxed">
         An account's email address, display name and password rest on Article 6(1)(b), because you
-        asked for an account and the email is your login. I don't use it for anything else. You can
-        comment without an account, so you only give me an email address if you want an account.
+        asked for an account and the email is your login. At sign-up my server also sends Gravatar
+        a hash of that address, as described under comments. You can comment without an account,
+        so you only give me an email address if you want an account.
       </p>
       <p class="text-[var(--color-ink-dim)] mt-3 leading-relaxed">
         The cookie, the local storage and the arcade saves under "Choices saved in your browser" are
@@ -382,7 +392,8 @@ const log = [
         I don't hand any of this to anyone else to use, and none of it is sold or shared for
         advertising. Cloudflare, a US company, sees every request, because it sits in front of
         these sites, and handles that under its own terms. Gravatar gets the hashed email address once, at sign-up. Bluesky gets
-        nothing about you. The rest stays on my own hardware.
+        nothing about you. I host the analytics and the comment database myself. Public replies
+        from Bluesky are copied into the site's source and into the copy on Cloudflare Pages.
       </p>
     </div>
 
@@ -391,8 +402,9 @@ const log = [
       <p class="text-[var(--color-ink-dim)] mt-2 leading-relaxed">
         Comments and accounts stay until you or I delete them. Login sessions on the comment
         server expire after 28 days, its own page-view counts are deleted after 31 days, and the
-        server logs after 14. The analytics have no deletion date. They hold no IP address and
-        nothing that names you, and I keep them while they're useful.
+        server logs after 14. The analytics have no deletion date. They keep the page addresses, query
+        strings included, and an estimated location, but no IP address. I keep them while they're
+        useful.
       </p>
       {
         commentIpRetentionEnforced && (
@@ -404,8 +416,10 @@ const log = [
       }
       <p class="text-[var(--color-ink-dim)] mt-3 leading-relaxed">
         When I delete something at your request, it comes out of the live database straight away.
-        Backup copies of the comment database expire on their own schedule. If I ever have to
-        restore one, I run your deletion again first.
+        Backup copies of the comment database drop out on a rotation as newer backups replace
+        them. The backup systems rotate at different speeds, so I can't give one date. A deleted
+        comment stays in a backup until that backup rotates out. If I ever restore one, I run
+        your deletion again first.
       </p>
       <p class="text-[var(--color-ink-dim)] mt-3 leading-relaxed">
         Email me at{' '}
