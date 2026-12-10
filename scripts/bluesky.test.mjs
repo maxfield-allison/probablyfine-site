@@ -173,6 +173,9 @@ test('a reply removed on request stays out of every later refresh while it is st
 
 test('refuses a removal list that is not a list of at:// post URIs', () => {
   assert.equal(parseRemoved({ uris: [] }).size, 0);
+  const web = 'at://did:web:replies.example.org/app.bsky.feed.post/3kq2abc';
+  assert.ok(parseRemoved({ uris: [web] }).has(web));
+  assert.throws(() => parseRemoved({ uris: ['at://did:web:bad host/app.bsky.feed.post/x'] }));
   assert.throws(() => parseRemoved({}));
   assert.throws(() => parseRemoved({ uris: ['https://bsky.app/profile/x/post/y'] }));
   assert.throws(() => parseRemoved({ uris: [42] }));

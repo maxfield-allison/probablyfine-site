@@ -178,8 +178,8 @@ const log = [
       <p class="text-[var(--color-ink-dim)] mt-3 leading-relaxed">
         For each page view it records the URL, the referrer that sent you, your browser, OS and
         device type, your screen size, your language, and an approximate location worked out from
-        your IP address. That location goes down to city level. Your connection's IP address is
-        never written to the database, and there's no column in it that could hold one.
+        your IP address. That location goes down to city level. Umami has no separate field for
+        your connection's IP address.
       </p>
       <p class="text-[var(--color-ink-dim)] mt-3 leading-relaxed">
         It also records page timing numbers, the kind that tell me whether the site is slow: how
@@ -291,7 +291,8 @@ const log = [
         comes off this site the next time the replies are saved and the site is published. You can
         also email me at <a href="mailto:hello@maxfieldallison.com" data-umami-event="email-click" class="hover:text-[var(--color-ink)]">hello@maxfieldallison.com</a>.
         I'll take the reply off the site and keep it off, even if it stays on Bluesky. To do that I
-        note the reply's Bluesky identifier and nothing else, so that later saves skip it.
+        keep the reply's identifier in the site's public source. Each time the replies are saved,
+        the script skips that reply and the replies beneath it.
       </p>
     </div>
 

@@ -151,12 +151,13 @@ export function summariseThread(thread, removed = new Set()) {
  * The Set of at:// URIs in src/data/bluesky-removed.json: replies taken off the
  * site on their author's request. A refresh rebuilds the saved copy from the
  * public thread, so without this list a reply that is still on Bluesky would
- * come back. Throws on anything but a list of at:// URIs, so a damaged file
- * cannot quietly stop excluding.
+ * come back. Accepts did:plc and did:web authors; a did:web identifier is a
+ * domain and carries dots. Throws on anything else, so a damaged file cannot
+ * quietly stop excluding.
  */
 export function parseRemoved(json) {
   const list = json?.uris;
-  if (!Array.isArray(list) || !list.every((u) => typeof u === 'string' && /^at:\/\/did:[a-z0-9:]+\/app\.bsky\.feed\.post\/[a-z0-9]+$/i.test(u))) {
+  if (!Array.isArray(list) || !list.every((u) => typeof u === 'string' && /^at:\/\/did:(?:plc:[a-z0-9]+|web:[a-z0-9.%-]+)\/app\.bsky\.feed\.post\/[A-Za-z0-9._:~-]+$/.test(u))) {
     throw new Error('bluesky-removed.json must be {"uris": [at:// post URIs]}');
   }
   return new Set(list);
