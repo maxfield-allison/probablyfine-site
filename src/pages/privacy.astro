@@ -178,8 +178,8 @@ const log = [
       <p class="text-[var(--color-ink-dim)] mt-3 leading-relaxed">
         For each page view it records the URL, the referrer that sent you, your browser, OS and
         device type, your screen size, your language, and an approximate location worked out from
-        your IP address. That location goes down to city level. The IP address itself is never
-        written to the database, and there's no column in it that could hold one.
+        your IP address. That location goes down to city level. Your connection's IP address is
+        never written to the database, and there's no column in it that could hold one.
       </p>
       <p class="text-[var(--color-ink-dim)] mt-3 leading-relaxed">
         It also records page timing numbers, the kind that tell me whether the site is slow: how
@@ -282,15 +282,16 @@ const log = [
     <div class="py-5 border-t border-[var(--color-line)]">
       <h2 class="font-mono text-sm text-[var(--color-accent)]"># Replies from Bluesky</h2>
       <p class="text-[var(--color-ink-dim)] mt-2 leading-relaxed">
-        Some posts show replies from Bluesky. I fetch them with a script I run myself, not when you
-        visit, and save the result in the site's source. Builds use that saved copy. The fetch goes
-        to Bluesky's public API and sends it the handle of my account and the identifiers of the
+        Some posts show replies from Bluesky. A script saves the replies in the site's source, and
+        each build uses that saved copy. Nothing is fetched when you visit. The script goes to
+        Bluesky's public API and sends it the handle of my account and the identifiers of the
         posts, and nothing about you. The saved copy has each reply's name, handle, text and date,
         and no profile pictures. Replies are shown as people published them. Your browser never
         contacts Bluesky unless you click a link to it. If you delete your reply on Bluesky, it
-        comes off this site the next time I run that script and publish the result. You can also
-        email me at <a href="mailto:hello@maxfieldallison.com" data-umami-event="email-click" class="hover:text-[var(--color-ink)]">hello@maxfieldallison.com</a>
-        and I'll take it out and publish the site again.
+        comes off this site the next time the replies are saved and the site is published. You can
+        also email me at <a href="mailto:hello@maxfieldallison.com" data-umami-event="email-click" class="hover:text-[var(--color-ink)]">hello@maxfieldallison.com</a>.
+        I'll take the reply off the site and keep it off, even if it stays on Bluesky. To do that I
+        note the reply's Bluesky identifier and nothing else, so that later saves skip it.
       </p>
     </div>
 
@@ -402,9 +403,9 @@ const log = [
       <p class="text-[var(--color-ink-dim)] mt-2 leading-relaxed">
         Comments and accounts stay until you or I delete them. Login sessions on the comment
         server expire after 28 days, its own page-view counts are deleted after 31 days, and the
-        server logs after 14. The analytics have no deletion date. They keep the page addresses, query
-        strings included, and an estimated location, but no IP address. I keep them while they're
-        useful.
+        server logs after 14. The analytics have no deletion date. They keep the page URL, including its query
+        string, and an estimated location. They have no separate field for your connection's IP
+        address. I keep them while they're useful.
       </p>
       {
         commentIpRetentionEnforced && (
@@ -416,10 +417,8 @@ const log = [
       }
       <p class="text-[var(--color-ink-dim)] mt-3 leading-relaxed">
         When I delete something at your request, it comes out of the live database straight away.
-        Backup copies of the comment database drop out on a rotation as newer backups replace
-        them. The backup systems rotate at different speeds, so I can't give one date. A deleted
-        comment stays in a backup until that backup rotates out. If I ever restore one, I run
-        your deletion again first.
+        A deleted comment can stay in a database or machine backup until newer backups replace
+        the last copy that holds it. If I ever restore one, I run your deletion again first.
       </p>
       <p class="text-[var(--color-ink-dim)] mt-3 leading-relaxed">
         Email me at{' '}

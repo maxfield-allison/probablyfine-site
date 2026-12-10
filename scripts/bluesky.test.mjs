@@ -5,6 +5,7 @@ import {
   linkedSlugs,
   mapSlugsToPosts,
   overrideToUri,
+  parseRemoved,
   collectReplies,
   summariseThread,
   textParts,
@@ -152,4 +153,27 @@ test('keeps the counts and falls back to the handle when there is no display nam
   assert.equal(summary.url, `https://bsky.app/profile/${OWNER}/post/ann`);
   assert.deepEqual([summary.likeCount, summary.repostCount, summary.replyCount], [3, 1, 1]);
   assert.equal(summary.replies[0].displayName, 'bare');
+});
+
+test('a reply removed on request stays out of every later refresh while it is still on Bluesky', () => {
+  const removed = parseRemoved({ uris: ['at://did:plc:gone/app.bsky.feed.post/2'] });
+  const announcement = {
+    post: { uri: 'at://did:plc:owner/app.bsky.feed.post/a', author: { handle: OWNER }, likeCount: 0, repostCount: 0, replyCount: 2 },
+    replies: [
+      reply('1', 'kept', '2026-01-02T00:00:00Z', 'stays'),
+      reply('2', 'gone', '2026-01-02T01:00:00Z', 'taken off at the author\'s request'),
+    ],
+  };
+  const firstRefresh = summariseThread(announcement, removed).replies.map((r) => r.handle);
+  const laterRefresh = summariseThread(announcement, removed).replies.map((r) => r.handle);
+  assert.deepEqual(firstRefresh, ['kept']);
+  assert.deepEqual(laterRefresh, ['kept']);
+  assert.deepEqual(summariseThread(announcement).replies.map((r) => r.handle), ['kept', 'gone']);
+});
+
+test('refuses a removal list that is not a list of at:// post URIs', () => {
+  assert.equal(parseRemoved({ uris: [] }).size, 0);
+  assert.throws(() => parseRemoved({}));
+  assert.throws(() => parseRemoved({ uris: ['https://bsky.app/profile/x/post/y'] }));
+  assert.throws(() => parseRemoved({ uris: [42] }));
 });

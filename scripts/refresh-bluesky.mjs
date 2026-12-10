@@ -14,13 +14,14 @@
 //   2. A post can pin its announcement with `bluesky: <post URL>` in its
 //      frontmatter, which replaces the feed match for that slug.
 //   3. getPostThread collects the replies. Replies from labelled accounts or
-//      with labelled posts, and blocked or missing ones, are dropped.
+//      with labelled posts, and blocked or missing ones, are dropped, and so are
+//      the ones listed in src/data/bluesky-removed.json (removed on request).
 //
 // Any request that still fails after its retries exits 1 and leaves the data
 // file as it was. The file is rewritten only when its content changed.
 
 import { readFile, readdir, writeFile } from 'node:fs/promises';
-import { mapSlugsToPosts, overrideToUri, summariseThread } from '../src/lib/bluesky.mjs';
+import { mapSlugsToPosts, overrideToUri, parseRemoved, summariseThread } from '../src/lib/bluesky.mjs';
 
 const API = 'https://public.api.bsky.app/xrpc/';
 const OWNER = 'maxfieldallison.com';
@@ -32,6 +33,7 @@ const REQUEST_TIMEOUT_MS = 20_000;
 const MAX_ATTEMPTS = 3;
 const POSTS_DIR = new URL('../src/content/posts/', import.meta.url);
 const DATA_FILE = new URL('../src/data/bluesky.json', import.meta.url);
+const REMOVED_FILE = new URL('../src/data/bluesky-removed.json', import.meta.url);
 
 const dryRun = process.argv.includes('--dry-run');
 
@@ -86,6 +88,7 @@ async function readPosts() {
 
 async function buildData() {
   const posts = await readPosts();
+  const removed = parseRemoved(JSON.parse(await readFile(REMOVED_FILE, 'utf8')));
   const mapped = mapSlugsToPosts(await fetchOwnFeed(), OWNER, new Set(posts.keys()));
   for (const [slug, pinned] of posts) {
     if (!pinned) continue;
@@ -102,7 +105,7 @@ async function buildData() {
     if (thread?.$type !== 'app.bsky.feed.defs#threadViewPost') {
       throw new Error(`${slug}: the announcement is not readable`);
     }
-    data[slug] = summariseThread(thread);
+    data[slug] = summariseThread(thread, removed);
   }
   return data;
 }

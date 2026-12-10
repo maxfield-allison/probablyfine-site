@@ -1,0 +1,4 @@
+{
+  "_readme": "at:// URIs of replies taken off the site on their author's request. refresh-bluesky.mjs leaves these out, so a reply that is still on Bluesky does not come back. Keep only the URI here, with no name, handle or text.",
+  "uris": []
+}

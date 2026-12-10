@@ -115,14 +115,14 @@ function toReply(post, depth, parent) {
 /**
  * Flatten a getPostThread reply tree for display. Direct replies are depth 1 and
  * everything under them depth 2, each naming the URL of the reply it answers
- * (null for a direct reply). Blocked, not-found and labelled replies are dropped
- * together with everything under them.
+ * (null for a direct reply). Blocked, not-found, labelled and removed replies are
+ * dropped together with everything under them. `removed` is a Set of at:// URIs.
  */
-export function collectReplies(thread) {
+export function collectReplies(thread, removed = new Set()) {
   const out = [];
   const walk = (node, depth, parentUrl) => {
     const children = (node.replies ?? [])
-      .filter((r) => r?.$type === 'app.bsky.feed.defs#threadViewPost' && r.post && !isLabelled(r.post))
+      .filter((r) => r?.$type === 'app.bsky.feed.defs#threadViewPost' && r.post && !isLabelled(r.post) && !removed.has(r.post.uri))
       .sort((a, b) => Date.parse(a.post.record?.createdAt) - Date.parse(b.post.record?.createdAt));
     for (const child of children) {
       const level = Math.min(depth, MAX_DEPTH);
@@ -136,15 +136,30 @@ export function collectReplies(thread) {
 }
 
 /** The counts and replies stored for one announcement, from its getPostThread response. */
-export function summariseThread(thread) {
+export function summariseThread(thread, removed = new Set()) {
   const post = thread.post;
   return {
     url: webUrl(post),
     likeCount: post.likeCount ?? 0,
     repostCount: post.repostCount ?? 0,
     replyCount: post.replyCount ?? 0,
-    replies: collectReplies(thread),
+    replies: collectReplies(thread, removed),
   };
+}
+
+/**
+ * The Set of at:// URIs in src/data/bluesky-removed.json: replies taken off the
+ * site on their author's request. A refresh rebuilds the saved copy from the
+ * public thread, so without this list a reply that is still on Bluesky would
+ * come back. Throws on anything but a list of at:// URIs, so a damaged file
+ * cannot quietly stop excluding.
+ */
+export function parseRemoved(json) {
+  const list = json?.uris;
+  if (!Array.isArray(list) || !list.every((u) => typeof u === 'string' && /^at:\/\/did:[a-z0-9:]+\/app\.bsky\.feed\.post\/[a-z0-9]+$/i.test(u))) {
+    throw new Error('bluesky-removed.json must be {"uris": [at:// post URIs]}');
+  }
+  return new Set(list);
 }
 
 /** Split text into plain and link parts for rendering. */
