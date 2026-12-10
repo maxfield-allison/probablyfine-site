@@ -62,8 +62,10 @@
     var slot = document.querySelector('select[data-theme-select]');
     if (!slot) return;
     if (picker === null) {
+      // Recorded only once the module has mounted it, so a failed mount is
+      // retried on the next event rather than revealed half-built.
+      AT.mountPicker(slot);
       picker = slot;
-      AT.mountPicker(picker);
       picker.addEventListener('change', function () { showLabel(picker); });
     } else if (slot !== picker) {
       slot.replaceWith(picker);
@@ -103,8 +105,8 @@
     mountPicker();
     var button = document.querySelector('[data-arcology-motion]');
     if (button && !button.hasAttribute('data-at-mounted')) {
-      button.setAttribute('data-at-mounted', '');
       AT.mountMotionToggle(button);
+      button.setAttribute('data-at-mounted', '');
       // The module set the button from storage; a choice made this visit wins.
       if (visitPaused !== null && visitPaused !== paused()) applyPaused(button, visitPaused);
       // Registered after the module's own handler, so the new state is set.

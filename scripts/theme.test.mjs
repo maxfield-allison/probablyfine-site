@@ -223,6 +223,9 @@ test('controls stay hidden when mounting the picker fails', () => {
 
   assert.throws(() => env.fire('DOMContentLoaded'), /picker failed/);
   assert.equal(env.root.classList.contains('theme-ready'), false);
+  // Astro's own page-load follows; the failed mount is retried, not skipped.
+  assert.throws(() => env.fire('astro:page-load'), /picker failed/);
+  assert.equal(env.root.classList.contains('theme-ready'), false);
 });
 
 test('controls come back with the new page after a router swap, before page-load', () => {
