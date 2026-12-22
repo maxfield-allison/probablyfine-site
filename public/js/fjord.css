@@ -1,4 +1,5 @@
-/* A low horizon in ordinary themes. The same landmarks fill the sky in Whimsical. */
+/* Reserve the full panorama before the artwork loads and across theme changes. */
+:root { --fjord-height: clamp(144px, 14vw, 226px); }
 [data-fjord] {
   --fj-sky: #89bde3;
   --fj-glow: #ffd28a;
@@ -9,7 +10,7 @@
   overflow: hidden;
   pointer-events: none;
   flex: none;
-  height: var(--fjord-height, clamp(44px, 4.5vw, 64px));
+  height: var(--fjord-height);
   color: var(--fj-ink);
   background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--fj-sky) 24%, transparent) 74%, var(--fj-water) 75%, transparent);
   mask-image: linear-gradient(90deg, transparent, black 16% 84%, transparent);
@@ -21,14 +22,7 @@
 :root[data-theme="twilight"] [data-fjord] { --fj-ink: color-mix(in srgb, var(--at-accent) 75%, #ee897f); }
 :root:is([data-theme="oled"], [data-whimsy="night"]) [data-fjord] { --fj-water: #000; background: #000; }
 :root[data-theme="whimsical"] [data-fjord] {
-  height: var(--fjord-height, clamp(136px, 14vw, 226px));
   --fj-ink: color-mix(in srgb, var(--at-accent) 60%, var(--at-ink));
-}
-:root:not([data-theme="whimsical"]) [data-fjord][data-backdrop="clear"] {
-  background: transparent;
-  --fj-ink: #f8dfb2;
-  --fj-land: #243341;
-  --fj-glow: #ffcb73;
 }
 :root:not([data-phase]) [data-fjord],
 :root[data-theme="whimsical"] [data-fjord="terminal"] { display: none; }
