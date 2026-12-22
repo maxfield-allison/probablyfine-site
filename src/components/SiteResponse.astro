@@ -1,3 +1,6 @@
+---
+import { themeAsset } from '../lib/theme-asset';
+---
 <div class="response-settings" data-response-root data-pagefind-ignore>
   <button type="button" data-open-trail disabled>Your saved places</button>
   <label><input type="checkbox" data-response-still disabled /> Still mode</label>
@@ -20,4 +23,4 @@
     <nav aria-label="Page sections" data-page-sections></nav>
   </dialog>
 </div>
-<script is:inline type="module" src="/js/site-response.js"></script>
+<script is:inline type="module" src={themeAsset('/js/site-response.js')}></script>
