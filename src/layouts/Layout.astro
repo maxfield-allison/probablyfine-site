@@ -1,4 +1,5 @@
 ---
+import { themeAsset } from '../lib/theme-asset';
 import '../styles/global.css';
 import { ClientRouter } from 'astro:transitions';
 import Nav from '../components/Nav.astro';
@@ -97,10 +98,10 @@ const siteLd = {
         commit that added it records each file's sha256). theme-boot.js
         translates the old pf-theme choice first, so the module finds it.
         Static files: the CSP allows only same-origin scripts. */}
-    <script is:inline src="/js/theme-boot.js"></script>
-    <script is:inline src="/arcology-time/arcology-time.js"></script>
-    <link rel="stylesheet" href="/arcology-time/arcology-time.css" />
-    <link rel="stylesheet" href="/js/fjord.css" />
+    <script is:inline src={themeAsset('/js/theme-boot.js')}></script>
+    <script is:inline src={themeAsset('/arcology-time/arcology-time.js')}></script>
+    <link rel="stylesheet" href={themeAsset('/arcology-time/arcology-time.css')} />
+    <link rel="stylesheet" href={themeAsset('/js/fjord.css')} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
@@ -154,14 +155,14 @@ const siteLd = {
     <script is:inline defer src="/js/interactions.js"></script>
     {/* The Theme select and Pause motion, then motion, once the page is
         parsed. Static files, as above. */}
-    <script is:inline defer src="/js/theme-site.js"></script>
-    <script is:inline defer src="/js/fjord.js"></script>
+    <script is:inline defer src={themeAsset('/js/theme-site.js')}></script>
+    <script is:inline defer src={themeAsset('/js/fjord.js')}></script>
     <script is:inline defer src="/js/motion.js"></script>
     {/* Fills the footer's "served from" line; same-origin, so no CSP change. */}
     <script is:inline defer src="/js/served-from.js"></script>
     <slot name="head" />
-    <script is:inline defer src="/js/palette.js"></script>
-    <script is:inline defer src="/js/terminal.js"></script>
+    <script is:inline defer src={themeAsset('/js/palette.js')}></script>
+    <script is:inline defer src={themeAsset('/js/terminal.js')}></script>
   </head>
   <body class="min-h-screen flex flex-col">
     {
