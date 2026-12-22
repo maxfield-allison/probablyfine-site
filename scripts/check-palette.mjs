@@ -33,7 +33,7 @@ assert.ok(csp?.includes("script-src 'self'"), 'no CSP found in public/_headers')
 const data = await (await fetch(origin + '/palette.json')).json();
 const target = data.items.find((item) => item.k === 'Post' || item.k === 'Project');
 assert.ok(target, 'palette.json lists no post or project');
-const themeKey = portfolio ? 'mfa-theme' : 'arcology-theme';
+const themeKey = 'arcology-theme';
 
 const browser = await chromium.launch({
   executablePath: browserPath,
@@ -140,6 +140,10 @@ try {
     assert.equal(await palette(page).count() === 0 || !(await palette(page).evaluate((d) => d.open)), true);
     // A post or project page is a soft navigation, so the document survives.
     assert.equal(await page.evaluate(() => window.canary), 'same-document');
+    // Swapping in a fresh header must redraw even if the clock hasn't changed.
+    const sky = page.locator('[data-fjord] [data-light]');
+    assert.equal(await sky.count(), 1);
+    assert.equal(await sky.getAttribute('data-light'), await page.locator('html').getAttribute('data-phase'));
   });
 
   await check('Escape closes it and focus returns to the element that had it', async () => {

@@ -125,6 +125,7 @@ function mount() {
     updateMarks();
   });
   const stillControl = $('[data-response-still]');
+  still = document.documentElement.getAttribute('data-motion') === 'paused';
   stillControl.checked = still;
   document.documentElement.classList.toggle('response-still', still);
   on(stillControl, 'change', () => {

@@ -1,0 +1,92 @@
+/* A low horizon in ordinary themes. The same landmarks fill the sky in Whimsical. */
+[data-fjord] {
+  --fj-sky: #89bde3;
+  --fj-glow: #ffd28a;
+  --fj-ink: var(--at-accent);
+  --fj-land: color-mix(in srgb, var(--at-canvas) 70%, var(--fj-ink));
+  --fj-water: color-mix(in srgb, var(--at-canvas) 83%, var(--fj-sky));
+  position: relative;
+  overflow: hidden;
+  pointer-events: none;
+  flex: none;
+  height: var(--fjord-height, clamp(44px, 4.5vw, 64px));
+  color: var(--fj-ink);
+  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--fj-sky) 24%, transparent) 74%, var(--fj-water) 75%, transparent);
+  mask-image: linear-gradient(90deg, transparent, black 16% 84%, transparent);
+}
+:root[data-phase="twilight"] [data-fjord] { --fj-sky: #e99778; --fj-glow: #ffb963; }
+:root[data-phase="dark"] [data-fjord] { --fj-sky: #6371ac; }
+:root[data-phase="night"] [data-fjord] { --fj-sky: #30385a; }
+:root[data-theme="light"] [data-fjord] { --fj-glow: #bb611c; }
+:root[data-theme="twilight"] [data-fjord] { --fj-ink: color-mix(in srgb, var(--at-accent) 75%, #ee897f); }
+:root:is([data-theme="oled"], [data-whimsy="night"]) [data-fjord] { --fj-water: #000; background: #000; }
+:root[data-theme="whimsical"] [data-fjord] {
+  height: var(--fjord-height, clamp(136px, 14vw, 226px));
+  --fj-ink: color-mix(in srgb, var(--at-accent) 60%, var(--at-ink));
+}
+:root:not([data-theme="whimsical"]) [data-fjord][data-backdrop="clear"] {
+  background: transparent;
+  --fj-ink: #f8dfb2;
+  --fj-land: #243341;
+  --fj-glow: #ffcb73;
+}
+:root:not([data-phase]) [data-fjord],
+:root[data-theme="whimsical"] [data-fjord="terminal"] { display: none; }
+[data-fjord] > svg {
+  position: absolute;
+  height: 100%;
+  width: auto;
+  max-width: none;
+  mask-image: linear-gradient(90deg, transparent, black 12% 88%, transparent);
+  left: 50%;
+  transform: translateX(-50%);
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.fj-cloud { fill: #fff; opacity: .65; }
+.fj-chart { fill: currentColor; stroke: currentColor; stroke-width: .45; }
+.fj-firs { fill: color-mix(in srgb, var(--fj-ink) 52%, var(--at-canvas)); }
+.fj-pier { stroke: currentColor; stroke-width: 1.2; }
+.fj-lamp, .fj-lamp-halo { fill: var(--fj-glow); }
+.fj-lamp-halo { opacity: .32; }
+.fj-lamp-light { stroke: var(--fj-glow); }
+:root:not([data-theme="light"], [data-theme="whimsical"][data-phase="day"]) .fj-cloud,
+:root:not([data-theme="oled"], [data-theme="whimsical"]:is([data-phase="night"], [data-phase="dark"])) .fj-chart,
+:root:not([data-theme="dark"], [data-theme="whimsical"]) .fj-firs,
+:root:not([data-theme="twilight"], [data-theme="whimsical"]) :is(.fj-pier, .fj-lamp, .fj-lamp-halo, .fj-lamp-light) { display: none; }
+.fj-far { fill: var(--fj-ink); opacity: .18; }
+.fj-near { fill: var(--fj-land); }
+.fj-snowcap, .fj-moon { fill: #e9f5ff; opacity: .82; }
+.fj-trees { fill: color-mix(in srgb, var(--fj-land) 45%, var(--at-canvas)); }
+.fj-sun, .fj-sail, .fj-bud { fill: var(--fj-glow); }
+.fj-roof, .fj-wall { fill: var(--at-canvas); stroke: currentColor; stroke-width: .85; }
+.fj-roof { fill: currentColor; }
+.fj-trim, .fj-water, .fj-stars, .fj-haze { stroke: currentColor; }
+.fj-haze, .fj-water { opacity: .55; }
+.fj-glass { fill: var(--fj-glow); }
+:root[data-phase="day"] .fj-glass { fill: currentColor; opacity: .65; }
+.fj-ribs, .fj-books { stroke: var(--at-canvas); stroke-width: 1.35; }
+.fj-reflection { stroke: var(--fj-glow); stroke-width: 1.6; }
+.fj-aurora { stroke: #69dead; stroke-width: 10; opacity: .24; filter: blur(4px); }
+.fj-snow { stroke: #c6e4ff; stroke-width: 1.8; }
+:root[data-theme="light"] .fj-snow { stroke: #6486a2; }
+.fj-leaves { fill: #dc8343; }
+.fj-flight { stroke: currentColor; stroke-width: 1.8; }
+[data-festival] { stroke: var(--fj-glow); stroke-width: 2.4; }
+[data-fjord="terminal"] :is(.fj-far, .fj-near, .fj-trees) { fill: var(--at-canvas); stroke: currentColor; }
+[data-fjord="terminal"] .fj-near { stroke-width: 1.4; }
+[data-fjord="portfolio"] .fj-far { filter: blur(1.5px); }
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-theme="whimsical"]:not([data-motion="paused"]) [data-fjord] :is(.fj-reflection, .fj-lamp-light) {
+    animation: fj-glint 4s ease-in-out infinite alternate;
+  }
+  :root[data-theme="whimsical"]:not([data-motion="paused"]) [data-fjord] :is(.fj-snow, .fj-leaves, .fj-flight, .fj-sail) {
+    animation: fj-drift 8s ease-in-out infinite alternate;
+  }
+}
+@keyframes fj-glint { to { opacity: .38; transform: translateX(3px); } }
+@keyframes fj-drift { from { transform: translate(-4px, -2px); } to { transform: translate(5px, 2px); } }
+@media print, (forced-colors: active) {
+  [data-fjord] { display: none !important; }
+}

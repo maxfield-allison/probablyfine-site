@@ -196,33 +196,25 @@
 .site-switch-side.is-here { background: var(--color-accent); color: var(--color-on-accent); }
 .site-switch:hover .site-switch-side.is-here, .site-switch:focus-visible .site-switch-side.is-here { transform: translateX(-10px); }
 .site-switch:hover .site-switch-side:not(.is-here), .site-switch:focus-visible .site-switch-side:not(.is-here) { color: var(--color-ink); }
-.site-switch-name { font: 650 12px var(--font-sans); }
+.site-switch-name { font: 650 12px var(--font-sans); text-align: center; text-wrap: balance; }
 .site-switch-host { font: 400 11px var(--font-mono); }
-/* The 140px halves stay until the full 176px switch and both theme controls
-   (40px plus a 6px margin each side) fit: 354 + 2 x 46 = 446px, so below 28rem. */
-@media (max-width: 28rem) {
+@media (max-width: 29rem) {
   .site-switch { grid-template-columns: 140px 140px; }
   .site-switch-host { display: none; }
 }
-/* Narrowest phones: the halves give up a little width so the theme selector
-   still fits beside the switch. Same sizes on both sites. */
-@media (max-width: 23.5rem) { .site-switch { grid-template-columns: 118px 118px; } }
+@media (max-width: 24rem) {
+  .site-switch { grid-template-columns: repeat(2, min(114px, calc(50vw - 50px))); }
+}
 
-/* Theme controls: Arcology Time's Theme select and Pause motion, just right
-   of the switch, which stays centred. A label shows the current choice (on
-   Auto, what Auto chose and the fjord's clock); the real control is the
-   native select laid over it, so the platform's own picker opens. Their
-   borders use --at-line, the contract's 3:1 boundary colour. Both stay hidden
-   until /js/theme-site.js has mounted them and sets theme-ready, so a page
-   without script, or where that script fails, shows no control that cannot
-   work. */
 .site-switch { grid-row: 1; }
-.theme-controls { grid-column: 3; grid-row: 1; justify-self: start; display: none; align-items: center; gap: 6px; min-width: 0; max-width: calc(100% - 10px); margin-left: 10px; }
+/* The switch stays centered while the controls take matching slots on
+   either side of it on narrow screens. */
+.theme-controls { grid-column: 3; grid-row: 1; justify-self: start; display: none; align-items: center; gap: 6px; min-width: 0; max-width: calc(100% - 6px); margin-left: 6px; }
 .theme-ready .theme-controls { display: inline-flex; }
-.theme-select, .motion-toggle { position: relative; display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border: 1px solid var(--at-line); border-radius: 999px; background: var(--color-surface); color: var(--color-ink-dim); font: 400 12px var(--font-mono); cursor: pointer; transition: color .15s, border-color .15s, background-color .15s; }
+.theme-select, .motion-toggle { position: relative; display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 14px; border: 1px solid var(--at-line); border-radius: 999px; background: var(--color-surface); color: var(--color-ink-dim); font: 400 12px var(--font-mono); cursor: pointer; transition: color .15s, border-color .15s, background-color .15s; }
 .theme-select { flex: 0 1 auto; min-width: 0; }
 .theme-select:hover, .motion-toggle:hover { color: var(--color-ink); border-color: var(--color-accent); }
-.theme-select:has(select:focus-visible) { outline: 2px solid var(--color-accent); outline-offset: 2px; color: var(--color-ink); }
+.theme-select:has(select:focus-visible) { outline: 2px solid var(--at-focus); outline-offset: 1px; color: var(--color-ink); }
 .theme-select-icon { flex: none; width: 14px; height: 14px; border: 1.5px solid currentColor; border-radius: 50%; background: linear-gradient(90deg, currentColor 50%, transparent 50%); }
 .theme-select-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .theme-select::after { content: ''; flex: none; width: 6px; height: 6px; margin: 0 0 3px 0; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg); }
@@ -235,28 +227,40 @@
 .motion-toggle { flex: none; }
 .motion-toggle-icon { flex: none; width: 10px; height: 12px; border-inline: 3px solid currentColor; }
 .motion-toggle[aria-pressed='true'] { border-color: var(--color-accent); background: var(--color-accent); color: var(--color-on-accent); }
+.motion-toggle[aria-pressed='true'] .motion-toggle-icon {
+  width: 0;
+  height: 0;
+  border: 6px solid transparent;
+  border-right: 0;
+  border-left: 9px solid currentColor;
+}
+@media (forced-colors: active) {
+  .theme-select-icon, .motion-toggle-icon { forced-color-adjust: none; color: ButtonText; }
+  .motion-toggle[aria-pressed='true'] { border-color: Highlight; }
+}
 /* The label text needs room: icons only on a narrow screen, and Pause motion
    keeps its name for assistive technology when its text is not shown. */
 @media (max-width: 71.99rem) {
-  .motion-toggle { width: 40px; padding: 0; justify-content: center; }
+  .motion-toggle { width: 44px; padding: 0; justify-content: center; }
   .motion-toggle-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 @media (max-width: 48rem) {
-  .theme-select { width: 40px; padding: 0; justify-content: center; }
+  .theme-select { width: 44px; padding: 0; justify-content: center; }
   .theme-select-text, .theme-select::after { display: none; }
 }
 /* A narrow phone has no room for both beside the switch: Pause motion takes
    the matching slot on the other side, so the switch stays centred. */
-@media (max-width: 34rem) {
+@media (max-width: 36rem) {
   .theme-ready .theme-controls { display: contents; }
   .theme-select { grid-column: 3; grid-row: 1; justify-self: start; margin-left: 6px; }
   .motion-toggle { grid-column: 1; grid-row: 1; justify-self: end; margin-right: 6px; }
 }
-@media (max-width: 23.5rem) {
-  .theme-select, .motion-toggle { width: 34px; }
-  .theme-select { margin-left: 5px; }
-  .motion-toggle { margin-right: 5px; }
+@media (max-width: 24rem) {
+  .theme-select, .motion-toggle { width: 44px; }
+  .theme-select { margin-left: 2px; }
+  .motion-toggle { margin-right: 2px; }
 }
+
 @media print { .site-switch-strip { display: none; } }
 
 /* Blinking terminal cursor for the hero prompt. Reduced-motion users get a
@@ -864,7 +868,7 @@ scroll-table {
    --------------------------------------------------------------------------- */
 
 /* Themes: Arcology Time's five. /arcology-time/arcology-time.js picks one
-   before first paint (a saved choice, an occasion, the device, then the sun
+   before first paint (a saved choice, the device, then the sun
    over the fjord) and sets data-theme, plus data-whimsy for Whimsical's time
    of day. Dark is the default above and the look without script.
 
