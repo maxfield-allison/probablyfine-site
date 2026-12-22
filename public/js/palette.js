@@ -450,15 +450,19 @@
 
   // Focus goes back to what had it before the palette opened, or to the visible
   // trigger when the palette was opened from the page body.
-  function onClosed() {
+  function onClosed(event) {
     // The close event is queued: if the palette was opened again before it
     // arrived, it belongs to the earlier opening and focus is already placed.
-    if (dialog.open) return;
+    if (event.currentTarget !== dialog || dialog.open) return;
     var returnTo = opener;
     var leaving = skipRestore;
     opener = null;
     skipRestore = false;
     if (leaving) return;
+    // Native close may have restored focus and the visitor may already have
+    // moved to another control by the time this queued event runs.
+    var active = document.activeElement;
+    if (active && active !== document.body && active !== document.documentElement && !dialog.contains(active)) return;
     if (returnTo && returnTo.isConnected && typeof returnTo.focus === 'function') {
       returnTo.focus();
     } else {
