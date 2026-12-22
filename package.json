@@ -11,7 +11,7 @@
     "dev": "astro dev",
     "prebuild": "node scripts/build-chronochasm-record.mjs && node scripts/shared/headers.mjs --check && node scripts/check-ai-notes.mjs && node scripts/check-tracking.mjs && node scripts/copy-fonts.mjs && node scripts/gen-post-og.mjs && node scripts/gen-pets-og.mjs && node scripts/copy-page-og.mjs",
     "build": "astro check && astro build",
-    "postbuild": "pagefind --site dist",
+    "postbuild": "node scripts/check-share-pages.mjs && pagefind --site dist",
     "preview": "astro preview",
     "astro": "astro",
     "fonts": "node scripts/copy-fonts.mjs",

@@ -96,6 +96,28 @@ try {
   const { context, page, problems } = await newPage();
   await page.goto(origin + '/', { waitUntil: 'networkidle' });
 
+  await check('Every theme keeps one full panorama directly below navigation', async () => {
+    const original = page.viewportSize();
+    const picker = page.locator('select[data-theme-select]');
+    const saved = await picker.inputValue();
+    for (const [width, height] of [[390, 144], [1440, 202], [1920, 226]]) {
+      await page.setViewportSize({ width, height: 900 });
+      for (const theme of ['light', 'twilight', 'dark', 'oled', 'whimsical', 'auto']) {
+        await picker.selectOption(theme, { force: true });
+        const scene = page.locator('[data-fjord]:visible, .living-header:visible');
+        assert.equal(await scene.count(), 1, theme);
+        const box = await scene.boundingBox();
+        const nav = await page.locator('header').first().boundingBox();
+        assert.equal(Math.round(box.y), Math.round(nav.y + nav.height), theme);
+        assert.equal(Math.round(box.height), height, theme);
+        assert.equal(Math.round(box.width), width, theme);
+        assert.ok((await page.locator('h1').first().boundingBox()).y >= box.y + box.height, theme);
+      }
+    }
+    await page.setViewportSize(original);
+    await picker.selectOption(saved, { force: true });
+  });
+
   await check('The trigger is revealed, named, and shows its shortcut as text', async () => {
     const trigger = page.locator('[data-palette-open]').first();
     await trigger.waitFor({ state: 'visible' });
