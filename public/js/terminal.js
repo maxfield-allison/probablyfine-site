@@ -536,15 +536,19 @@
     input.addEventListener('keydown', onKey);
   }
 
-  function onClosed() {
+  function onClosed(event) {
     // The close event is queued: if the terminal was opened again before it
     // arrived, it belongs to the earlier opening and focus is already placed.
-    if (dialog.open) return;
+    if (event.currentTarget !== dialog || dialog.open) return;
     var returnTo = opener;
     var leaving = skipRestore;
     opener = null;
     skipRestore = false;
     if (leaving) return;
+    // Native dialog close may already have restored focus, and a visitor may
+    // have moved it again before this queued event runs. Only fill a gap.
+    var active = document.activeElement;
+    if (active && active !== document.body && active !== document.documentElement && !dialog.contains(active)) return;
     var target = returnTo && returnTo.isConnected ? returnTo : document.getElementById('main-content');
     if (target && typeof target.focus === 'function') target.focus();
   }

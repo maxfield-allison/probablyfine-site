@@ -226,6 +226,20 @@ try {
     assert.equal(await page.evaluate(() => document.activeElement.hasAttribute('data-palette-open')), true);
   });
 
+  await check('A queued close keeps focus on a control focused after the terminal closed', async () => {
+    await page.locator('main').focus();
+    await page.keyboard.press('`');
+    await term(page).waitFor({ state: 'visible' });
+    const keptFocus = await page.evaluate(() => new Promise((resolve) => {
+      const dialog = document.querySelector('dialog.terminal');
+      const trigger = document.querySelector('[data-palette-open]');
+      dialog.addEventListener('close', () => resolve(document.activeElement === trigger), { once: true });
+      dialog.close();
+      trigger.focus();
+    }));
+    assert.equal(keptFocus, true);
+  });
+
   await check('Backtick typed in a text field does not open the terminal', async () => {
     await page.keyboard.press('Control+k');
     await page.locator('dialog.palette').waitFor({ state: 'visible' });
