@@ -23,8 +23,8 @@ function frontmatter(md) {
   return out;
 }
 
-// Word-wrap a title to at most `maxChars` per line, up to `maxLines` lines.
-function wrap(text, maxChars = 26, maxLines = 3) {
+// Keep the whole headline. A fourth line uses a smaller size above the date.
+function wrap(text, maxChars) {
   const words = text.split(/\s+/);
   const lines = [];
   let line = '';
@@ -37,10 +37,6 @@ function wrap(text, maxChars = 26, maxLines = 3) {
     }
   }
   if (line) lines.push(line.trim());
-  if (lines.length > maxLines) {
-    lines.length = maxLines;
-    lines[maxLines - 1] = lines[maxLines - 1].replace(/\.*$/, '') + '...';
-  }
   return lines;
 }
 
@@ -64,10 +60,13 @@ function rail(x) {
 function svg(title, command, meta = '') {
   // Widths are set for DejaVu Sans Bold, about 0.63em a character, inside a
   // 900px text box.
-  const lines = wrap(title, 22, 3);
-  const size = lines.length === 1 ? 74 : lines.length === 2 ? 66 : 56;
+  const lines = wrap(title, 22);
+  if (lines.length > 4 || lines.some(line => line.length > 26)) {
+    throw Error('Review the share card layout for ' + title);
+  }
+  const size = lines.length === 1 ? 74 : lines.length === 2 ? 66 : lines.length === 3 ? 56 : 48;
   const lineHeight = size * 1.12;
-  const startY = 268 + (lines.length === 1 ? 40 : lines.length === 2 ? 14 : 0);
+  const startY = lines.length === 4 ? 222 : 268 + (lines.length === 1 ? 40 : lines.length === 2 ? 14 : 0);
   const titleText = lines
     .map((l, i) => `<text x="150" y="${startY + i * lineHeight}" font-family="${SANS}" font-size="${size}" font-weight="700" letter-spacing="-1.5" fill="#e6edf3">${escapeXml(l)}</text>`)
     .join('\n  ');
@@ -120,4 +119,14 @@ for (const f of files) {
   const meta = [date, firstTag && '#' + firstTag].filter(Boolean).join('  ·  ');
   await sharp(Buffer.from(svg(title, `cat ./blog/${slug}.md`, meta))).png().toFile(`${OUT_DIR}/${slug}.png`);
   console.log('og:', slug);
+}
+
+// These pages have no Markdown post to supply a title.
+for (const [slug, title, label] of [
+  ['colophon', 'Colophon', 'How both sites are built and served.'],
+  ['chronochasm-record', 'Chronochasm', 'The record'],
+  ['dos-player', 'DOS game player', 'ProbablyFine arcade'],
+  ['zeroday-playtest', 'ZERO/DAY', 'Playtest v8'],
+]) {
+  await sharp(Buffer.from(svg(title, 'probablyfine.dev', label))).png().toFile(`${OUT_DIR}/${slug}.png`);
 }

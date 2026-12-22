@@ -56,6 +56,7 @@
     { "path": "public/arcology-time/arcology-time.css", "mode": "verbatim" },
     { "path": "public/js/fjord.js", "mode": "verbatim" },
     { "path": "public/js/fjord.css", "mode": "verbatim" },
+    { "path": "scripts/check-share-pages.mjs", "mode": "verbatim" },
     { "path": "scripts/check-palette.mjs", "mode": "verbatim" },
 
     { "path": "src/components/films/film.css", "mode": "verbatim" },
