@@ -158,6 +158,19 @@ try {
     );
   });
 
+  await check('A queued close preserves focus moved to the theme selector', async () => {
+    await page.keyboard.press('Control+k');
+    await palette(page).waitFor({ state: 'visible' });
+    const keptFocus = await page.evaluate(() => new Promise((resolve) => {
+      const dialog = document.querySelector('dialog.palette');
+      const select = document.querySelector('select[data-theme-select]');
+      dialog.addEventListener('close', () => resolve(document.activeElement === select), { once: true });
+      dialog.close();
+      select.focus();
+    }));
+    assert.equal(keptFocus, true);
+  });
+
   await check('The trigger button opens it with Enter, and Escape returns focus to the button', async () => {
     const trigger = page.locator('[data-palette-open]').first();
     await trigger.focus();
