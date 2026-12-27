@@ -21,6 +21,27 @@ pnpm build      # static build to dist/
 pnpm preview    # preview the build
 ```
 
+### Site review check
+
+On pull requests to `main`, the Site review check lists files that need review in the GitHub Actions
+run summary. It flags changes to build and server configuration, routing, browser security policy,
+package settings, most scripts and paths it doesn't recognize.
+
+Most edits to posts, images, pages, styles and components need no review. In added lines under
+`src/`, the check looks for patterns such as imports of system modules, access to environment
+variables, dynamically executed code, new processes and network calls to outside or unknown
+destinations.
+
+A pull request can change the check itself. Review those changes before merging.
+
+The check reads [the review record](.github/site-review.json) from `main`. To record a review, set
+`commit` to the full ID of the reviewed commit on `main` and `date` to the review date in
+`YYYY-MM-DD` format.
+
+By default, the check reports its findings without failing the job. Set `SITE_REVIEW_ENFORCE` to
+`'true'` in the workflow to fail the job when a flagged change needs review or the check encounters
+an error.
+
 ## Writing a post
 
 Add a Markdown/MDX file to `src/content/posts/`:
