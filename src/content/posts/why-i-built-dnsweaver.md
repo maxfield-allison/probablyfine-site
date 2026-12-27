@@ -1,6 +1,6 @@
 ---
 title: "I built dnsweaver because I was tired of managing DNS by hand"
-description: "Automatic DNS records for Docker, Kubernetes, Proxmox, and Incus, aimed at the self-hosted resolvers ExternalDNS skips. Every new container meant a hand-made record, and every dead one rotted in the zone. So I wrote dnsweaver, and then strangers started writing about it."
+description: "Automatic DNS records for Docker, Kubernetes, Proxmox, and Incus, aimed at the self-hosted resolvers ExternalDNS skips. Every new container meant a hand-made record, and every dead one rotted in the zone. So I built dnsweaver, and then strangers started writing about it."
 date: 2026-08-04
 tags: ["dnsweaver", "dns", "homelab", "go"]
 aiRole: drafted
@@ -140,8 +140,10 @@ explicit tag wins instead.
 Neither of these is really about Proxmox. They're two of the core rules the whole thing is designed around.
 
 The first is don't do damage you can't justify. You declare what you want managed, and it fails
-closed when you haven't. Every record dnsweaver creates gets a TXT ownership marker, so it will
-never delete a record a human made by hand. When it isn't sure, it does nothing.
+closed when you haven't. On DNS servers that support TXT records, dnsweaver puts a TXT
+ownership marker next to the address and CNAME records it creates, unless you turn ownership
+tracking off. By default it leaves the records you made by hand alone. When it isn't sure, it does
+nothing.
 
 The second is prefer durable truth over a momentary signal. The name you set beats the name the
 OS reports. The last known-good IP beats a blank answer from an agent that's mid-reboot. A
@@ -172,7 +174,7 @@ reason dnsweaver now does Incus certificate pinning and trust-token enrollment i
 weaker default. A chunk of dnsweaver's Incus support exists because the person who'd know best
 cared enough to push on it.
 
-Watching that happen was fun. You write a thing for yourself, and at some point it
+Watching that happen was fun. You build a thing for yourself, and at some point it
 stops being only yours.
 
 If you want to poke at it, the code is on [GitHub](https://github.com/maxfield-allison/dnsweaver)
@@ -198,7 +200,7 @@ Probably fine.
 
 ---
 
-**How this one was made.** I wrote the tool. The post came a few days of drafting later and got checked line by line against the repo it describes, which caught a provider list that had grown since the draft and a couple of claims I couldn't have defended.
+**How this one was made.** I designed the tool, and AI agents write its code. The post came a few days of drafting later and got checked line by line against the repo it describes, which caught a provider list that had grown since the draft and a couple of claims I couldn't have defended.
 
 The one worth naming is the ExternalDNS comparison. The draft said ExternalDNS structurally cannot do split-horizon. That's not true, and it's exactly the kind of overstatement that gets you correctly taken apart by somebody who knows the project. The honest version is the one in the post: it's Kubernetes-shaped, its center of gravity is public DNS, and getting what I wanted out of it takes two instances and two annotation sets where dnsweaver takes one label.
 
