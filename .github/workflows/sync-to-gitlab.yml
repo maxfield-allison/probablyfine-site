@@ -3,6 +3,9 @@ name: Sync to GitLab
 # Mirrors the public source of truth (GitHub) into the private GitLab project, one-way:
 #   GitHub (main, tags)  ->  GitLab
 #
+# This workflow is shared verbatim from probablyfine-site. The GitLab project
+# uses the same name as its GitHub repository.
+#
 # The push is a plain fast-forward. If GitLab's main has diverged from GitHub's,
 # the push is rejected and this job fails; reconcile by hand rather than forcing.
 #
@@ -30,14 +33,13 @@ concurrency:
 
 env:
   GITLAB_HOST: gitlab.probablyfine.dev
-  GITLAB_PROJECT_PATH: probablyfine/probablyfine-site
 
 jobs:
   sync:
     name: Push to GitLab
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
@@ -45,6 +47,7 @@ jobs:
       - name: Push main and tags to GitLab
         env:
           GITLAB_TOKEN: ${{ secrets.GITLAB_TOKEN }}
+          GITLAB_PROJECT_PATH: probablyfine/${{ github.event.repository.name }}
         run: |
           set -euo pipefail
 

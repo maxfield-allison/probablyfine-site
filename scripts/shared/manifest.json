@@ -3,24 +3,17 @@
   "source": "probablyfine-site",
   "sites": {
     "probablyfine-site": {
-      "domain": "probablyfine.dev",
-      "deployDescription": "the probablyfine.dev blog",
-      "pagesProject": "probablyfine-site",
-      "image": "probablyfine-site",
-      "gitlabProject": "probablyfine/probablyfine-site"
+      "domain": "probablyfine.dev"
     },
     "personal-site": {
-      "domain": "maxfieldallison.com",
-      "deployDescription": "the portfolio site",
-      "pagesProject": "personal-site",
-      "image": "personal-site",
-      "gitlabProject": "probablyfine/personal-site"
+      "domain": "maxfieldallison.com"
     }
   },
   "files": [
     { "path": "scripts/shared/README.md", "mode": "verbatim" },
     { "path": "scripts/shared/manifest.json", "mode": "verbatim" },
     { "path": "scripts/shared/sync-shared.mjs", "mode": "verbatim" },
+    { "path": "scripts/shared/deploy.test.mjs", "mode": "verbatim" },
     { "path": "scripts/shared/headers.mjs", "mode": "verbatim" },
     { "path": "scripts/shared/nginx.conf.template", "mode": "verbatim" },
 
@@ -30,9 +23,12 @@
     { "path": "Dockerfile", "mode": "verbatim" },
     { "path": ".dockerignore", "mode": "verbatim" },
     { "path": ".github/dependabot.yml", "mode": "verbatim" },
-    { "path": ".github/workflows/deploy.yml", "mode": "template" },
+    { "path": ".github/pages-publish/package.json", "mode": "verbatim" },
+    { "path": ".github/pages-publish/package-lock.json", "mode": "verbatim" },
+    { "path": ".github/pages-publish/verify-static.sh", "mode": "verbatim" },
+    { "path": ".github/workflows/deploy.yml", "mode": "verbatim" },
     { "path": ".github/workflows/check.yml", "mode": "verbatim" },
-    { "path": ".github/workflows/sync-to-gitlab.yml", "mode": "template" },
+    { "path": ".github/workflows/sync-to-gitlab.yml", "mode": "verbatim" },
     { "path": ".gitlab-ci.yml", "mode": "verbatim" },
 
     { "path": "worker/failover.js", "mode": "template" },
