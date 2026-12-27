@@ -44,6 +44,16 @@ updates:
         update-types:
           - version-update:semver-major
 
+  - package-ecosystem: npm
+    directory: "/.github/pages-publish"
+    schedule:
+      interval: weekly
+      day: monday
+    commit-message:
+      prefix: "deps"
+    labels:
+      - dependencies
+
   - package-ecosystem: github-actions
     directory: "/"
     schedule:

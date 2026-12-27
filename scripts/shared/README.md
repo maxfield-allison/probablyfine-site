@@ -15,13 +15,24 @@ check below reports it.
 | Mode | Meaning |
 |---|---|
 | `verbatim` | Copied byte for byte from probablyfine-site. |
-| `template` | Rendered from `templates/<path>`, with `%{name}` replaced by the site's values in `manifest.json` (domain, Pages project, image name). probablyfine-site's own copy is rendered from the same template. |
+| `template` | Rendered from `templates/<path>`, with `%{domain}` replaced by the site's domain in `manifest.json`. probablyfine-site's own copy is rendered from the same template. |
 | `generated` | `nginx.conf` and `public/_headers`, rendered by `headers.mjs` from the site's own `security-policy.mjs`. |
 | `hold` | Listed but not synced yet; the manifest gives the reason. |
 
 `perSite` in the manifest lists what stays separate on purpose: the layout,
 global CSS, icons, Astro config, Worker routes, and each site's security
 policy.
+
+## Deployment workflows
+
+Both sites use the same `deploy.yml` and `sync-to-gitlab.yml`. The GitHub
+repository name supplies the Cloudflare Pages project, the image name on GHCR,
+and the project name in the `probablyfine` GitLab group.
+
+Review and land Dependabot updates to shared workflows in probablyfine-site,
+then sync personal-site. If Dependabot opens the same update in personal-site,
+close the duplicate once the sync brings over the pin. Dependabot still tracks
+site-specific dependencies in personal-site.
 
 ## Visitor response behavior
 
