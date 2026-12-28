@@ -24,7 +24,7 @@ jobs:
           cache: pnpm
       - run: node --test scripts/shared/deploy.test.mjs
       - name: Check the pinned Wrangler version
-        working-directory: .github/pages-publish
+        working-directory: scripts/pages-publish
         run: |
           npm ci --ignore-scripts --no-audit --no-fund
           ./node_modules/.bin/wrangler --version

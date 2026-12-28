@@ -27,7 +27,7 @@ test('the publisher runs only the locked install, static verification, and deplo
     './node_modules/.bin/wrangler pages deploy "$RUNNER_TEMP/pages-dist" --project-name="$PAGES_PROJECT" --branch=main --commit-dirty=true',
   ]);
   assert.deepEqual(publish.match(/^ *working-directory:.*$/gm), [
-    '        working-directory: .github/pages-publish',
+    '        working-directory: scripts/pages-publish',
   ]);
 });
 
@@ -63,7 +63,7 @@ test('every workflow action uses a full commit SHA with a version comment', () =
 });
 
 test('the publisher manifest pins the same Wrangler version as the lock file', () => {
-  const publisher = new URL('../../.github/pages-publish/', import.meta.url);
+  const publisher = new URL('../pages-publish/', import.meta.url);
   const manifest = JSON.parse(readFileSync(new URL('package.json', publisher), 'utf8'));
   const lock = JSON.parse(readFileSync(new URL('package-lock.json', publisher), 'utf8'));
   const version = manifest.dependencies.wrangler;
@@ -71,4 +71,11 @@ test('the publisher manifest pins the same Wrangler version as the lock file', (
   assert.equal(lock.packages[''].dependencies.wrangler, version);
   assert.equal(lock.packages['node_modules/wrangler'].version, version);
   assert.match(lock.packages['node_modules/wrangler'].integrity, /^sha512-/);
+});
+
+test('Dependabot updates the publisher from outside .github, where it cannot open npm pull requests', () => {
+  const dependabot = readFileSync(new URL('../../.github/dependabot.yml', import.meta.url), 'utf8');
+  const npm = [...dependabot.matchAll(/^  - package-ecosystem: npm\n    directory: "(.*)"$/gm)].map((match) => match[1]);
+  assert.ok(npm.includes('/scripts/pages-publish'));
+  assert.deepEqual(npm.filter((directory) => directory.startsWith('/.github')), []);
 });

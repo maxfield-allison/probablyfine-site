@@ -44,8 +44,10 @@ updates:
         update-types:
           - version-update:semver-major
 
+  # The locked Wrangler install that publishes the Pages mirror. It stays outside
+  # .github/, where Dependabot cannot open npm pull requests.
   - package-ecosystem: npm
-    directory: "/.github/pages-publish"
+    directory: "/scripts/pages-publish"
     schedule:
       interval: weekly
       day: monday
