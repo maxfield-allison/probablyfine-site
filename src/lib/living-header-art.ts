@@ -223,7 +223,31 @@ export const artSvg =
 
 // The file name carries a hash of its content, so a changed scene gets a new
 // URL and a visitor never pairs new markup with a cached old file.
-export const artHash = createHash('sha256').update(artSvg).digest('hex').slice(0, 10);
+export const artHash = hashSvg(artSvg);
+export const retainedArtHash = 'c5f50cb112';
+
+function hashSvg(svg: string) {
+  return createHash('sha256').update(svg).digest('hex').slice(0, 10);
+}
+
+/** Emit the current sprite and, when different, the sprite in the previous release. */
+export function getArtSpritePaths(currentSvg: string, retainedSvg: string) {
+  const actualRetainedHash = hashSvg(retainedSvg);
+  if (actualRetainedHash !== retainedArtHash) {
+    throw new Error(`Retained living header sprite hashes to ${actualRetainedHash}, expected ${retainedArtHash}`);
+  }
+
+  const currentHash = hashSvg(currentSvg);
+  if (currentHash === retainedArtHash && currentSvg !== retainedSvg) {
+    throw new Error(`Different living header sprites share the hash ${currentHash}`);
+  }
+
+  const paths = [{ params: { hash: currentHash }, props: { svg: currentSvg } }];
+  if (currentHash !== retainedArtHash) {
+    paths.push({ params: { hash: retainedArtHash }, props: { svg: retainedSvg } });
+  }
+  return paths;
+}
 
 /** The href of one shared shape, for <use>. */
 export const art = Object.fromEntries(

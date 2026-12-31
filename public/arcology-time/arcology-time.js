@@ -1,5 +1,5 @@
 /*
- * Arcology Time 0.3.0, implements contract revision d4 (approved 2026-12-07). The occasion list is Max's 15 picks
+ * Arcology Time 0.3.1, implements contract revision d4 (approved 2026-12-07). The occasion list is Max's 15 picks
  * (OCCASIONS.md beside the contract, section 9); 0.3.0 replaced the 0.2.0 proposal, so its ids changed.
  *
  * One classic script for a blocking <script src> in <head> under `script-src 'self'`.
@@ -225,7 +225,9 @@
     last: null,        // key of the last applied result, to dispatch only on change
     fadeTimer: null,
     started: false,
-    pickers: []
+    pickers: new Set(),
+    pickerObserver: null,
+    pickerPruneTimer: null
   };
 
   function matches(query) {
@@ -268,6 +270,38 @@
     return root.getAttribute('data-occasion-mode') !== 'off';
   }
 
+  function prunePickers() {
+    state.pickerPruneTimer = null;
+    state.pickers.forEach(function (select) {
+      if (select.isConnected) return;
+      select.removeEventListener('change', chooseFromPicker);
+      state.pickers.delete(select);
+    });
+    if (state.pickers.size === 0 && state.pickerObserver) {
+      state.pickerObserver.disconnect();
+      state.pickerObserver = null;
+    }
+  }
+
+  function schedulePickerPrune() {
+    if (state.pickerPruneTimer !== null) return;
+    // Astro can reattach the same select from a microtask after swapping the body.
+    state.pickerPruneTimer = global.setTimeout(prunePickers, 0);
+  }
+
+  function watchPickers() {
+    if (state.pickerObserver || typeof global.MutationObserver !== 'function') return;
+    state.pickerObserver = new global.MutationObserver(function () {
+      for (var select of state.pickers) {
+        if (!select.isConnected) {
+          schedulePickerPrune();
+          break;
+        }
+      }
+    });
+    state.pickerObserver.observe(global.document, { childList: true, subtree: true });
+  }
+
   function refreshPickers(now) {
     var autoText = autoLabel(resolve({
       saved: null, systemDark: matches('(prefers-color-scheme: dark)'),
@@ -275,6 +309,7 @@
     }), now);
     var saved = readSaved();
     state.pickers.forEach(function (select) {
+      if (!select.isConnected) schedulePickerPrune();
       select.options[0].textContent = autoText;
       select.value = saved || 'auto';
     });
@@ -322,6 +357,11 @@
     return applyFor(global.document.documentElement, state.clock(), 'choice');
   }
 
+  function chooseFromPicker(event) {
+    var select = event.currentTarget;
+    if (select.isConnected) choose(select.value);
+  }
+
   function mountPicker(select) {
     var doc = global.document;
     if (!select.options || select.options.length === 0) {
@@ -335,8 +375,11 @@
     if (!select.getAttribute('aria-label') && !(select.labels && select.labels.length)) {
       select.setAttribute('aria-label', 'Theme');
     }
-    select.addEventListener('change', function () { choose(select.value); });
-    state.pickers.push(select);
+    if (!state.pickers.has(select)) {
+      select.addEventListener('change', chooseFromPicker);
+      state.pickers.add(select);
+      watchPickers();
+    }
     refreshPickers(state.clock());
   }
 
