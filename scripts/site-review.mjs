@@ -8,6 +8,10 @@ const EMPTY_SHA = '0'.repeat(40);
 const MISSING = 'Site review missing';
 const CHECK_ERROR = 'Site review check could not complete.\n';
 
+const MDX_QUOTE = /^ {0,3}> ?/;
+const MDX_LIST = /^ {0,3}(?:[-+*]|\d{1,9}[.)])( {1,4}(?=\S)| (?= {4})|(?= *\r?$))/;
+const MDX_HEADING = /^(?:#{1,6}(?: |$)|(?:-+|=+)$)/;
+
 run();
 
 function run() {
@@ -35,7 +39,7 @@ function run() {
     try {
       writeOutput(CHECK_ERROR);
     } catch {
-      // Preserve the report in the log if the summary destination is unavailable.
+      // Write the failure notice to the log if the summary destination is unavailable.
       process.stdout.write(CHECK_ERROR);
     }
     if (enforce !== 'false') process.exitCode = 2;
@@ -115,7 +119,8 @@ function readChanges(base, head) {
 
 function addedLines(old, current, path) {
   if (old === current) return '';
-  const source = withoutComments(git(['cat-file', 'blob', current]), path);
+  const blob = git(['cat-file', 'blob', current]);
+  const source = withoutComments(path.endsWith('.mdx') ? withoutMdxFences(blob) : blob, path);
   if (!old) return source;
 
   const diff = git(['diff', '--unified=0', '--no-ext-diff', '--no-textconv', old, current, '--']);
@@ -136,12 +141,205 @@ function addedLines(old, current, path) {
   return added.join('\n');
 }
 
+function withoutMdxFences(source) {
+  const lines = source.split('\n');
+  const containers = [];
+  let paragraphDepth = -1;
+  let fence;
+  for (let index = 0; index < lines.length; index += 1) {
+    const line = expandMdxTabs(lines[index]);
+    const contentEnd = line.trimEnd().length;
+    const { depth, offset } = continueMdxContainers(line, contentEnd, containers);
+    const precedingParagraphDepth = paragraphDepth;
+    paragraphDepth = -1;
+    if (fence && depth === containers.length) {
+      if (fence.closing.test(line.slice(offset))) {
+        for (let row = fence.start; row <= index; row += 1) lines[row] = blank(lines[row]);
+        fence = undefined;
+      }
+      continue;
+    }
+
+    // A container ended before the fence closed. Keep its content visible.
+    fence = undefined;
+    containers.length = depth;
+    if (contentEnd === 0) continue;
+    const body = openMdxContainers(line.slice(offset), containers, precedingParagraphDepth, lines[index + 1]);
+    // MDX disables indented code, so a fence may have any indentation.
+    const opening = /^ *(\x60{3,}|~{3,})([^\r\n]*)/.exec(body);
+    if (!opening) {
+      const content = body.trim();
+      if (content && !MDX_HEADING.test(content)) paragraphDepth = containers.length;
+      continue;
+    }
+    const [, marker, info] = opening;
+    if (marker[0] === '\x60' && info.includes('\x60')) continue;
+
+    const closing = new RegExp('^ *' + marker[0] + '{' + marker.length + ',} *\\r?$');
+    fence = { start: index, closing };
+  }
+  return lines.join('\n');
+}
+
+function continueMdxContainers(line, contentEnd, containers) {
+  let offset = 0;
+  let depth = 0;
+  for (const container of containers) {
+    if (container === '>') {
+      const quote = MDX_QUOTE.exec(line.slice(offset));
+      if (!quote) break;
+      offset += quote[0].length;
+    } else if (line.startsWith(container, offset)) {
+      offset += container.length;
+    } else if (offset < contentEnd) {
+      break;
+    }
+    depth += 1;
+  }
+  return { depth, offset };
+}
+
+function openMdxContainers(body, containers, precedingParagraphDepth, nextLine) {
+  while (body) {
+    const quote = MDX_QUOTE.exec(body);
+    if (quote) {
+      containers.push('>');
+      body = body.slice(quote[0].length);
+      continue;
+    }
+    const item = MDX_LIST.exec(body);
+    if (!item) break;
+    if (!item[1]) {
+      // Bare markers cannot interrupt paragraphs or start an item with a blank line.
+      if (precedingParagraphDepth === containers.length) break;
+      const next = expandMdxTabs(nextLine ?? '').trimEnd();
+      if (continueMdxContainers(next, next.length, containers).offset === next.length) break;
+    }
+    // An empty list marker still requires a space of padding on following lines.
+    const indent = item[0].length + (item[1] ? 0 : 1);
+    containers.push(' '.repeat(indent));
+    body = body.slice(indent);
+  }
+  return body;
+}
+
+function expandMdxTabs(line) {
+  let extra = 0;
+  return line.replace(/\t/g, (_, offset) => {
+    const width = 4 - (offset + extra) % 4;
+    extra += width - 1;
+    return ' '.repeat(width);
+  });
+}
+
 function withoutComments(source, path) {
   // Keep line positions and honor comments that start outside the diff hunk.
-  const quotedOrComment = /"(?:\\[\s\S]|[^"\\\r\n])*"|'(?:\\[\s\S]|[^'\\\r\n])*'|\x60(?:\\[\s\S]|[^\x60\\])*\x60|\/\*[\s\S]*?(?:\*\/|$)|\/\/[^\r\n]*|<!--[\s\S]*?(?:-->|$)/g;
-  const tokens = /\.(?:py|sh)$/.test(path) ? new RegExp(quotedOrComment.source + '|#[^\\r\\n]*', 'g') : quotedOrComment;
-  return source.replace(tokens, (token) => /^["'\x60]/.test(token)
-    ? token : token.replace(/[^\r\n]/g, ' '));
+  const quoted = /"(?:\\[\s\S]|[^"\\\r\n])*"|'(?:\\[\s\S]|[^'\\\r\n])*'|\x60(?:\\[\s\S]|[^\x60\\])*\x60/;
+  const isMdx = path.endsWith('.mdx');
+  // Preserve regex literals whose character class contains a comment delimiter.
+  const regexClass = /\/\[(?:\\[^\r\n]|[^\\[\]\r\n])*\]\//;
+  const blockComment = isMdx ? /\/\*/ : /\/\*[\s\S]*?\*\//;
+  const htmlComment = isMdx ? /<!--(?:(?!<!--)[\s\S])*?-->/ : /<!--[\s\S]*?(?:-->|$)/;
+  const lineComment = isMdx ? /\/\// : /\/\/[^\r\n]*/;
+  const url = /\b(?:https?|wss?):\/\/[^\s<>{}\[\]()"'\x60]+/;
+  const hashComment = /\.(?:py|sh)$/.test(path) ? '|#[^\\r\\n]*' : '';
+  // Match an address before a line comment, so its slashes do not hide the rest of the line.
+  const pattern = new RegExp([
+    '(' + quoted.source + '|' + regexClass.source + ')',
+    blockComment.source, htmlComment.source, url.source, lineComment.source + hashComment,
+  ].join('|'), 'g');
+  if (isMdx) return withoutMdxComments(source, pattern);
+  return source.replace(pattern, (token, literal) => literal ?? blank(token));
+}
+
+function withoutMdxComments(source, pattern) {
+  const commentEnd = mdxCommentEnd(source);
+  const parts = [];
+  let start = 0;
+  let match;
+  while ((match = pattern.exec(source))) {
+    const [token, literal] = match;
+    if (literal) continue;
+    if (token === '/*' || token === '//') {
+      const end = commentEnd(match.index, token);
+      if (end === null) continue;
+      pattern.lastIndex = end;
+    }
+    parts.push(source.slice(start, match.index), blank(source.slice(match.index, pattern.lastIndex)));
+    start = pattern.lastIndex;
+  }
+  parts.push(source.slice(start));
+  return parts.join('');
+}
+
+function mdxCommentEnd(source) {
+  const declaration = /^[ \t]*(?:export[ \t]*(?:[{*]|(?:async|class|const|default|function|let|var)\b)|import[ \t]*(?:[{*"']|[\w$]+[ \t]+from\b))/;
+  // Cache the next delimiters so repeated ambiguous markers cannot rescan a suffix.
+  const braces = source.matchAll(/[{}]/g);
+  let nextBrace = braces.next().value;
+  let lastBrace;
+  let open = -1;
+  let close = -1;
+  let nextBlock = -1;
+  let lineStart;
+  let lineEnd = -1;
+  let previousLineStart;
+  let firstText;
+  let moduleLine;
+
+  return (start, token) => {
+    const body = start + 2;
+    if (open < body) open = mdxDelimiter(source, '{', body);
+    if (lineEnd < start) {
+      lineStart = source.lastIndexOf('\n', start) + 1;
+      lineEnd = mdxDelimiter(source, '\n', start);
+      previousLineStart = lineStart > 1 ? source.lastIndexOf('\n', lineStart - 2) + 1 : 0;
+      const line = source.slice(lineStart, lineEnd);
+      firstText = lineStart + /^[ \t]*/.exec(line)[0].length;
+      moduleLine = declaration.test(line);
+    }
+    while (nextBrace && nextBrace.index < start) {
+      lastBrace = nextBrace;
+      nextBrace = braces.next().value;
+    }
+
+    if (token === '//') {
+      // Prose and protocol-relative links can precede an MDX expression.
+      // Keep the whole comment masked in code or on a standalone comment line.
+      const standalone = start === firstText && /^[ \t]/.test(source[body] ?? '');
+      if (moduleLine || lastBrace?.[0] === '{' || standalone) return lineEnd;
+      return Math.min(open, lineEnd);
+    }
+
+    if (close < body) close = mdxDelimiter(source, '*/', body);
+    if (close === source.length) return null;
+    if (lastBrace?.[0] === '{') {
+      let before = start - 1;
+      while (source[before] === ' ' || source[before] === '\t') before -= 1;
+      if (before === lastBrace.index) return close + 2;
+      if (start === firstText && lastBrace.index >= previousLineStart
+        && /^[ \t]*\r?\n[ \t]*$/.test(source.slice(lastBrace.index + 1, start))) return close + 2;
+    }
+    // Keep later comment openers visible and ambiguous module comments
+    // from crossing an opening brace on a later line.
+    const sameLine = close < lineEnd;
+    if (nextBlock < body) nextBlock = mdxDelimiter(source, '/*', body);
+    if (nextBlock < close) return null;
+    const noOpeningBrace = close < open;
+    if (moduleLine && (sameLine || noOpeningBrace)) return close + 2;
+    if (lastBrace?.[0] === '{' && lastBrace.index >= lineStart) return close + 2;
+    if (sameLine && noOpeningBrace && !/[\w./*-]/.test(source[start - 1] ?? '')) return close + 2;
+    return null;
+  };
+}
+
+function mdxDelimiter(source, delimiter, start) {
+  const index = source.indexOf(delimiter, start);
+  return index < 0 ? source.length : index;
+}
+
+function blank(source) {
+  return source.replace(/[^\r\n]/g, ' ');
 }
 
 function fields(text) {

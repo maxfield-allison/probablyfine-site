@@ -16,6 +16,7 @@ const policy = 'security-policy.mjs';
 const checkerPath = 'scripts/site-review.mjs';
 const rulesPath = 'scripts/lib/site-review-rules.mjs';
 const siteFile = 'src/lib/example.mjs';
+const mdx = 'src/content/example.mdx';
 const guarded = 'build, serving or routing file';
 const guardedScript = 'guarded script or script input';
 const network = 'outside or unresolved network call';
@@ -57,6 +58,162 @@ const cases = [
     [[rulesPath, guardedScript]]],
   ['a new MDX post', { 'src/content/posts/example.mdx': '# Example' }, []],
   ['a new SVG image', { 'public/images/example.svg': '<svg/>' }, []],
+  ['a fenced MDX example with a shorter fence inside it', {
+    [mdx]: '# Example\r\n\x60\x60\x60\x60js\r\n\x60\x60\x60\r\n' + networkCall
+      + '\x60\x60\x60\x60\r\n',
+  }, []],
+  ['a fenced MDX example inside a bullet list item', {
+    [mdx]: '# Example\n\n- \x60\x60\x60js\n  ' + networkCall + '  \x60\x60\x60\n',
+  }, []],
+  ['a fenced MDX example inside an ordered list item', {
+    [mdx]: '# Example\n\n12) ~~~js\n    ' + networkCall + '    ~~~~\n',
+  }, []],
+  ['an unclosed MDX fence followed by code', {
+    [mdx]: '# Example\n\n~~~text\nExample.\n\n'
+      + '{await fetch("https://api.example.test/data")}\n',
+  }, [[mdx, network]]],
+  ['an unclosed HTML comment in MDX followed by code', {
+    [mdx]: '# Example\n\n<!-- Example.\n\n{await fetch("https://api.example.test/data")}\n',
+  }, [[mdx, network]]],
+  ['an unclosed HTML comment in MDX followed by code and a closed HTML comment', {
+    [mdx]: '# Example\n\n<!-- Example.\n\n{await fetch("https://api.example.test/data")}\n\n<!-- Note. -->\n',
+  }, [[mdx, network]]],
+  ['a closed HTML comment in MDX', {
+    [mdx]: '# Example\n\n<!--\n' + networkCall + '-->\n',
+  }, []],
+  ['an MDX prose wildcard followed by code and an MDX comment', {
+    [mdx]: 'See /blog/* pages for examples.\n\n'
+      + '{await fetch("https://api.example.test/data")}\n\n'
+      + '{/* process.env.EXAMPLE */}\n',
+  }, [[mdx, network]]],
+  ['an MDX relative prose wildcard followed by code and an MDX comment', {
+    [mdx]: 'See content/* pages for examples.\n\n'
+      + '{await fetch("https://api.example.test/data")}\n\n{/* Note. */}\n',
+  }, [[mdx, network]]],
+  ['a bare MDX prose comment marker followed by code and an MDX comment', {
+    [mdx]: 'A comment begins with /* in JavaScript.\n\n'
+      + '{await fetch("https://api.example.test/data")}\n\n{ /* Note. */ }\n',
+  }, [[mdx, network]]],
+  ['a standalone MDX expression comment', {
+    [mdx]: '# Example\n\n{/*\n' + networkCall + '*/}\n',
+  }, []],
+  ['MDX code after an expression comment containing line and block comment markers', {
+    [mdx]: '{/* a // b /* process.env.EXAMPLE */} {await fetch("https://api.example.test/data")}\n',
+  }, [[mdx, network]]],
+  ['a bare MDX prose comment marker followed by code and an inline expression comment', {
+    [mdx]: 'A comment begins with /* in JavaScript.\n\n'
+      + '{await fetch("https://api.example.test/data")}\n\n{value/* Note. */}\n',
+  }, [[mdx, network]]],
+  ['an inline MDX comment adjacent to an identifier', {
+    [mdx]: '# Example\n\n{value/* { value: process.env.EXAMPLE } */}\n',
+  }, []],
+  ['added MDX code after an existing fenced sample', {
+    [mdx]: '# Example\n  ~~~js\nprocess.env.EXAMPLE;\n  ~~~~\n\n'
+      + '{await fetch("https://api.example.test/data")}\n',
+  }, [[mdx, network]]],
+  ['MDX prose globs followed by code and a comment', {
+    [mdx]: 'Look in src/**/*.md or src/*.md for examples.\n\n'
+      + '{await fetch("https://api.example.test/data")}\n\n'
+      + '{/* process.env.EXAMPLE */}\n',
+  }, [[mdx, network]]],
+  ['MDX prose globs with an environment read between them', {
+    [mdx]: 'See src/*.md.\n\nexport const key = process.env.EXAMPLE;\n\nMore in lib/**/*.js.\n',
+  }, [[mdx, 'process environment']]],
+  ['an MDX fence indented by a tab under a list item', {
+    [mdx]: '- Example\n\n\t~~~js\n\t' + networkCall + '\t~~~\n',
+  }, []],
+  ['an unclosed MDX list fence followed by code and a closed fence', {
+    [mdx]: '- Example\n\n  ~~~js\n  example();\n\n'
+      + '{await fetch("https://api.example.test/data")}\n\n~~~js\nexample();\n~~~\n',
+  }, [[mdx, network]]],
+  ['an unclosed tab-indented MDX list fence followed by code and a closed fence', {
+    [mdx]: '- Example\n\n\t~~~js\n\texample();\n\n'
+      + '{await fetch("https://api.example.test/data")}\n\n~~~js\nprocess.env.EXAMPLE;\n~~~\n',
+  }, [[mdx, network]]],
+  ['an unclosed MDX list fence after dedenting from a nested item', {
+    [mdx]: '- Example\n  - Nested example\n\n  ~~~js\n  example();\n\n'
+      + '{await fetch("https://api.example.test/data")}\n\n~~~js\nprocess.env.EXAMPLE;\n~~~\n',
+  }, [[mdx, network]]],
+  ['an MDX fence inside nested list items', {
+    [mdx]: '- Example\n  - Nested example\n    - ~~~js\n      ' + networkCall + '      ~~~\n',
+  }, []],
+  ['an MDX fence inside a quote', {
+    [mdx]: '> ~~~js\n> ' + networkCall + '> ~~~\n',
+  }, []],
+  ['an MDX fence inside a quoted list item', {
+    [mdx]: '- > ~~~js\n  > ' + networkCall + '  > ~~~\n',
+  }, []],
+  ['MDX code between fences inside a quoted list item', {
+    [mdx]: '- > ~~~js\n  > ~~~\n  > {await fetch("https://api.example.test/data")}\n  > ~~~js\n  > ~~~\n',
+  }, [[mdx, network]]],
+  ['an MDX fence continuing an empty bullet on the next line', {
+    [mdx]: '-\n  ~~~js\n  ' + networkCall + '  ~~~\n',
+  }, []],
+  ['MDX code after an unclosed list fence under an empty bullet', {
+    [mdx]: '-\n  ~~~js\n  example();\n\n'
+      + '{await fetch("https://api.example.test/data")}\n\n~~~js\nprocess.env.EXAMPLE;\n~~~\n',
+  }, [[mdx, network]]],
+  ['MDX code after a setext heading and a closed fence', {
+    [mdx]: 'Title\n-\n  ~~~js\nexample\n  ~~~\n'
+      + '{await fetch("https://api.example.test/data")}\n~~~js\nx\n~~~\n',
+  }, [[mdx, network]]],
+  ['MDX code after an empty bullet, a blank line and a closed fence', {
+    [mdx]: '-\n\n  ~~~js\nexample\n  ~~~\n'
+      + '{await fetch("https://api.example.test/data")}\n~~~js\nx\n~~~\n',
+  }, [[mdx, network]]],
+  ['MDX code after a fence closed with four leading spaces', {
+    [mdx]: '~~~js\nprocess.env.EXAMPLE;\n    ~~~\n\n'
+      + '{await fetch("https://api.example.test/data")}\n\n~~~js\nx\n~~~\n',
+  }, [[mdx, network]]],
+  ['an unclosed MDX quote fence followed by code and a second quote', {
+    [mdx]: '> ~~~js\n> example();\n\n'
+      + '{await fetch("https://api.example.test/data")}\n\n> ~~~js\n> process.env.EXAMPLE;\n> ~~~\n',
+  }, [[mdx, network]]],
+  ['an MDX comment containing a brace after a line break in an expression', {
+    [mdx]: '{\n  /* { value: process.env.EXAMPLE } */\n}\n',
+  }, []],
+  ['an MDX module comment containing a brace', {
+    [mdx]: 'export const value = 1; /* { value: process.env.EXAMPLE } */\n',
+  }, []],
+  ['a multiline MDX module comment containing a review term', {
+    [mdx]: 'export const value = 1; /*\nprocess.env.EXAMPLE;\n*/\n',
+  }, []],
+  ['an MDX environment read between an exported regex and an expression comment', {
+    [mdx]: 'export const special = /[/*]/;\nexport const key = process.env.KEY;\n{/* done */}\n',
+  }, [[mdx, 'process environment']]],
+  ['an MDX environment read between an exported regex and a module comment', {
+    [mdx]: 'export const special = /[/*]/;\nexport const key = process.env.KEY;\n'
+      + 'export const n = 1; /* done */\n',
+  }, [[mdx, 'process environment']]],
+  ['an MDX environment read between exported regexes containing comment delimiters', {
+    [mdx]: 'export const a = /[/*]/;\nexport const key = process.env.KEY;\n'
+      + 'export const b = /[*/]/;\n',
+  }, [[mdx, 'process environment']]],
+  ['an MDX prose double slash followed by an expression', {
+    [mdx]: 'A line comment begins with // in JavaScript. {await fetch("https://api.example.test/data")}\n',
+  }, [[mdx, network]]],
+  ['an MDX protocol-relative URL followed by an expression', {
+    [mdx]: '[Example](//links.example.test/process.env.IGNORED) {await fetch("https://api.example.test/data")}\n',
+  }, [[mdx, network]]],
+  ['an MDX module line comment containing a braced review term', {
+    [mdx]: 'export const value = 1; // { value: process.env.EXAMPLE }\n',
+  }, []],
+  ['an MDX expression line comment containing a braced review term', {
+    [mdx]: '{1 // { value: process.env.EXAMPLE }\n}\n',
+  }, []],
+  ['an MDX URL followed by an expression on the same line', {
+    [mdx]: '[Example](https://links.example.test/) {await fetch("https://api.example.test/data")}\n',
+  }, [[mdx, network]]],
+  ['an MDX URL with a glob followed by an expression on the same line', {
+    [mdx]: '[Example](https://links.example.test/src/*.md) {await fetch("https://api.example.test/data")}\n',
+  }, [[mdx, network]]],
+  ['an MDX URL containing a review term in its path', {
+    [mdx]: 'See https://example.test/process.env.EXAMPLE for details.\n',
+  }, []],
+  ['an unclosed block comment marker in MDX prose followed by code', {
+    [mdx]: 'A comment begins with /* in JavaScript.\n\n'
+      + '{await fetch("https://api.example.test/data")}\n',
+  }, [[mdx, network]]],
   ['a local edit to page code', { [page]: template('{Astro.url.pathname}') }, []],
   ['a source file with a new outside network call', { [siteFile]: 'export {};\n' + networkCall },
     [[siteFile, network]]],
@@ -76,11 +233,26 @@ const cases = [
   ['a source file with a new literal same-site call', {
     [siteFile]: 'await fetch("https://probablyfine.dev/data");\n',
   }, []],
+  ['a source file with a new call to the same site on www', {
+    [siteFile]: 'await fetch("https://www.probablyfine.dev/data");\n',
+  }, []],
+  ['a source file with a new call to the sister site', {
+    [siteFile]: 'await fetch("https://maxfieldallison.com/data");\n',
+  }, [[siteFile, network]]],
   ['a source file that launches a process using an existing import', {
     'src/lib/process.mjs': 'import { spawn } from "node:child_process";\nspawn("example");\n',
   }, [['src/lib/process.mjs', 'process launch']]],
   ['a new read of the process environment', { [siteFile]: 'const value = process.env.EXAMPLE;\n' },
     [[siteFile, 'process environment']]],
+  ['a bracket read of the process environment', { [siteFile]: 'const value = process["env"].EXAMPLE;\n' },
+    [[siteFile, 'process environment']]],
+  ['an optional bracket read of the process environment', { [siteFile]: "const value = process?.['env'].EXAMPLE;\n" },
+    [[siteFile, 'process environment']]],
+  ['a new read of the build environment', { [siteFile]: 'const value = import.meta.env.EXAMPLE;\n' },
+    [[siteFile, 'process environment']]],
+  ['ordinary process properties and module metadata', {
+    [siteFile]: 'const value = [process["version"], import.meta.url];\n',
+  }, []],
   ['an environment read in a JavaScript private field', {
     [siteFile]: 'class Example {\n  #setting = process.env.EXAMPLE;\n}\n',
   }, [[siteFile, 'process environment']]],
@@ -88,6 +260,15 @@ const cases = [
   ['a new Function constructor', { [siteFile]: 'export const value = new Function(expression);\n' },
     [[siteFile, 'dynamic code']]],
   ['ordinary regular expression method calls', { [siteFile]: '/example/.exec(input);\nRegExp . exec(input);\n' }, []],
+  ['a page with a plain-text address before code on the same line', {
+    'src/pages/example.astro': '<p>See https://links.example.test/ now</p>{await fetch("https://api.example.test/data")}\n',
+  }, [['src/pages/example.astro', network]]],
+  ['a script with an environment read after a regex containing a comment opener', {
+    [siteFile]: 'const marks = /[/*]/;\nexport const key = process.env.EXAMPLE;\nconst count = 1; /* done */\n',
+  }, [[siteFile, 'process environment']]],
+  ['a script comment containing an address and review terms', {
+    [siteFile]: 'export {}; // See https://links.example.test/ and eval(expression)\n',
+  }, []],
   ['a new file with review terms only in comments', {
     'src/lib/commented.mjs': 'export {}; // process.env.EXAMPLE and eval(expression)\n'
       + '/* Example code:\nconst value = require("node:dns/promises");\nnew Function(expression);\n*/\n',
@@ -146,9 +327,15 @@ test('reports system module imports in several common forms', (t) => {
     'const transport = require("http2");',
     'const lookup = await import("node:dns/promises");',
     'const secureTransport = require("node:tls");',
+    'import proc from "node:process";\nconst value = proc.env.EXAMPLE;',
+    'import { env as settings } from "process";\nconst value = settings.EXAMPLE;',
+    'const { env: settings } = require("node:process");\nconst value = settings.EXAMPLE;',
+    'const proc = await import("process");\nconst value = proc.env.EXAMPLE;',
+    'import { runInNewContext as run } from "node:vm";',
+    'const vm = require("vm");',
   ];
   const changes = Object.fromEntries(imports.map((statement, index) =>
-    ['src/lib/import-' + index + '.mjs', statement + '\n']));
+    ['src/lib/import-' + String(index).padStart(2, '0') + '.mjs', statement + '\n']));
   const result = repo.check(repo.base, repo.commit(changes));
   assert.equal(result.status, 0);
   assert.equal(result.stdout, summary(false, Object.keys(changes).map((path) => [path, 'system module import'])));
@@ -159,6 +346,15 @@ test('uses the target record and reports an edit to that record', (t) => {
   const head = repo.commit({ [record]: JSON.stringify({ commit: repo.base, date: '2026-01-02' }) });
   const result = repo.check(repo.base, head);
   assert.equal(result.stdout, summary(false, [[record, guarded]]));
+});
+
+test('reports findings when the target has the empty review template', (t) => {
+  const repo = fixture(t);
+  const target = repo.commit({ [record]: '{"commit":null,"date":null}\n' });
+  const head = repo.commit({ [policy]: 'export default {};\n' });
+  const result = repo.check(target, head);
+  assert.equal(result.status, 0);
+  assert.equal(result.stdout, summary(false, [[policy, guarded]]));
 });
 
 test('passes a guarded path restored to its reviewed state', (t) => {
@@ -294,6 +490,7 @@ function fixture(t) {
     [checkerPath]: "import './lib/site-review-rules.mjs';\n",
     [rulesPath]: 'export {};\n',
     [siteFile]: 'export {};\n',
+    [mdx]: '# Example\n  ~~~js\n  ~~~~\n',
     'src/lib/existing.mjs': networkCall,
     'src/lib/process.mjs': 'import { spawn } from "node:child_process";\n',
     'src/lib/comment.mjs': '/* Example code:\n*/\nexport {};\n',
