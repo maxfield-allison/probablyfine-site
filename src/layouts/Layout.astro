@@ -94,9 +94,8 @@ const siteLd = {
     <meta name="color-scheme" content="dark light" />
     <meta name="theme-color" content="#0a0e12" />
     {/* Theme before first paint, ahead of every stylesheet. Arcology Time
-        0.3.0 is vendored unchanged in public/arcology-time/ (pinned; the
-        commit that added it records each file's sha256). theme-boot.js
-        translates the old pf-theme choice first, so the module finds it.
+        0.3.1 is vendored in public/arcology-time/. theme-boot.js translates
+        the old pf-theme choice first, so the module finds it.
         Static files: the CSP allows only same-origin scripts. */}
     <script is:inline src={themeAsset('/js/theme-boot.js')}></script>
     <script is:inline src={themeAsset('/arcology-time/arcology-time.js')}></script>
