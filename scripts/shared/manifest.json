@@ -18,6 +18,7 @@
     { "path": "scripts/shared/deploy.test.mjs", "mode": "verbatim" },
     { "path": "scripts/shared/headers.mjs", "mode": "verbatim" },
     { "path": "scripts/shared/nginx.conf.template", "mode": "verbatim" },
+    { "path": "scripts/shared/cache-lifetime.test.mjs", "mode": "verbatim" },
 
     { "path": "nginx.conf", "mode": "generated" },
     { "path": "public/_headers", "mode": "generated" },

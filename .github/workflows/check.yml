@@ -22,7 +22,7 @@ jobs:
         with:
           node-version: 24
           cache: pnpm
-      - run: node --test scripts/shared/deploy.test.mjs
+      - run: node --test scripts/shared/deploy.test.mjs scripts/shared/cache-lifetime.test.mjs
       - name: Check the pinned Wrangler version
         working-directory: scripts/pages-publish
         run: |

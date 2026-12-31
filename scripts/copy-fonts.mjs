@@ -10,12 +10,11 @@
 // Output is a build artifact (public/fonts/ is gitignored), so no binaries are
 // committed. Runs automatically before `dev` and `build`; also `pnpm fonts`.
 //
-// CACHING: nginx.conf serves *.woff2 as `immutable, max-age=31536000`, and
-// these output names are NOT content-hashed. That is fine because the files
-// only change when the dependency is bumped deliberately. If you ever swap a
-// face or change a subset, CHANGE THE OUTPUT FILENAME too (and the matching
-// @font-face src + <link rel="preload"> in the layout), or clients will hold
-// the old file for up to a year without revalidating.
+// CACHING: these output names carry no content hash or package version, so
+// nginx.conf serves them for a week without `immutable` (see the cache map
+// there). After a dependency update a client can hold the old file that long.
+// If you swap a face or change a subset, change the output filename too (and
+// the matching @font-face src + <link rel="preload"> in the layout).
 import { copyFile, mkdir, readFile, stat } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 
