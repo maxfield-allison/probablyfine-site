@@ -51,6 +51,11 @@ test('the publisher verifies the artifact from runner temp with package caching 
   ]);
 });
 
+test('the container image checkout does not persist Git credentials', () => {
+  const image = jobs.find((job) => job.startsWith('image:')) ?? '';
+  assert.match(image, /^      - uses: actions\/checkout@[^\n]+\n        with:\n          persist-credentials: false$/m);
+});
+
 test('every workflow action uses a full commit SHA with a version comment', () => {
   const files = readdirSync(workflows).filter((name) => /\.ya?ml$/.test(name));
   assert.ok(files.length, 'missing workflows');
