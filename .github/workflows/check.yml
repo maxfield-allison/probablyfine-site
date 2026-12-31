@@ -29,4 +29,9 @@ jobs:
           npm ci --ignore-scripts --no-audit --no-fund
           ./node_modules/.bin/wrangler --version
       - run: pnpm install --frozen-lockfile
+      - name: Test blog failover, header sprites and share cards
+        if: github.event.repository.name == 'probablyfine-site'
+        run: >-
+          node --test scripts/worker-failover.test.mjs scripts/living-header.test.mjs
+          scripts/og-card.test.mjs scripts/check-share-pages.test.mjs
       - run: pnpm build
