@@ -3,10 +3,12 @@
   "source": "probablyfine-site",
   "sites": {
     "probablyfine-site": {
-      "domain": "probablyfine.dev"
+      "domain": "probablyfine.dev",
+      "retryLivingHeader404": true
     },
     "personal-site": {
-      "domain": "maxfieldallison.com"
+      "domain": "maxfieldallison.com",
+      "retryLivingHeader404": false
     }
   },
   "files": [
