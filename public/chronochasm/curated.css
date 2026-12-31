@@ -146,7 +146,8 @@ header.site{max-height:45svh}
 @media(max-width:700px),(max-height:520px){
   header.site{max-height:none;overflow:visible;padding:0 14px}
   .title-row{min-height:0;gap:6px 10px;padding:4px 0 8px;align-items:center}
-  .product-brand{flex:1 1 auto;min-width:0}.product-home{padding:4px 0}.product-parent{margin-bottom:1px}.product-title{font-size:20px}.preview-badge{margin-left:6px}
+  .product-brand{flex:1 1 auto;min-width:0}.product-home{padding:4px 0}.product-title{font-size:20px}.preview-badge{margin-left:6px}
+  .product-parent{display:flex;align-items:center;min-width:24px;min-height:24px;margin-bottom:1px}
   .filters-toggle{display:inline-flex;align-items:center;justify-content:center;font:12px var(--mono);color:var(--dim);background:var(--surface);border:1px solid var(--line);border-radius:6px;min-height:40px;padding:0 12px;white-space:nowrap}
   .filters-toggle[aria-expanded=true]{color:var(--green);border-color:#3fb95055}
   .title-actions{display:flex;flex-wrap:nowrap;gap:8px;align-items:center}
